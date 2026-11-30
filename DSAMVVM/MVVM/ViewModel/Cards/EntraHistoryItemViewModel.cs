@@ -8,6 +8,9 @@ using DSAMVVM.MVVM.Model.Entra;
 
 namespace DSAMVVM.MVVM.ViewModel.Cards
 {
+    /// <summary>
+    /// Selectable device match entry shown in the multi-record switcher when an Entra query matches multiple objects.
+    /// </summary>
     public class EntraDeviceRecordOption : ObservableObject
     {
         public EntraDeviceInfo Device { get; }
@@ -21,6 +24,9 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             set => Set(ref _isSelected, value);
         }
 
+        /// <summary>
+        /// Initializes a switcher option summarizing the device join type, group count, last activity, and state.
+        /// </summary>
         public EntraDeviceRecordOption(EntraDeviceInfo device, bool isSelected)
         {
             Device = device;
@@ -35,42 +41,13 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
         }
     }
 
-    public class EntraHistoryItemViewModel : ObservableObject
+    /// <summary>
+    /// Card view model displaying a Microsoft Entra ID device record, MDM/join details, owners, and group memberships.
+    /// </summary>
+    public class EntraHistoryItemViewModel : EntraCardItemBase
     {
         private readonly IEntraService _entraService;
         private readonly IDeepLinkRoutingService _linkRouter;
-
-        public event Action<EntraHistoryItemViewModel>? RemoveRequested;
-
-        public string Query { get; }
-        public DateTime Timestamp { get; private set; }
-        public string TimeFormatted => Timestamp.ToString("h:mm tt");
-
-        public string RelativeAgeText
-        {
-            get
-            {
-                var diff = DateTime.Now - Timestamp;
-                if (diff.TotalMinutes < 1) return "just now";
-                return diff.TotalMinutes < 60 ? $"{(int)diff.TotalMinutes} min ago" : $"{(int)diff.TotalHours}h ago";
-            }
-        }
-
-        public bool IsStale => (DateTime.Now - Timestamp).TotalMinutes >= 5;
-
-        private bool _isExpanded = true;
-        public bool IsExpanded
-        {
-            get => _isExpanded;
-            set
-            {
-                if (_isExpanded == value) return;
-                _isExpanded = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(IsStale));
-                OnPropertyChanged(nameof(RelativeAgeText));
-            }
-        }
 
         // Result Set (Entra can return multiple device objects for the same hostname)
         public ObservableCollection<EntraDeviceInfo> Devices { get; } = [];
@@ -264,7 +241,6 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
         public bool IsRefreshing { get => _isRefreshing; private set { _isRefreshing = value; OnPropertyChanged(); } }
 
         // Commands
-        public ICommand ToggleExpandCommand { get; }
         public ICommand ToggleDeviceSwitcherCommand { get; }
         public ICommand ToggleGroupsExpandedCommand { get; }
         public ICommand NavigateDivisionSupportCommand { get; }
@@ -273,7 +249,6 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
         public ICommand CopyTextCommand { get; }
         public ICommand CopySummaryCommand { get; }
         public ICommand RefreshCommand { get; }
-        public ICommand RemoveCommand { get; }
         public ICommand LookupInAdCommand { get; }
         public ICommand LookupUserInAdCommand { get; }
         public ICommand LookupGroupInAdCommand { get; }
@@ -281,18 +256,19 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
         public ICommand ClearGroupFilterCommand { get; }
         public ICommand ToggleDirectOnlyCommand { get; }
 
+        /// <summary>
+        /// Initializes a new Entra device card view model from the Graph search result and wires navigation/copy commands.
+        /// </summary>
         public EntraHistoryItemViewModel(
             string query,
             EntraDeviceSearchResult? result,
             IEntraService entraService,
             IDeepLinkRoutingService linkRouter)
+            : base(query)
         {
-            Query = query;
-            Timestamp = DateTime.Now;
             _entraService = entraService ?? throw new ArgumentNullException(nameof(entraService));
             _linkRouter = linkRouter ?? throw new ArgumentNullException(nameof(linkRouter));
 
-            ToggleExpandCommand = new RelayCommand(_ => IsExpanded = !IsExpanded);
             ToggleDeviceSwitcherCommand = new RelayCommand(_ => IsDeviceSwitcherExpanded = !IsDeviceSwitcherExpanded);
             ToggleGroupsExpandedCommand = new RelayCommand(_ => IsGroupsExpanded = !IsGroupsExpanded);
             NavigateDivisionSupportCommand = new RelayCommand(_ =>
@@ -323,7 +299,6 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             });
             CopySummaryCommand = new RelayCommand(_ => CopySummary());
             RefreshCommand = new RelayCommand(async _ => await RefreshAsync());
-            RemoveCommand = new RelayCommand(_ => RemoveRequested?.Invoke(this));
             LookupInAdCommand = new RelayCommand(_ =>
             {
                 if (!string.IsNullOrWhiteSpace(DeviceName))
@@ -496,6 +471,9 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             catch { /* ignored */ }
         }
 
+        /// <summary>
+        /// Copies the structured Entra device summary to the clipboard.
+        /// </summary>
         public void CopySummary()
         {
             try
@@ -532,10 +510,7 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
                     }
                 }
 
-                Timestamp = DateTime.Now;
-                OnPropertyChanged(nameof(TimeFormatted));
-                OnPropertyChanged(nameof(RelativeAgeText));
-                OnPropertyChanged(nameof(IsStale));
+                TouchTimestamp();
             }
             catch (Exception ex)
             {
@@ -570,35 +545,18 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             {
                 string name = group.DisplayName.Trim();
                 int idx = name.IndexOf("-Wrkst-Intune", StringComparison.OrdinalIgnoreCase);
-                if (idx >= 2)
+                if (idx >= 4)
                 {
                     string prefix = name[..idx].Trim();
                     if (prefix.All(char.IsLetterOrDigit))
                     {
-                        string code = prefix.Length >= 4
-                            ? prefix[..4].ToUpperInvariant()
-                            : prefix.ToUpperInvariant();
+                        string code = prefix[..4].ToUpperInvariant();
                         return (code, name);
                     }
                 }
             }
 
             return (string.Empty, string.Empty);
-        }
-
-        private static string FormatTimestamp(DateTimeOffset? value)
-        {
-            if (!value.HasValue) return "Never / Unknown";
-            var local = value.Value.ToLocalTime();
-            var age = DateTimeOffset.Now - local;
-            string relative = age.TotalMinutes < 1
-                ? "just now"
-                : age.TotalHours < 1
-                    ? $"{(int)age.TotalMinutes}m ago"
-                    : age.TotalDays < 1
-                        ? $"{(int)age.TotalHours}h ago"
-                        : $"{(int)age.TotalDays}d ago";
-            return $"{local:MMM dd, yyyy h:mm tt} ({relative})";
         }
     }
 }

@@ -110,7 +110,9 @@ namespace DSAMVVM.Core.Services.Search
                 SearchTarget.User => await _ad.GetUserAsync(context.Query),
                 SearchTarget.Computer => await _ad.GetComputerAsync(context.Query),
                 SearchTarget.Group => await _ad.GetGroupAsync(context.Query),
-                SearchTarget.Entra => await _entra.SearchDevicesAsync(context.Query),
+                SearchTarget.Entra => string.Equals(context.Mode, "User", StringComparison.OrdinalIgnoreCase)
+                    ? await _entra.SearchUsersAsync(context.Query)
+                    : await _entra.SearchDevicesAsync(context.Query),
                 SearchTarget.Admin => context.Mode switch
                 {
                     nameof(AdminSection.Department) => await _dept.GetDepartmentAsync(context.Query),

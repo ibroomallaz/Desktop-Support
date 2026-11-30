@@ -173,6 +173,47 @@
                 </Setter>
             </Style>
 
+            <!-- Reusable Key-Value Detail Row for Entra User Cards -->
+            <DataTemplate x:Key="EntraDetailFieldRowTemplate" DataType="{x:Type cards:EntraDetailField}">
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding Label, StringFormat='{}{0}: '}"
+                               FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               Foreground="{DynamicResource Brush.Text.Muted}"
+                               VerticalAlignment="Top"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Value}"
+                               Foreground="{DynamicResource Brush.Text.Primary}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Top">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMonospace}" Value="True">
+                                        <Setter Property="FontFamily" Value="Consolas"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Button Grid.Column="2"
+                            Style="{StaticResource InlineLinkButton}"
+                            Command="{Binding CopyCommand}"
+                            CommandParameter="{Binding Value}"
+                            ToolTip="Copy value"
+                            VerticalAlignment="Top"
+                            Margin="6,2,0,0">
+                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                    </Button>
+                </Grid>
+            </DataTemplate>
+
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -197,6 +238,11 @@
                 <RadioButton Content="Device Search"
                              GroupName="EntraMode"
                              IsChecked="{Binding IsDeviceMode}"
+                             Margin="0,0,16,0"
+                             Style="{StaticResource Radio.GroupView}"/>
+                <RadioButton Content="User Search"
+                             GroupName="EntraMode"
+                             IsChecked="{Binding IsUserMode}"
                              Style="{StaticResource Radio.GroupView}"/>
             </StackPanel>
 
@@ -271,7 +317,7 @@
                            HorizontalAlignment="Center"
                            Margin="0,0,0,6"/>
 
-                <TextBlock Text="Enter a device hostname or Entra Object/Device ID in the search bar above and press Enter."
+                <TextBlock Text="Select Device Search or User Search above, enter a query in the search bar, and press Enter."
                            FontSize="12"
                            Foreground="{DynamicResource Brush.Text.Muted}"
                            HorizontalAlignment="Center"
@@ -312,7 +358,7 @@
             </ScrollViewer.Style>
 
             <ItemsControl ItemsSource="{Binding History}">
-                <ItemsControl.ItemTemplate>
+                <ItemsControl.Resources>
                     <DataTemplate DataType="{x:Type cards:EntraHistoryItemViewModel}">
                         <Grid x:Name="RootCard" Margin="0,0,0,6">
                             <Grid.ContextMenu>
@@ -1582,7 +1628,1942 @@
                             </Border>
                         </Grid>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
+
+                    <!-- ============================================== -->
+                    <!-- ENTRA USER CARD TEMPLATE                       -->
+                    <!-- ============================================== -->
+                    <DataTemplate DataType="{x:Type cards:EntraUserHistoryItemViewModel}">
+                        <Grid x:Name="RootUserCard" Margin="0,0,0,6">
+                            <Grid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Copy Full User Summary" Command="{Binding CopySummaryCommand}">
+                                        <MenuItem.Icon>
+                                            <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Copy UPN" Command="{Binding CopyPrimaryCommand}">
+                                        <MenuItem.Icon>
+                                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Copy Entra Object ID" Command="{Binding CopyTextCommand}" CommandParameter="{Binding ObjectId}">
+                                        <MenuItem.Icon>
+                                            <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </Grid.ContextMenu>
+
+                            <!-- STATE A: COLLAPSED SUMMARY ROW -->
+                            <Button Command="{Binding ToggleExpandCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource CollapsedRowButton}">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0"
+                                               Text="{x:Static res:Glyphs.User}"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               FontSize="{Binding DataContext.Typography.IconSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               Foreground="#6EC3FF"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0"/>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding DisplayName}"
+                                               FontWeight="SemiBold"
+                                               FontSize="{Binding DataContext.Typography.BodySize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               Foreground="{DynamicResource Brush.Text.Primary}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0"/>
+
+                                    <!-- Division Rollup Pills -->
+                                    <ItemsControl Grid.Column="2" ItemsSource="{Binding DivisionPills}" VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <ItemsControl.Style>
+                                            <Style TargetType="ItemsControl">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasDivision}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ItemsControl.Style>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type cards:EntraUserDivisionPill}">
+                                                <Border CornerRadius="4" Background="#281738" BorderBrush="#6C3BAA" BorderThickness="1" Padding="5,1" Margin="0,0,4,0" ToolTip="{Binding TooltipText}">
+                                                    <TextBlock Text="{Binding Code, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#E9D5FF" TextWrapping="NoWrap"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- Status Badges Cluster -->
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFound}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="Not Found" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                        </Border>
+
+                                        <Border CornerRadius="4" Padding="5,1" Margin="0,0,4,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#1A222D"/>
+                                                    <Setter Property="BorderBrush" Value="#324054"/>
+                                                    <Setter Property="BorderThickness" Value="1"/>
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFound}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsOnPremSynced}" Value="True">
+                                                            <Setter Property="Background" Value="#0E282A"/>
+                                                            <Setter Property="BorderBrush" Value="#1E5B60"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding SyncBadgeText}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#5EEAD4" TextWrapping="NoWrap"/>
+                                        </Border>
+
+                                        <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDisabled}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="4"
+                                               Text="{Binding CollapsedSummaryText}"
+                                               FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               Foreground="{DynamicResource Brush.Text.Muted}"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,12,0"/>
+
+                                    <TextBlock Grid.Column="5"
+                                               Text="{Binding TimeFormatted}"
+                                               FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               Foreground="{DynamicResource Brush.Text.Muted}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0"/>
+
+                                    <Button Grid.Column="6"
+                                            Style="{StaticResource InlineLinkButton}"
+                                            Command="{Binding CopySummaryCommand}"
+                                            ToolTip="Copy full Entra user summary"
+                                            Margin="0,0,8,0"
+                                            Padding="4,2"
+                                            VerticalAlignment="Center">
+                                        <Grid>
+                                            <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSummaryCopied}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="#5CDA89">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSummaryCopied}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </Button>
+
+                                    <Button Grid.Column="7"
+                                            Style="{StaticResource InlineLinkButton}"
+                                            Command="{Binding RemoveCommand}"
+                                            ToolTip="Clear this record from history"
+                                            Margin="0,0,8,0"
+                                            Padding="4,2"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                    </Button>
+
+                                    <TextBlock Grid.Column="8"
+                                               Text="&#xE70D;"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource Brush.Text.Muted}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
+
+                            <!-- STATE B: EXPANDED USER CARD -->
+                            <Border CornerRadius="10"
+                                    Background="{DynamicResource CardGradient.Surface.L1}"
+                                    BorderBrush="{DynamicResource Brush.Card.Border}"
+                                    BorderThickness="1"
+                                    SnapsToDevicePixels="True">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.2"/>
+                                </Border.Effect>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="4"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Left Accent Stripe (Blue for User cards) -->
+                                    <Border Grid.Column="0"
+                                            Background="#38BDF8"
+                                            CornerRadius="10,0,0,10"/>
+
+                                    <Grid Grid.Column="1" Margin="14,10">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/> <!-- 0. Header -->
+                                            <RowDefinition Height="Auto"/> <!-- 1. Multi-user switcher -->
+                                            <RowDefinition Height="Auto"/> <!-- 2. Divider -->
+                                            <RowDefinition Height="Auto"/> <!-- 3. Error or Full Body -->
+                                        </Grid.RowDefinitions>
+
+                                        <!-- 0. Header -->
+                                        <Grid Grid.Row="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0"
+                                                    Width="34" Height="34"
+                                                    CornerRadius="17"
+                                                    Background="{DynamicResource Brush.Surface.Hover}"
+                                                    BorderBrush="{DynamicResource Brush.Border}"
+                                                    BorderThickness="1"
+                                                    Margin="0,0,10,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{x:Static res:Glyphs.User}"
+                                                           FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="{Binding DataContext.Typography.IconSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           Foreground="#6EC3FF"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <!-- Display Name + Copy UPN Chip -->
+                                                    <Button Style="{StaticResource ChipButton}"
+                                                            Command="{Binding CopyPrimaryCommand}"
+                                                            ToolTip="Click to copy User Principal Name (UPN)"
+                                                            VerticalAlignment="Center"
+                                                            Margin="0,0,8,2">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding DisplayName}"
+                                                                       FontSize="{Binding DataContext.Typography.TitleSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                                            <TextBlock Text=" &#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsCopied}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <TextBlock Text=" ✓ Copied UPN" FontSize="11" FontWeight="Bold" Foreground="#5CDA89" VerticalAlignment="Center">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsCopied}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Button>
+
+                                                    <!-- Division Rollup Pills (derived from *MIM-DivisionRollup* Entra groups, clickable to Division Support) -->
+                                                    <ItemsControl ItemsSource="{Binding DivisionPills}" VerticalAlignment="Center">
+                                                        <ItemsControl.Style>
+                                                            <Style TargetType="ItemsControl">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasDivision}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </ItemsControl.Style>
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate DataType="{x:Type cards:EntraUserDivisionPill}">
+                                                                <Button Command="{Binding ElementName=RootUserCard, Path=DataContext.NavigateDivisionSupportCommand}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Cursor="Hand"
+                                                                        FocusVisualStyle="{x:Null}"
+                                                                        Margin="0,0,6,2"
+                                                                        VerticalAlignment="Center"
+                                                                        ToolTip="{Binding TooltipText}">
+                                                                    <Button.Style>
+                                                                        <Style TargetType="Button">
+                                                                            <Setter Property="Template">
+                                                                                <Setter.Value>
+                                                                                    <ControlTemplate TargetType="Button">
+                                                                                        <Border x:Name="DivPillBorder"
+                                                                                                CornerRadius="4"
+                                                                                                Background="#281738"
+                                                                                                BorderBrush="#6C3BAA"
+                                                                                                BorderThickness="1"
+                                                                                                Padding="6,2">
+                                                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                                        </Border>
+                                                                                        <ControlTemplate.Triggers>
+                                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                                <Setter TargetName="DivPillBorder" Property="Background" Value="#361E4D"/>
+                                                                                                <Setter TargetName="DivPillBorder" Property="BorderBrush" Value="#8E54DB"/>
+                                                                                            </Trigger>
+                                                                                        </ControlTemplate.Triggers>
+                                                                                    </ControlTemplate>
+                                                                                </Setter.Value>
+                                                                            </Setter>
+                                                                        </Style>
+                                                                    </Button.Style>
+                                                                    <TextBlock Text="{Binding Code, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#E9D5FF" TextWrapping="NoWrap"/>
+                                                                </Button>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+
+                                                    <!-- Sync Badge -->
+                                                    <Border CornerRadius="4" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="#1A222D"/>
+                                                                <Setter Property="BorderBrush" Value="#324054"/>
+                                                                <Setter Property="BorderThickness" Value="1"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsFound}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsOnPremSynced}" Value="True">
+                                                                        <Setter Property="Background" Value="#0E282A"/>
+                                                                        <Setter Property="BorderBrush" Value="#1E5B60"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding SyncBadgeText}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#5EEAD4" TextWrapping="NoWrap"/>
+                                                    </Border>
+
+                                                    <!-- Enabled / Disabled Badge -->
+                                                    <Border CornerRadius="4" Background="#102E1B" BorderBrush="#257A42" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="Enabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#5CDA89" TextWrapping="NoWrap"/>
+                                                    </Border>
+
+                                                    <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsDisabled}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                                    </Border>
+
+                                                    <!-- View in AD Quick Action -->
+                                                    <Button Command="{Binding LookupInAdCommand}"
+                                                            ToolTip="Open user in On-Premises AD User View"
+                                                            Padding="7,2"
+                                                            Margin="0,0,0,2"
+                                                            VerticalAlignment="Center">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource GhostActionButton}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasNetId}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{x:Static res:Glyphs.User}" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Info.Light}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                            <TextBlock Text="View in AD" FontSize="10.5" Foreground="{DynamicResource Brush.Info.Light}"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </WrapPanel>
+
+                                                <!-- Clickable UPN Subtitle -->
+                                                <Button Style="{StaticResource InlineLinkButton}"
+                                                        Command="{Binding CopyTextCommand}"
+                                                        CommandParameter="{Binding UserPrincipalName}"
+                                                        Margin="2,2,0,0"
+                                                        ToolTip="Click to copy UPN">
+                                                    <TextBlock Text="{Binding UserPrincipalName}"
+                                                               FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                </Button>
+                                            </StackPanel>
+
+                                            <!-- Right Header Actions -->
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border CornerRadius="4" Background="#382810" BorderBrush="#5C421A" BorderThickness="1" Padding="5,1" Margin="0,0,6,0">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsStale}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding RelativeAgeText, StringFormat='searched {0}'}" FontSize="10" Foreground="#FFC069" VerticalAlignment="Center"/>
+                                                </Border>
+
+                                                <TextBlock Text="{Binding TimeFormatted}"
+                                                           FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           Foreground="{DynamicResource Brush.Text.Muted}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,6,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsStale}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+
+                                                <Button Style="{StaticResource GhostActionButton}"
+                                                        Command="{Binding CopySummaryCommand}"
+                                                        ToolTip="Copy full Entra user dump"
+                                                        Padding="5,3"
+                                                        Margin="0,0,4,0">
+                                                    <Grid>
+                                                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSummaryCopied}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#5CDA89">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSummaryCopied}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Grid>
+                                                </Button>
+
+                                                <Button Style="{StaticResource GhostActionButton}"
+                                                        Command="{Binding RefreshCommand}"
+                                                        ToolTip="Re-query Microsoft Graph and update user card"
+                                                        Padding="5,3"
+                                                        Margin="0,0,4,0">
+                                                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                </Button>
+
+                                                <Button Style="{StaticResource GhostActionButton}"
+                                                        Command="{Binding ToggleExpandCommand}"
+                                                        ToolTip="Collapse card"
+                                                        Padding="5,3"
+                                                        Margin="0,0,4,0">
+                                                    <TextBlock Text="&#xE70E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                </Button>
+
+                                                <Button Style="{StaticResource GhostActionButton}"
+                                                        Command="{Binding RemoveCommand}"
+                                                        ToolTip="Remove record"
+                                                        Padding="5,3">
+                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- 1. Multi-Record User Switcher (collapsible, collapsed by default) -->
+                                        <Border Grid.Row="1"
+                                                Background="#141C27"
+                                                BorderBrush="#27364A"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="10,6"
+                                                Margin="0,8,0,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasMultipleUsers}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
+                                            <StackPanel>
+                                                <Button Command="{Binding ToggleUserSwitcherCommand}"
+                                                        Cursor="Hand"
+                                                        FocusVisualStyle="{x:Null}"
+                                                        HorizontalContentAlignment="Stretch">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="Transparent" Padding="0,2">
+                                                                <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="#8BB9E8" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="&#xE70D;"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsUserSwitcherExpanded}" Value="True">
+                                                                            <Setter Property="Text" Value="&#xE70E;"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <TextBlock Grid.Column="1" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="#8BB9E8" FontWeight="SemiBold" VerticalAlignment="Center">
+                                                            <Run Text="{Binding MatchedUserCount, Mode=OneWay}"/>
+                                                            <Run Text=" Entra user records matched"/>
+                                                        </TextBlock>
+
+                                                        <TextBlock Grid.Column="2" FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="Show other records"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsUserSwitcherExpanded}" Value="True">
+                                                                            <Setter Property="Text" Value="Hide other records"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Grid>
+                                                </Button>
+
+                                                <ItemsControl ItemsSource="{Binding UserOptions}" Margin="0,6,0,0">
+                                                    <ItemsControl.Style>
+                                                        <Style TargetType="ItemsControl">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsUserSwitcherExpanded}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ItemsControl.Style>
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel Orientation="Horizontal"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="{x:Type cards:EntraUserRecordOption}">
+                                                            <Button Style="{StaticResource DeviceOptionButton}"
+                                                                    Command="{Binding ElementName=RootUserCard, Path=DataContext.SelectUserCommand}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Margin="0,0,6,4">
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding Label}" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                                                    <TextBlock Text="{Binding SubLabel}" FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                                </StackPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- 2. Divider -->
+                                        <Border Grid.Row="2" Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8,0,8"/>
+
+                                        <!-- 3A. Error Box -->
+                                        <Border Grid.Row="3"
+                                                Background="#251214"
+                                                BorderBrush="#4B171A"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="10,8">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFound}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel>
+                                                <TextBlock Text="Entra User Not Found or Query Failed" FontWeight="Bold" Foreground="#FF7B88" FontSize="12" Margin="0,0,0,2"/>
+                                                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Brush.Text.Muted}" FontSize="11" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- 3B. Comprehensive User Details Stack -->
+                                        <StackPanel Grid.Row="3">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFound}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+
+                                            <!-- Grid A: Identity/Security & Employment/On-Premises -->
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="12"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Left: Identity, Account & Security -->
+                                                <Border Grid.Column="0"
+                                                        Background="{DynamicResource Brush.Surface.1}"
+                                                        BorderBrush="{DynamicResource Brush.Border}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6"
+                                                        Padding="10,8">
+                                                    <StackPanel>
+                                                        <Button Command="{Binding ToggleIdentityExpandedCommand}"
+                                                                Cursor="Hand"
+                                                                FocusVisualStyle="{x:Null}"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                ToolTip="Expand or collapse identity and account attributes">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="Transparent" Padding="0,2">
+                                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="&#xE70D;"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsIdentityExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock Text="IDENTITY &amp; ACCOUNT"
+                                                                           FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource Brush.Text.Muted}"
+                                                                           VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <ItemsControl ItemsSource="{Binding IdentityFields}"
+                                                                      ItemTemplate="{StaticResource EntraDetailFieldRowTemplate}"
+                                                                      Margin="0,6,0,0">
+                                                            <ItemsControl.Style>
+                                                                <Style TargetType="ItemsControl">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsIdentityExpanded}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </ItemsControl.Style>
+                                                        </ItemsControl>
+
+                                                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,6,0,6"/>
+
+                                                        <Button Command="{Binding ToggleSecurityExpandedCommand}"
+                                                                Cursor="Hand"
+                                                                FocusVisualStyle="{x:Null}"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                ToolTip="Expand or collapse security and password attributes">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="Transparent" Padding="0,2">
+                                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="&#xE70D;"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsSecurityExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock Text="SECURITY &amp; PASSWORDS"
+                                                                           FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource Brush.Text.Muted}"
+                                                                           VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <StackPanel Margin="0,6,0,0">
+                                                            <StackPanel.Style>
+                                                                <Style TargetType="StackPanel">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSecurityExpanded}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </StackPanel.Style>
+                                                            <TextBlock Text="No security attributes populated." FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,0,0,6">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding HasSecurityFields}" Value="False">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <ItemsControl ItemsSource="{Binding SecurityFields}"
+                                                                          ItemTemplate="{StaticResource EntraDetailFieldRowTemplate}"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <!-- Right: Employment, Organization & On-Premises AD Sync -->
+                                                <Border Grid.Column="2"
+                                                        Background="{DynamicResource Brush.Surface.1}"
+                                                        BorderBrush="{DynamicResource Brush.Border}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6"
+                                                        Padding="10,8">
+                                                    <StackPanel>
+                                                        <Button Command="{Binding ToggleEmploymentExpandedCommand}"
+                                                                Cursor="Hand"
+                                                                FocusVisualStyle="{x:Null}"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                ToolTip="Expand or collapse employment and organization attributes">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="Transparent" Padding="0,2">
+                                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="&#xE70D;"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsEmploymentExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock Text="EMPLOYMENT &amp; ORGANIZATION"
+                                                                           FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource Brush.Text.Muted}"
+                                                                           VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <StackPanel Margin="0,6,0,0">
+                                                            <StackPanel.Style>
+                                                                <Style TargetType="StackPanel">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsEmploymentExpanded}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </StackPanel.Style>
+                                                            <TextBlock Text="No employment attributes populated." FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,0,0,6">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding HasEmploymentFields}" Value="False">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <ItemsControl ItemsSource="{Binding EmploymentFields}"
+                                                                          ItemTemplate="{StaticResource EntraDetailFieldRowTemplate}"/>
+                                                        </StackPanel>
+
+                                                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,6,0,6"/>
+
+                                                        <Button Command="{Binding ToggleOnPremExpandedCommand}"
+                                                                Cursor="Hand"
+                                                                FocusVisualStyle="{x:Null}"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                ToolTip="Expand or collapse on-premises AD sync and extension attributes">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="Transparent" Padding="0,2">
+                                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="&#xE70D;"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsOnPremExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock Text="ON-PREMISES AD SYNC &amp; EXTENSIONS"
+                                                                           FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource Brush.Text.Muted}"
+                                                                           VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <ItemsControl ItemsSource="{Binding OnPremFields}"
+                                                                      ItemTemplate="{StaticResource EntraDetailFieldRowTemplate}"
+                                                                      Margin="0,6,0,0">
+                                                            <ItemsControl.Style>
+                                                                <Style TargetType="ItemsControl">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsOnPremExpanded}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </ItemsControl.Style>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Section C: Licenses & Assigned Service Plans -->
+                                            <Border Background="{DynamicResource Brush.Surface.1}"
+                                                    BorderBrush="{DynamicResource Brush.Border}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="10,8"
+                                                    Margin="0,10,0,0">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Button Grid.Column="0"
+                                                                Command="{Binding ToggleLicensesExpandedCommand}"
+                                                                Cursor="Hand"
+                                                                FocusVisualStyle="{x:Null}"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                ToolTip="Expand or collapse assigned licenses and service plans">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="Transparent" Padding="0,2">
+                                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="&#xE70D;"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsLicensesExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock Text="LICENSES &amp; SERVICE PLANS" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center"/>
+                                                                <TextBlock FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
+                                                                    <Run Text=" ("/>
+                                                                    <Run Text="{Binding TotalLicenseCount, Mode=OneWay}"/>
+                                                                    <Run Text=" SKUs • "/>
+                                                                    <Run Text="{Binding AssignedPlanCount, Mode=OneWay}"/>
+                                                                    <Run Text=" service plans)"/>
+                                                                </TextBlock>
+                                                                <TextBlock FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="8,0,0,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="• Show licenses"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsLicensesExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="• Hide"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </Button>
+
+                                                        <Button Grid.Column="1"
+                                                                Command="{Binding ToggleLicenseFilterCommand}"
+                                                                ToolTip="Filter licenses and service plans by SKU name, SKU ID, or plan name"
+                                                                Padding="7,2">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button" BasedOn="{StaticResource GhostActionButton}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsLicensesExpanded}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,0,4,0"/>
+                                                                <TextBlock Text="Filter" FontSize="10"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
+
+                                                    <Border Background="#251214" BorderBrush="#4B171A" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,6,0,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasLicenseLookupError}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding LicenseLookupError}" Foreground="#FF7B88" FontSize="11" TextWrapping="Wrap"/>
+                                                    </Border>
+
+                                                    <StackPanel Margin="0,6,0,0">
+                                                        <StackPanel.Style>
+                                                            <Style TargetType="StackPanel">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsLicensesExpanded}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </StackPanel.Style>
+
+                                                        <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="6,4" Margin="0,0,0,8">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsLicenseFilterOpen}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="4,0,6,0"/>
+                                                                <TextBox Grid.Column="1" Style="{x:Null}" Text="{Binding LicenseFilter, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Brush.Text.Primary}" CaretBrush="{DynamicResource Brush.Text.Primary}" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" VerticalAlignment="Center"/>
+                                                                <Button Grid.Column="2" Command="{Binding ClearLicenseFilterCommand}" ToolTip="Clear filter" VerticalAlignment="Center" Margin="4,0,4,0">
+                                                                    <Button.Style>
+                                                                        <Style TargetType="Button" BasedOn="{StaticResource InlineLinkButton}">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding LicenseFilter}" Value="">
+                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Button.Style>
+                                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                                </Button>
+                                                                <Border Grid.Column="3" Background="{DynamicResource Brush.Surface.1}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                                    <TextBlock FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                                        <Run Text="Showing "/>
+                                                                        <Run Text="{Binding FilteredLicenseCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                                                        <Run Text=" of "/>
+                                                                        <Run Text="{Binding TotalLicenseCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                                                    </TextBlock>
+                                                                </Border>
+                                                            </Grid>
+                                                        </Border>
+
+                                                        <TextBlock Text="No licenses or service plans assigned in Entra ID." FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasAnyLicenseData}" Value="False">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <TextBlock Text="No licenses or service plans match the current filter." FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <MultiDataTrigger>
+                                                                            <MultiDataTrigger.Conditions>
+                                                                                <Condition Binding="{Binding HasAnyLicenseData}" Value="True"/>
+                                                                                <Condition Binding="{Binding HasFilteredLicenseData}" Value="False"/>
+                                                                            </MultiDataTrigger.Conditions>
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </MultiDataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <ItemsControl ItemsSource="{Binding FilteredLicenses}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate DataType="{x:Type cards:EntraUserLicenseItemViewModel}">
+                                                                    <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+                                                                        <StackPanel>
+                                                                            <Button Command="{Binding ToggleExpandCommand}"
+                                                                                    Cursor="Hand"
+                                                                                    FocusVisualStyle="{x:Null}"
+                                                                                    HorizontalContentAlignment="Stretch"
+                                                                                    ToolTip="Expand or collapse enabled service plans">
+                                                                                <Button.Template>
+                                                                                    <ControlTemplate TargetType="Button">
+                                                                                        <Border Background="Transparent">
+                                                                                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                                        </Border>
+                                                                                    </ControlTemplate>
+                                                                                </Button.Template>
+                                                                                <Grid>
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="Auto"/>
+                                                                                        <ColumnDefinition Width="*"/>
+                                                                                        <ColumnDefinition Width="Auto"/>
+                                                                                    </Grid.ColumnDefinitions>
+                                                                                    <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                                                        <TextBlock.Style>
+                                                                                            <Style TargetType="TextBlock">
+                                                                                                <Setter Property="Text" Value="&#xE70D;"/>
+                                                                                                <Style.Triggers>
+                                                                                                    <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                                                                        <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                                    </DataTrigger>
+                                                                                                </Style.Triggers>
+                                                                                            </Style>
+                                                                                        </TextBlock.Style>
+                                                                                    </TextBlock>
+                                                                                    <TextBlock Grid.Column="1" Text="{Binding Summary}" FontSize="{Binding DataContext.Typography.BodySize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" VerticalAlignment="Center"/>
+                                                                                    <TextBlock Grid.Column="2" Text="{Binding SkuId}" FontFamily="Consolas" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                                                                </Grid>
+                                                                            </Button>
+                                                                            <ItemsControl ItemsSource="{Binding FilteredEnabledPlans}" Margin="0,6,0,0">
+                                                                                <ItemsControl.Style>
+                                                                                    <Style TargetType="ItemsControl">
+                                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                        <Style.Triggers>
+                                                                                            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                                            </DataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </ItemsControl.Style>
+                                                                                <ItemsControl.ItemsPanel>
+                                                                                    <ItemsPanelTemplate>
+                                                                                        <WrapPanel Orientation="Horizontal"/>
+                                                                                    </ItemsPanelTemplate>
+                                                                                </ItemsControl.ItemsPanel>
+                                                                                <ItemsControl.ItemTemplate>
+                                                                                    <DataTemplate>
+                                                                                        <Border CornerRadius="3" Background="#102E1B" Padding="5,1" Margin="0,0,4,4">
+                                                                                            <TextBlock Text="{Binding}" FontSize="10" Foreground="#5CDA89"/>
+                                                                                        </Border>
+                                                                                    </DataTemplate>
+                                                                                </ItemsControl.ItemTemplate>
+                                                                            </ItemsControl>
+                                                                        </StackPanel>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+
+                                                        <!-- Collapsible Assigned Service Plans -->
+                                                        <StackPanel>
+                                                            <StackPanel.Style>
+                                                                <Style TargetType="StackPanel">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasFilteredAssignedPlans}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </StackPanel.Style>
+                                                            <Button Command="{Binding ToggleAssignedPlansExpandedCommand}"
+                                                                    Style="{StaticResource InlineLinkButton}"
+                                                                    Margin="0,2,0,4">
+                                                                <TextBlock FontSize="11" Foreground="{DynamicResource Brush.Info.Light}">
+                                                                    <Run Text="Toggle raw assignedPlans ("/>
+                                                                    <Run Text="{Binding FilteredAssignedPlanCount, Mode=OneWay}"/>
+                                                                    <Run Text=")"/>
+                                                                </TextBlock>
+                                                            </Button>
+                                                            <ItemsControl ItemsSource="{Binding FilteredAssignedPlans}">
+                                                                <ItemsControl.Style>
+                                                                    <Style TargetType="ItemsControl">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsAssignedPlansExpanded}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </ItemsControl.Style>
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel Orientation="Horizontal"/>
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Surface.Hover}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,4,4">
+                                                                            <TextBlock Text="{Binding}" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Section D: Owned & Registered Devices -->
+                                            <Border Background="{DynamicResource Brush.Surface.1}"
+                                                    BorderBrush="{DynamicResource Brush.Border}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="10,8"
+                                                    Margin="0,10,0,0">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Button Grid.Column="0"
+                                                                Command="{Binding ToggleDevicesExpandedCommand}"
+                                                                Cursor="Hand"
+                                                                FocusVisualStyle="{x:Null}"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                ToolTip="Expand or collapse owned and registered devices">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="Transparent" Padding="0,2">
+                                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="&#xE70D;"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsDevicesExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock Text="USER DEVICES" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center"/>
+                                                                <TextBlock FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
+                                                                    <Run Text=" ("/>
+                                                                    <Run Text="{Binding OwnedDeviceCount, Mode=OneWay}"/>
+                                                                    <Run Text=" owned • "/>
+                                                                    <Run Text="{Binding RegisteredDeviceCount, Mode=OneWay}"/>
+                                                                    <Run Text=" registered)"/>
+                                                                </TextBlock>
+                                                                <TextBlock FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="8,0,0,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="• Show devices"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsDevicesExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="• Hide"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </Button>
+
+                                                        <Button Grid.Column="1"
+                                                                Command="{Binding ToggleDeviceFilterCommand}"
+                                                                ToolTip="Filter owned and registered devices by name, OS, join type, or ID"
+                                                                Padding="7,2">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button" BasedOn="{StaticResource GhostActionButton}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsDevicesExpanded}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,0,4,0"/>
+                                                                <TextBlock Text="Filter" FontSize="10"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
+
+                                                    <StackPanel Margin="0,6,0,0">
+                                                        <StackPanel.Style>
+                                                            <Style TargetType="StackPanel">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsDevicesExpanded}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </StackPanel.Style>
+
+                                                        <TextBlock Text="{Binding OwnedDevicesLookupError, StringFormat='Owned Devices Error: {0}'}" Foreground="#FF7B88" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasOwnedDevicesLookupError}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <TextBlock Text="{Binding RegisteredDevicesLookupError, StringFormat='Registered Devices Error: {0}'}" Foreground="#FF7B88" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasRegisteredDevicesLookupError}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="6,4" Margin="0,0,0,8">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsDeviceFilterOpen}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="4,0,6,0"/>
+                                                                <TextBox Grid.Column="1" Style="{x:Null}" Text="{Binding DeviceFilter, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Brush.Text.Primary}" CaretBrush="{DynamicResource Brush.Text.Primary}" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" VerticalAlignment="Center"/>
+                                                                <Button Grid.Column="2" Command="{Binding ClearDeviceFilterCommand}" ToolTip="Clear filter" VerticalAlignment="Center" Margin="4,0,4,0">
+                                                                    <Button.Style>
+                                                                        <Style TargetType="Button" BasedOn="{StaticResource InlineLinkButton}">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding DeviceFilter}" Value="">
+                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Button.Style>
+                                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                                </Button>
+                                                                <Border Grid.Column="3" Background="{DynamicResource Brush.Surface.1}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                                    <TextBlock FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                                        <Run Text="Showing "/>
+                                                                        <Run Text="{Binding FilteredDeviceCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                                                        <Run Text=" of "/>
+                                                                        <Run Text="{Binding TotalDeviceCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                                                    </TextBlock>
+                                                                </Border>
+                                                            </Grid>
+                                                        </Border>
+
+                                                        <TextBlock Text="No owned or registered devices in Entra ID." FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasAnyDevices}" Value="False">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <TextBlock Text="No owned or registered devices match the current filter." FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <MultiDataTrigger>
+                                                                            <MultiDataTrigger.Conditions>
+                                                                                <Condition Binding="{Binding HasAnyDevices}" Value="True"/>
+                                                                                <Condition Binding="{Binding HasFilteredDevices}" Value="False"/>
+                                                                            </MultiDataTrigger.Conditions>
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </MultiDataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <!-- Owned Devices (collapsible) -->
+                                                        <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasFilteredOwnedDevices}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <StackPanel>
+                                                                <Button Command="{Binding ToggleOwnedDevicesExpandedCommand}"
+                                                                        Cursor="Hand"
+                                                                        FocusVisualStyle="{x:Null}"
+                                                                        HorizontalContentAlignment="Stretch">
+                                                                    <Button.Template>
+                                                                        <ControlTemplate TargetType="Button">
+                                                                            <Border Background="Transparent" Padding="0,1">
+                                                                                <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                            </Border>
+                                                                        </ControlTemplate>
+                                                                    </Button.Template>
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                                            <TextBlock.Style>
+                                                                                <Style TargetType="TextBlock">
+                                                                                    <Setter Property="Text" Value="&#xE70D;"/>
+                                                                                    <Style.Triggers>
+                                                                                        <DataTrigger Binding="{Binding IsOwnedDevicesExpanded}" Value="True">
+                                                                                            <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                        </DataTrigger>
+                                                                                    </Style.Triggers>
+                                                                                </Style>
+                                                                            </TextBlock.Style>
+                                                                        </TextBlock>
+                                                                        <TextBlock FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
+                                                                            <Run Text="Owned Devices ("/>
+                                                                            <Run Text="{Binding FilteredOwnedDeviceCount, Mode=OneWay}"/>
+                                                                            <Run Text=")"/>
+                                                                        </TextBlock>
+                                                                    </StackPanel>
+                                                                </Button>
+                                                                <ItemsControl ItemsSource="{Binding FilteredOwnedDevices}" Margin="0,6,0,0">
+                                                                    <ItemsControl.Style>
+                                                                        <Style TargetType="ItemsControl">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsOwnedDevicesExpanded}" Value="True">
+                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </ItemsControl.Style>
+                                                                    <ItemsControl.ItemsPanel>
+                                                                        <ItemsPanelTemplate>
+                                                                            <WrapPanel Orientation="Horizontal"/>
+                                                                        </ItemsPanelTemplate>
+                                                                    </ItemsControl.ItemsPanel>
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <Border CornerRadius="6" Background="{DynamicResource Brush.Surface.Hover}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="8,4" Margin="0,0,6,6">
+                                                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                                    <Button Style="{StaticResource InlineLinkButton}"
+                                                                                            Command="{Binding ElementName=RootUserCard, Path=DataContext.LookupDeviceInEntraCommand}"
+                                                                                            CommandParameter="{Binding}"
+                                                                                            ToolTip="Open device in Entra Device Search">
+                                                                                        <StackPanel Orientation="Horizontal">
+                                                                                            <TextBlock Text="{x:Static res:Glyphs.Computer}" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#6EC3FF" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                                                            <TextBlock Text="{Binding DisplayName}" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold"/>
+                                                                                        </StackPanel>
+                                                                                    </Button>
+                                                                                    <Border CornerRadius="3" Background="#122438" Padding="4,0" Margin="6,0,0,0">
+                                                                                        <TextBlock Text="{Binding OperatingSystem}" FontSize="9.5" Foreground="#6EC3FF"/>
+                                                                                    </Border>
+                                                                                    <Border CornerRadius="3" Background="#1C2433" Padding="4,0" Margin="4,0,0,0">
+                                                                                        <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="9.5" Foreground="#A5B4FC"/>
+                                                                                    </Border>
+                                                                                    <Button Style="{StaticResource InlineLinkButton}"
+                                                                                            Command="{Binding ElementName=RootUserCard, Path=DataContext.CopyTextCommand}"
+                                                                                            CommandParameter="{Binding DisplayName}"
+                                                                                            ToolTip="Copy device hostname"
+                                                                                            Margin="6,0,0,0">
+                                                                                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                                                    </Button>
+                                                                                </StackPanel>
+                                                                            </Border>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <!-- Registered Devices (collapsible) -->
+                                                        <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="8,6">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasFilteredRegisteredDevices}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <StackPanel>
+                                                                <Button Command="{Binding ToggleRegisteredDevicesExpandedCommand}"
+                                                                        Cursor="Hand"
+                                                                        FocusVisualStyle="{x:Null}"
+                                                                        HorizontalContentAlignment="Stretch">
+                                                                    <Button.Template>
+                                                                        <ControlTemplate TargetType="Button">
+                                                                            <Border Background="Transparent" Padding="0,1">
+                                                                                <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                            </Border>
+                                                                        </ControlTemplate>
+                                                                    </Button.Template>
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                                            <TextBlock.Style>
+                                                                                <Style TargetType="TextBlock">
+                                                                                    <Setter Property="Text" Value="&#xE70D;"/>
+                                                                                    <Style.Triggers>
+                                                                                        <DataTrigger Binding="{Binding IsRegisteredDevicesExpanded}" Value="True">
+                                                                                            <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                        </DataTrigger>
+                                                                                    </Style.Triggers>
+                                                                                </Style>
+                                                                            </TextBlock.Style>
+                                                                        </TextBlock>
+                                                                        <TextBlock FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
+                                                                            <Run Text="Registered Devices ("/>
+                                                                            <Run Text="{Binding FilteredRegisteredDeviceCount, Mode=OneWay}"/>
+                                                                            <Run Text=")"/>
+                                                                        </TextBlock>
+                                                                    </StackPanel>
+                                                                </Button>
+                                                                <ItemsControl ItemsSource="{Binding FilteredRegisteredDevices}" Margin="0,6,0,0">
+                                                                    <ItemsControl.Style>
+                                                                        <Style TargetType="ItemsControl">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsRegisteredDevicesExpanded}" Value="True">
+                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </ItemsControl.Style>
+                                                                    <ItemsControl.ItemsPanel>
+                                                                        <ItemsPanelTemplate>
+                                                                            <WrapPanel Orientation="Horizontal"/>
+                                                                        </ItemsPanelTemplate>
+                                                                    </ItemsControl.ItemsPanel>
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <Border CornerRadius="6" Background="{DynamicResource Brush.Surface.Hover}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="8,4" Margin="0,0,6,6">
+                                                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                                    <Button Style="{StaticResource InlineLinkButton}"
+                                                                                            Command="{Binding ElementName=RootUserCard, Path=DataContext.LookupDeviceInEntraCommand}"
+                                                                                            CommandParameter="{Binding}"
+                                                                                            ToolTip="Open device in Entra Device Search">
+                                                                                        <StackPanel Orientation="Horizontal">
+                                                                                            <TextBlock Text="{x:Static res:Glyphs.Computer}" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#6EC3FF" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                                                            <TextBlock Text="{Binding DisplayName}" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold"/>
+                                                                                        </StackPanel>
+                                                                                    </Button>
+                                                                                    <Border CornerRadius="3" Background="#122438" Padding="4,0" Margin="6,0,0,0">
+                                                                                        <TextBlock Text="{Binding OperatingSystem}" FontSize="9.5" Foreground="#6EC3FF"/>
+                                                                                    </Border>
+                                                                                    <Border CornerRadius="3" Background="#1C2433" Padding="4,0" Margin="4,0,0,0">
+                                                                                        <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="9.5" Foreground="#A5B4FC"/>
+                                                                                    </Border>
+                                                                                    <Button Style="{StaticResource InlineLinkButton}"
+                                                                                            Command="{Binding ElementName=RootUserCard, Path=DataContext.CopyTextCommand}"
+                                                                                            CommandParameter="{Binding DisplayName}"
+                                                                                            ToolTip="Copy device hostname"
+                                                                                            Margin="6,0,0,0">
+                                                                                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                                                    </Button>
+                                                                                </StackPanel>
+                                                                            </Border>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Section E: Entra Groups Section (collapsed by default) -->
+                                            <Border Background="{DynamicResource Brush.Surface.1}"
+                                                    BorderBrush="{DynamicResource Brush.Border}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="10,8"
+                                                    Margin="0,10,0,0">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Button Grid.Column="0"
+                                                                Command="{Binding ToggleGroupsExpandedCommand}"
+                                                                Cursor="Hand"
+                                                                FocusVisualStyle="{x:Null}"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                ToolTip="Expand or collapse Entra group memberships">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border Background="Transparent" Padding="0,2">
+                                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="&#xE70D;"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsGroupsExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="&#xE70E;"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+
+                                                                <TextBlock Text="ENTRA GROUPS" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center"/>
+                                                                <TextBlock FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
+                                                                    <Run Text=" ("/>
+                                                                    <Run Text="{Binding TotalGroupCount, Mode=OneWay}"/>
+                                                                    <Run Text=" total • "/>
+                                                                    <Run Text="{Binding DirectGroupCount, Mode=OneWay}"/>
+                                                                    <Run Text=" direct)"/>
+                                                                </TextBlock>
+                                                                <TextBlock FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="8,0,0,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="• Show groups"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsGroupsExpanded}" Value="True">
+                                                                                    <Setter Property="Text" Value="• Hide"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </Button>
+
+                                                        <Button Grid.Column="1"
+                                                                Command="{Binding ToggleDirectOnlyCommand}"
+                                                                ToolTip="Toggle between Direct memberships only or Direct + Transitive"
+                                                                Padding="7,2"
+                                                                Margin="6,0,6,0">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button" BasedOn="{StaticResource GhostActionButton}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsGroupsExpanded}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                            <TextBlock Text="{Binding DirectFilterButtonText}" FontSize="10"/>
+                                                        </Button>
+
+                                                        <Button Grid.Column="2"
+                                                                Command="{Binding ToggleGroupFilterCommand}"
+                                                                ToolTip="Filter Entra groups by name or ID"
+                                                                Padding="7,2">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button" BasedOn="{StaticResource GhostActionButton}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsGroupsExpanded}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,0,4,0"/>
+                                                                <TextBlock Text="Filter" FontSize="10"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
+
+                                                    <Border Background="#251214" BorderBrush="#4B171A" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,8,0,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasGroupLookupError}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding GroupLookupError}" Foreground="#FF7B88" FontSize="11" TextWrapping="Wrap"/>
+                                                    </Border>
+
+                                                    <StackPanel Margin="0,8,0,0">
+                                                        <StackPanel.Style>
+                                                            <Style TargetType="StackPanel">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsGroupsExpanded}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </StackPanel.Style>
+
+                                                        <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="6,4" Margin="0,0,0,8">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsGroupFilterOpen}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="4,0,6,0"/>
+                                                                <TextBox Grid.Column="1" Style="{x:Null}" Text="{Binding GroupFilter, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Brush.Text.Primary}" CaretBrush="{DynamicResource Brush.Text.Primary}" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" VerticalAlignment="Center"/>
+                                                                <Button Grid.Column="2" Command="{Binding ClearGroupFilterCommand}" ToolTip="Clear filter" VerticalAlignment="Center" Margin="4,0,4,0">
+                                                                    <Button.Style>
+                                                                        <Style TargetType="Button" BasedOn="{StaticResource InlineLinkButton}">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding GroupFilter}" Value="">
+                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Button.Style>
+                                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                                </Button>
+                                                                <Border Grid.Column="3" Background="{DynamicResource Brush.Surface.1}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                                    <TextBlock FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                                        <Run Text="Showing "/>
+                                                                        <Run Text="{Binding FilteredGroupCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                                                        <Run Text=" of "/>
+                                                                        <Run Text="{Binding TotalGroupCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                                                    </TextBlock>
+                                                                </Border>
+                                                            </Grid>
+                                                        </Border>
+
+                                                        <TextBlock Text="No Entra groups match the current filter." FontSize="{Binding DataContext.Typography.NotesSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasFilteredGroups}" Value="False">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <ItemsControl ItemsSource="{Binding FilteredGroups}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <WrapPanel Orientation="Horizontal"/>
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Border CornerRadius="6" Background="{DynamicResource Brush.Surface.Hover}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Margin="0,0,6,6" Padding="8,4">
+                                                                        <Border.ToolTip>
+                                                                            <ToolTip>
+                                                                                <StackPanel MaxWidth="340">
+                                                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                                                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                                                    <TextBlock FontSize="10.5" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,4,0,0">
+                                                                                        <Run Text="{Binding GroupTypeLabel, Mode=OneWay}"/>
+                                                                                        <Run Text=" • ID: "/>
+                                                                                        <Run Text="{Binding ObjectId, Mode=OneWay}"/>
+                                                                                    </TextBlock>
+                                                                                </StackPanel>
+                                                                            </ToolTip>
+                                                                        </Border.ToolTip>
+
+                                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                            <TextBlock Text="&#xE902; " FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center"/>
+                                                                            <TextBlock Text="{Binding DisplayName}" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Medium" Foreground="{DynamicResource Brush.Text.Primary}" VerticalAlignment="Center"/>
+
+                                                                            <Border CornerRadius="3" Padding="4,0" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                                                <Border.Style>
+                                                                                    <Style TargetType="Border">
+                                                                                        <Setter Property="Background" Value="#1E242D"/>
+                                                                                        <Style.Triggers>
+                                                                                            <DataTrigger Binding="{Binding IsDirect}" Value="True">
+                                                                                                <Setter Property="Background" Value="#122438"/>
+                                                                                            </DataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </Border.Style>
+                                                                                <TextBlock FontSize="9.5" FontWeight="SemiBold">
+                                                                                    <TextBlock.Style>
+                                                                                        <Style TargetType="TextBlock">
+                                                                                            <Setter Property="Text" Value="Transitive"/>
+                                                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
+                                                                                            <Style.Triggers>
+                                                                                                <DataTrigger Binding="{Binding IsDirect}" Value="True">
+                                                                                                    <Setter Property="Text" Value="Direct"/>
+                                                                                                    <Setter Property="Foreground" Value="#6EC3FF"/>
+                                                                                                </DataTrigger>
+                                                                                            </Style.Triggers>
+                                                                                        </Style>
+                                                                                    </TextBlock.Style>
+                                                                                </TextBlock>
+                                                                            </Border>
+
+                                                                            <Border CornerRadius="3" Background="#281738" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
+                                                                                <Border.Style>
+                                                                                    <Style TargetType="Border">
+                                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                        <Style.Triggers>
+                                                                                            <DataTrigger Binding="{Binding IsDynamic}" Value="True">
+                                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                                            </DataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </Border.Style>
+                                                                                <TextBlock Text="Dynamic" FontSize="9.5" FontWeight="SemiBold" Foreground="#D8B4FE"/>
+                                                                            </Border>
+
+                                                                            <Button Command="{Binding ElementName=RootUserCard, Path=DataContext.LookupGroupInAdCommand}"
+                                                                                    CommandParameter="{Binding}"
+                                                                                    ToolTip="Synced from On-Prem AD — click to view members in Group View"
+                                                                                    Margin="4,0,0,0">
+                                                                                <Button.Style>
+                                                                                    <Style TargetType="Button" BasedOn="{StaticResource InlineLinkButton}">
+                                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                        <Style.Triggers>
+                                                                                            <DataTrigger Binding="{Binding IsSyncedFromOnPrem}" Value="True">
+                                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                                            </DataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </Button.Style>
+                                                                                <Border CornerRadius="3" Background="#0E282A" Padding="4,0">
+                                                                                    <TextBlock Text="AD Synced" FontSize="9.5" FontWeight="SemiBold" Foreground="#5EEAD4"/>
+                                                                                </Border>
+                                                                            </Button>
+
+                                                                            <Border CornerRadius="3" Background="#1A222D" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
+                                                                                <Border.Style>
+                                                                                    <Style TargetType="Border">
+                                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                                        <Style.Triggers>
+                                                                                            <DataTrigger Binding="{Binding IsSyncedFromOnPrem}" Value="True">
+                                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                            </DataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </Border.Style>
+                                                                                <TextBlock Text="Cloud" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                                            </Border>
+
+                                                                            <Button Style="{StaticResource InlineLinkButton}"
+                                                                                    Command="{Binding ElementName=RootUserCard, Path=DataContext.CopyTextCommand}"
+                                                                                    CommandParameter="{Binding DisplayName}"
+                                                                                    ToolTip="Copy group name"
+                                                                                    Margin="6,0,0,0">
+                                                                                <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                                            </Button>
+                                                                        </StackPanel>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.Resources>
             </ItemsControl>
         </ScrollViewer>
 

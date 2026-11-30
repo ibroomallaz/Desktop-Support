@@ -1,5 +1,8 @@
 namespace DSAMVVM.MVVM.Model.Entra
 {
+    /// <summary>
+    /// Represents the result of a Microsoft Graph Entra ID device search query.
+    /// </summary>
     public class EntraDeviceSearchResult
     {
         public string Query { get; init; } = string.Empty;
@@ -8,6 +11,9 @@ namespace DSAMVVM.MVVM.Model.Entra
         public string? ErrorMessage { get; set; }
     }
 
+    /// <summary>
+    /// Represents an Entra ID device object along with MDM status, join type, owners, and group memberships.
+    /// </summary>
     public class EntraDeviceInfo
     {
         public string ObjectId { get; init; } = string.Empty;
@@ -44,6 +50,9 @@ namespace DSAMVVM.MVVM.Model.Entra
         public string? GroupLookupError { get; set; }
     }
 
+    /// <summary>
+    /// Represents a registered owner of an Entra ID device.
+    /// </summary>
     public class EntraDeviceOwnerInfo
     {
         public string ObjectId { get; init; } = string.Empty;
@@ -52,6 +61,9 @@ namespace DSAMVVM.MVVM.Model.Entra
         public string? Mail { get; init; }
     }
 
+    /// <summary>
+    /// Represents a direct or transitive Entra ID group membership and its origin/membership metadata.
+    /// </summary>
     public class EntraDeviceGroupInfo
     {
         public string ObjectId { get; init; } = string.Empty;

@@ -251,7 +251,7 @@ namespace DSAMVVM.MVVM.ViewModel
             AppView.User => "Search Users...",
             AppView.Computer => "Search Computers...",
             AppView.Group => "Search Groups...",
-            AppView.Entra => "Search Entra Devices...",
+            AppView.Entra => EntraVM?.IsUserMode == true ? "Search Entra Users..." : "Search Entra Devices...",
             AppView.Admin => "Search Admin...",
             _ => "Select view to search..."
         };
@@ -513,6 +513,19 @@ namespace DSAMVVM.MVVM.ViewModel
                     SearchQuery = cleanQuery;
                     TriggerSearch();
                 }
+                else if (targetAppView == AppView.Entra)
+                {
+                    (EntraViewModel.EntraSearchMode? entraMode, string cleanQuery) = ResolveEntraTarget(viewSubTarget, normQuery);
+                    if (entraMode.HasValue)
+                    {
+                        EntraVM.SetSearchMode(entraMode.Value);
+                    }
+                    SearchQuery = cleanQuery;
+                    if (!string.IsNullOrWhiteSpace(cleanQuery))
+                    {
+                        TriggerSearch();
+                    }
+                }
                 else
                 {
                     SearchQuery = normQuery;
@@ -562,7 +575,15 @@ namespace DSAMVVM.MVVM.ViewModel
                         }
                         break;
                     case "links": SelectedView = AppView.Links; break;
-                    case "entra": SelectedView = AppView.Entra; break;
+                    case "entra":
+                        SelectedView = AppView.Entra;
+                        string? entraModeArg = GetArgValue(args, "--entra-mode") ?? GetArgValue(args, "--entramode");
+                        if (!string.IsNullOrEmpty(entraModeArg))
+                        {
+                            var parsedEntraMode = EntraViewModel.ParseSearchMode(entraModeArg);
+                            if (parsedEntraMode.HasValue) EntraVM.SetSearchMode(parsedEntraMode.Value);
+                        }
+                        break;
                     case "about": SelectedView = AppView.About; break;
                     case "update":
                         Application.Current.Dispatcher.InvokeAsync(async () =>
@@ -698,6 +719,47 @@ namespace DSAMVVM.MVVM.ViewModel
                 cleanQuery.StartsWith("UA_", StringComparison.OrdinalIgnoreCase))
             {
                 resolvedMode = GroupViewModel.GroupSearchMode.GroupMembers;
+            }
+
+            return (resolvedMode, cleanQuery);
+        }
+
+        /// <summary>
+        /// Resolves optional Entra search sub-mode prefixes (<c>entra/user</c>, <c>entra/device</c>) and extracts the query text.
+        /// </summary>
+        private static (EntraViewModel.EntraSearchMode? Mode, string CleanQuery) ResolveEntraTarget(string? subTarget, string? query)
+        {
+            EntraViewModel.EntraSearchMode? resolvedMode = null;
+            string cleanQuery = (query ?? string.Empty).Trim();
+
+            if (!string.IsNullOrWhiteSpace(subTarget))
+            {
+                var trimmedSub = subTarget.Trim();
+                if (trimmedSub.Contains('/'))
+                {
+                    var parts = trimmedSub.Split('/', 2, StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length > 0)
+                    {
+                        resolvedMode = EntraViewModel.ParseSearchMode(parts[0]);
+                    }
+                    if (parts.Length > 1 && string.IsNullOrEmpty(cleanQuery))
+                    {
+                        cleanQuery = parts[1].Trim();
+                    }
+                }
+                else
+                {
+                    resolvedMode = EntraViewModel.ParseSearchMode(trimmedSub);
+                    if (!resolvedMode.HasValue && string.IsNullOrEmpty(cleanQuery))
+                    {
+                        cleanQuery = trimmedSub;
+                    }
+                }
+            }
+
+            if (resolvedMode.HasValue && string.Equals(cleanQuery, subTarget, StringComparison.OrdinalIgnoreCase))
+            {
+                cleanQuery = string.Empty;
             }
 
             return (resolvedMode, cleanQuery);
@@ -850,6 +912,14 @@ namespace DSAMVVM.MVVM.ViewModel
             AboutVM = aboutVM;
             SettingsVM = new SettingsViewModel();
             EntraVM = App.Services.GetRequiredService<EntraViewModel>();
+            EntraVM.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(EntraViewModel.SearchMode) or nameof(EntraViewModel.IsUserMode) &&
+                    SelectedView == AppView.Entra)
+                {
+                    OnPropertyChanged(nameof(SearchWatermark));
+                }
+            };
 
             UserVM = _userVMFactory();
             ComputerVM = _computerVMFactory();
@@ -986,7 +1056,8 @@ namespace DSAMVVM.MVVM.ViewModel
 
             try
             {
-                var context = new SearchContextDTO(query);
+                string? mode = CurrentView is EntraViewModel entraVm ? entraVm.SearchMode.ToString() : null;
+                var context = new SearchContextDTO(query, mode);
                 await searchable.OnSearchUpdated(context, _searchService, target.Value);
                 UiNotify.Success("Search complete.", key: key);
                 SearchQuery = string.Empty;

@@ -14,6 +14,9 @@ using DSAMVVM.MVVM.ViewModel.Cards;
 
 namespace DSAMVVM.MVVM.ViewModel
 {
+    /// <summary>
+    /// Coordinates Microsoft Entra ID authentication, Device/User search mode switching, and the Entra history card feed.
+    /// </summary>
     public class EntraViewModel : ObservableObject, ISearchableViewModel, IDisposable
     {
         private static readonly string[] SignInScopes =
@@ -31,19 +34,72 @@ namespace DSAMVVM.MVVM.ViewModel
         private readonly IDeepLinkRoutingService _linkRouter;
         private readonly StatusBus _statusBus;
 
-        public ObservableCollection<EntraHistoryItemViewModel> History { get; } = [];
+        public ObservableCollection<EntraCardItemBase> History { get; } = [];
         public bool HasHistory => History.Count > 0;
 
+        /// <summary>
+        /// Supported lookup modes in the Entra ID view.
+        /// </summary>
         public enum EntraSearchMode
         {
-            Device
+            Device,
+            User
         }
 
         private EntraSearchMode _searchMode = EntraSearchMode.Device;
+        public EntraSearchMode SearchMode
+        {
+            get => _searchMode;
+            set => UpdateMode(value);
+        }
+
         public bool IsDeviceMode
         {
             get => _searchMode == EntraSearchMode.Device;
-            set { if (value) { _searchMode = EntraSearchMode.Device; OnPropertyChanged(); } }
+            set { if (value) UpdateMode(EntraSearchMode.Device); }
+        }
+
+        public bool IsUserMode
+        {
+            get => _searchMode == EntraSearchMode.User;
+            set { if (value) UpdateMode(EntraSearchMode.User); }
+        }
+
+        public string QueryWatermark => IsUserMode
+            ? "Search Entra Users..."
+            : "Search Entra Devices...";
+
+        private void UpdateMode(EntraSearchMode newMode)
+        {
+            if (_searchMode == newMode) return;
+            _searchMode = newMode;
+            OnPropertyChanged(nameof(SearchMode));
+            OnPropertyChanged(nameof(IsDeviceMode));
+            OnPropertyChanged(nameof(IsUserMode));
+            OnPropertyChanged(nameof(QueryWatermark));
+        }
+
+        /// <summary>
+        /// Sets the active Entra lookup mode and updates bound radio state and watermark text.
+        /// </summary>
+        public void SetSearchMode(EntraSearchMode newMode) => UpdateMode(newMode);
+
+        /// <summary>
+        /// Parses a mode token from navigation links or CLI arguments into an <see cref="EntraSearchMode"/>.
+        /// </summary>
+        public static EntraSearchMode? ParseSearchMode(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return null;
+            var cleaned = text.Trim().ToLowerInvariant();
+            if (cleaned.StartsWith("entraview.")) cleaned = cleaned["entraview.".Length..];
+            else if (cleaned.StartsWith("entra.")) cleaned = cleaned["entra.".Length..];
+
+            return cleaned switch
+            {
+                "device" or "devices" or "computer" => EntraSearchMode.Device,
+                "user" or "users" or "person" => EntraSearchMode.User,
+                _ => null
+            };
         }
 
         private string? _error;
@@ -117,7 +173,7 @@ namespace DSAMVVM.MVVM.ViewModel
             ExpandAllCommand = new RelayCommand(_ => ExpandAll());
             RemoveHistoryItemCommand = new RelayCommand(param =>
             {
-                if (param is EntraHistoryItemViewModel item)
+                if (param is EntraCardItemBase item)
                 {
                     History.Remove(item);
                 }
@@ -165,6 +221,11 @@ namespace DSAMVVM.MVVM.ViewModel
         }
 
         // --- Search Flow ---
+
+        /// <summary>
+        /// Executes an Entra Device or User search using the active mode (or explicit context mode override)
+        /// and appends the resulting card to the history feed.
+        /// </summary>
         public async Task OnSearchUpdated(SearchContextDTO context, ISearchService searchService, SearchTarget target)
         {
             Error = null;
@@ -176,57 +237,103 @@ namespace DSAMVVM.MVVM.ViewModel
                 return;
             }
 
+            var requestedMode = ParseSearchMode(context.Mode);
+            if (requestedMode.HasValue)
+            {
+                UpdateMode(requestedMode.Value);
+            }
+
+            var activeMode = _searchMode;
+            var effectiveContext = context with { Mode = activeMode.ToString() };
+
             try
             {
                 IsLoading = true;
-                Log.Info(ViewKey, $"Starting Entra Device search for '{context.Query}'");
+                Log.Info(ViewKey, $"Starting Entra {activeMode} search for '{context.Query}'");
 
-                var result = await searchService.SearchAsync(context, target) as EntraDeviceSearchResult;
+                var rawResult = await searchService.SearchAsync(effectiveContext, target);
 
                 foreach (var item in History)
                 {
                     item.IsExpanded = false;
                 }
 
-                var entry = new EntraHistoryItemViewModel(
-                    context.Query,
-                    result,
-                    _entraService,
-                    _linkRouter)
+                if (activeMode == EntraSearchMode.User)
                 {
-                    IsExpanded = true
-                };
+                    var userResult = rawResult as EntraUserSearchResult;
+                    var entry = new EntraUserHistoryItemViewModel(
+                        context.Query,
+                        userResult,
+                        _entraService,
+                        _linkRouter)
+                    {
+                        IsExpanded = true
+                    };
 
-                if (result is { Exists: true })
-                {
-                    Log.Info(ViewKey, $"Entra search for '{context.Query}' returned {result.Devices.Count} device(s).");
+                    if (userResult is { Exists: true })
+                    {
+                        Log.Info(ViewKey, $"Entra user search for '{context.Query}' returned {userResult.Users.Count} user(s).");
+                    }
+                    else
+                    {
+                        Error = userResult?.ErrorMessage ?? "Entra user not found.";
+                        Log.Warn(ViewKey, $"Entra user search completed with no matches for '{context.Query}'. Error: {Error}");
+                    }
+
+                    AddHistoryEntry(entry);
                 }
                 else
                 {
-                    Error = result?.ErrorMessage ?? "Entra device not found.";
-                    Log.Warn(ViewKey, $"Entra search completed with no matches for '{context.Query}'. Error: {Error}");
-                }
+                    var deviceResult = rawResult as EntraDeviceSearchResult;
+                    var entry = new EntraHistoryItemViewModel(
+                        context.Query,
+                        deviceResult,
+                        _entraService,
+                        _linkRouter)
+                    {
+                        IsExpanded = true
+                    };
 
-                AddHistoryEntry(entry);
+                    if (deviceResult is { Exists: true })
+                    {
+                        Log.Info(ViewKey, $"Entra search for '{context.Query}' returned {deviceResult.Devices.Count} device(s).");
+                    }
+                    else
+                    {
+                        Error = deviceResult?.ErrorMessage ?? "Entra device not found.";
+                        Log.Warn(ViewKey, $"Entra search completed with no matches for '{context.Query}'. Error: {Error}");
+                    }
+
+                    AddHistoryEntry(entry);
+                }
             }
             catch (Exception ex)
             {
                 Error = ex.Message;
-                Log.Error(ViewKey, $"Exception during Entra device search for '{context.Query}'", ex);
+                Log.Error(ViewKey, $"Exception during Entra {activeMode} search for '{context.Query}'", ex);
 
                 foreach (var item in History)
                 {
                     item.IsExpanded = false;
                 }
 
-                var failEntry = new EntraHistoryItemViewModel(
-                    context.Query,
-                    new EntraDeviceSearchResult { Query = context.Query, Exists = false, ErrorMessage = ex.Message },
-                    _entraService,
-                    _linkRouter)
-                {
-                    IsExpanded = true
-                };
+                EntraCardItemBase failEntry = activeMode == EntraSearchMode.User
+                    ? new EntraUserHistoryItemViewModel(
+                        context.Query,
+                        new EntraUserSearchResult { Query = context.Query, Exists = false, ErrorMessage = ex.Message },
+                        _entraService,
+                        _linkRouter)
+                    {
+                        IsExpanded = true
+                    }
+                    : new EntraHistoryItemViewModel(
+                        context.Query,
+                        new EntraDeviceSearchResult { Query = context.Query, Exists = false, ErrorMessage = ex.Message },
+                        _entraService,
+                        _linkRouter)
+                    {
+                        IsExpanded = true
+                    };
                 AddHistoryEntry(failEntry);
             }
             finally
@@ -235,7 +342,7 @@ namespace DSAMVVM.MVVM.ViewModel
             }
         }
 
-        private void AddHistoryEntry(EntraHistoryItemViewModel entry)
+        private void AddHistoryEntry(EntraCardItemBase entry)
         {
             entry.RemoveRequested += item => History.Remove(item);
             History.Add(entry);
@@ -245,6 +352,9 @@ namespace DSAMVVM.MVVM.ViewModel
             }
         }
 
+        /// <summary>
+        /// Collapses all cards currently displayed in the Entra history feed.
+        /// </summary>
         public void CollapseAll()
         {
             foreach (var item in History)
@@ -253,6 +363,9 @@ namespace DSAMVVM.MVVM.ViewModel
             }
         }
 
+        /// <summary>
+        /// Expands all cards currently displayed in the Entra history feed.
+        /// </summary>
         public void ExpandAll()
         {
             foreach (var item in History)
@@ -261,6 +374,9 @@ namespace DSAMVVM.MVVM.ViewModel
             }
         }
 
+        /// <summary>
+        /// Clears all entries from the Entra history feed.
+        /// </summary>
         public void ClearLog()
         {
             History.Clear();
