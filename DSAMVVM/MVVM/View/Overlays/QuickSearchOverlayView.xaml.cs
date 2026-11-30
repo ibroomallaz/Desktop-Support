@@ -1,5 +1,6 @@
-﻿using DSAMVVM.Core.Enums;
+using DSAMVVM.Core.Enums;
 using DSAMVVM.MVVM.View.Helpers;
+using DSAMVVM.MVVM.ViewModel;
 using DSAMVVM.MVVM.ViewModel.Overlays;
 using System.Windows;
 using System.Windows.Documents;
@@ -25,10 +26,18 @@ namespace DSAMVVM.MVVM.View.Overlays
             // Capture all hyperlink clicks in this independent window
             this.AddHandler(Hyperlink.RequestNavigateEvent, new RequestNavigateEventHandler(OnHyperlinkClicked));
 
-            // Wire up the close action from the ViewModel
+            // Wire up window actions from the ViewModel
             _viewModel.CloseAction = () =>
             {
                 if (!_isClosing) this.Close();
+            };
+
+            _viewModel.ReactivateAction = () =>
+            {
+                if (_isClosing) return;
+                Topmost = true;
+                Activate();
+                SearchBox.Focus();
             };
 
             // Let the ViewModel sanitize and load the text
@@ -45,7 +54,8 @@ namespace DSAMVVM.MVVM.View.Overlays
 
             this.Deactivated += (s, e) =>
             {
-                if (!_isClosing)
+                _viewModel.IsAltHeld = false;
+                if (!_isClosing && !_viewModel.SuppressDeactivateClose)
                 {
                     this.Close();
                 }
@@ -93,15 +103,63 @@ namespace DSAMVVM.MVVM.View.Overlays
                 return;
             }
 
-            AppView? targetView = (e.Key, Keyboard.Modifiers, e.SystemKey) switch
+            // Track Alt hold so Row 2 morphs into Entra targets & Alt keycaps
+            if (e.Key == Key.System && (e.SystemKey == Key.LeftAlt || e.SystemKey == Key.RightAlt))
             {
-                (Key.Enter, ModifierKeys.Shift, _)   => AppView.Computer,
-                (Key.Enter, ModifierKeys.Control, _) => AppView.Group,
-                (Key.Enter, ModifierKeys.None, _)    => AppView.User,
-                (_, ModifierKeys.Alt, Key.U)         => AppView.User,
-                (_, ModifierKeys.Alt, Key.C)         => AppView.Computer,
-                (_, ModifierKeys.Alt, Key.G)         => AppView.Group,
-                _                                    => null
+                _viewModel.IsAltHeld = true;
+                return;
+            }
+
+            var modifiers = Keyboard.Modifiers;
+
+            if (e.Key == Key.E && modifiers == ModifierKeys.Control)
+            {
+                _viewModel.ToggleSourceCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+
+            bool isEnter = e.Key == Key.Enter || (e.Key == Key.System && e.SystemKey == Key.Enter);
+            if (!isEnter) return;
+
+            // Flow B: Alt + Enter => Entra User, Alt + Shift + Enter => Entra Device
+            if (modifiers == (ModifierKeys.Alt | ModifierKeys.Shift))
+            {
+                e.Handled = true;
+                await TriggerEntraSearchAsync(EntraViewModel.EntraSearchMode.Device);
+                return;
+            }
+
+            if (modifiers == ModifierKeys.Alt)
+            {
+                e.Handled = true;
+                await TriggerEntraSearchAsync(EntraViewModel.EntraSearchMode.User);
+                return;
+            }
+
+            if (_viewModel.IsEntraSelected)
+            {
+                EntraViewModel.EntraSearchMode? entraMode = modifiers switch
+                {
+                    ModifierKeys.Shift => EntraViewModel.EntraSearchMode.Device,
+                    ModifierKeys.None  => EntraViewModel.EntraSearchMode.User,
+                    _                  => null
+                };
+
+                if (entraMode is { } mode)
+                {
+                    e.Handled = true;
+                    await TriggerEntraSearchAsync(mode);
+                    return;
+                }
+            }
+
+            AppView? targetView = modifiers switch
+            {
+                ModifierKeys.Shift   => AppView.Computer,
+                ModifierKeys.Control => AppView.Group,
+                ModifierKeys.None    => AppView.User,
+                _                    => null
             };
 
             if (targetView is not { } view) return;
@@ -109,15 +167,39 @@ namespace DSAMVVM.MVVM.View.Overlays
             await TriggerSearchAsync(view);
         }
 
+        protected override void OnPreviewKeyUp(KeyEventArgs e)
+        {
+            base.OnPreviewKeyUp(e);
+
+            if (e.Key == Key.System && (e.SystemKey == Key.LeftAlt || e.SystemKey == Key.RightAlt))
+            {
+                _viewModel.IsAltHeld = false;
+                e.Handled = true;
+                return;
+            }
+
+            if ((Keyboard.Modifiers & ModifierKeys.Alt) == 0 && _viewModel.IsAltHeld)
+            {
+                _viewModel.IsAltHeld = false;
+            }
+        }
+
         // --- BUTTON CLICK ROUTING ---
         private async void BtnUser_Click(object sender, RoutedEventArgs e) => await TriggerSearchAsync(AppView.User);
         private async void BtnComputer_Click(object sender, RoutedEventArgs e) => await TriggerSearchAsync(AppView.Computer);
         private async void BtnGroup_Click(object sender, RoutedEventArgs e) => await TriggerSearchAsync(AppView.Group);
+        private async void BtnEntraUser_Click(object sender, RoutedEventArgs e) => await TriggerEntraSearchAsync(EntraViewModel.EntraSearchMode.User);
+        private async void BtnEntraDevice_Click(object sender, RoutedEventArgs e) => await TriggerEntraSearchAsync(EntraViewModel.EntraSearchMode.Device);
 
         private Task TriggerSearchAsync(AppView view)
         {
             var anchor = view == AppView.Group ? BtnGroupTarget : null;
             return _viewModel.ExecuteInlineSearchAsync(view, anchor);
+        }
+
+        private Task TriggerEntraSearchAsync(EntraViewModel.EntraSearchMode mode)
+        {
+            return _viewModel.ExecuteInlineSearchAsync(AppView.Entra, null, mode);
         }
     }
 }
