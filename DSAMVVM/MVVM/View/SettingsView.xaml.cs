@@ -1,4 +1,7 @@
-﻿using DSAMVVM.MVVM.ViewModel;
+﻿using DSAMVVM.Core.Logging;
+using DSAMVVM.Core.Services.Search;
+using DSAMVVM.MVVM.ViewModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -28,6 +31,8 @@ namespace DSAMVVM.MVVM.View
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
+            ValidateSearchAnchors();
+
             if (DataContext is not SettingsViewModel vm) return;
             if (_subscribedVm != vm)
             {
@@ -74,6 +79,32 @@ namespace DSAMVVM.MVVM.View
                 element.BringIntoView();
                 FlashElement(element);
             }, DispatcherPriority.Loaded);
+        }
+
+        private static bool _anchorsValidated;
+
+        /// <summary>
+        /// Debug builds only: warns once if a settings search entry points at a card x:Name that doesn't exist,
+        /// e.g. after a card is renamed or removed without updating <see cref="SettingsSearchCatalog"/>.
+        /// </summary>
+        [Conditional("DEBUG")]
+        private void ValidateSearchAnchors()
+        {
+            if (_anchorsValidated) return;
+            _anchorsValidated = true;
+
+            var missing = SettingsSearchCatalog.Entries
+                .Select(entry => entry.Anchor)
+                .Distinct()
+                .Where(anchor => FindName(anchor) is not FrameworkElement)
+                .ToList();
+
+            if (missing.Count == 0) return;
+
+            var message = $"Settings search anchors not found in SettingsView.xaml: {string.Join(", ", missing)}";
+            Log.Warn("SettingsSearch", message);
+            // Not Debug.Fail: on .NET without a debugger attached that terminates the process.
+            Debug.WriteLine(message);
         }
 
         private static void FlashElement(FrameworkElement element)

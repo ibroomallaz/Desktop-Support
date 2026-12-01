@@ -50,6 +50,7 @@ public static class ServiceRegistration
             // Search
             services.AddSingleton<ISearchService, SearchService>();
             services.AddSingleton<IQuickSearchService, QuickSearchService>();
+            services.AddSingleton<ISettingsSearchService, SettingsSearchService>();
 
             // UI & Presentation Helpers
             services.AddSingleton<IFileDialogService, FileDialogService>();

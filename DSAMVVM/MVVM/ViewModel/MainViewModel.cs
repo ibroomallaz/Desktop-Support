@@ -28,6 +28,7 @@ namespace DSAMVVM.MVVM.ViewModel
         // Services
         public IDepartmentService DeptService { get; }
         private readonly ISearchService _searchService;
+        private readonly ISettingsSearchService _settingsSearchService;
         private readonly IVersionCheckHandler _versionHandler;
         private readonly IDeepLinkRoutingService _linkRouter;
         private readonly IAuthenticationService _authService;
@@ -85,6 +86,10 @@ namespace DSAMVVM.MVVM.ViewModel
         public RelayCommand LinksCommand { get; private set; } = null!;
         public RelayCommand AboutCommand { get; private set; } = null!;
         public RelayCommand ExecuteSearchCommand { get; private set; } = null!;
+        /// <summary>
+        /// Navigates to the <see cref="SettingsSearchEntry"/> passed as parameter (or the top suggestion when null).
+        /// </summary>
+        public RelayCommand NavigateToSettingCommand { get; private set; } = null!;
         public RelayCommand ClearSearchCommand { get; private set; } = null!;
         public RelayCommand SettingsCommand { get; private set; } = null!;
         public RelayCommand OpenFeedbackCommand { get; private set; } = null!;
@@ -181,6 +186,18 @@ namespace DSAMVVM.MVVM.ViewModel
                 OnPropertyChanged(nameof(IsSearchEnabled));
                 OnPropertyChanged(nameof(SearchWatermark));
 
+                // Entering/leaving Settings swaps the search box between settings-jump and directory search.
+                // Clear the query so text typed in one mode is never executed in the other.
+                if ((prevView == AppView.Settings) != (value == AppView.Settings))
+                {
+                    SelectedSearchItem = null;
+                    SearchQuery = string.Empty;
+                    SettingsSuggestions = [];
+                    OnPropertyChanged(nameof(IsSettingsSearchMode));
+                    OnPropertyChanged(nameof(SearchDropdownItems));
+                    OnPropertyChanged(nameof(SearchDropdownEmptyText));
+                }
+
                 _selectedNav = NavItems.FirstOrDefault(n => n.View == value);
                 OnPropertyChanged(nameof(SelectedNav));
 
@@ -237,6 +254,15 @@ namespace DSAMVVM.MVVM.ViewModel
                 _searchQuery = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasSearchQuery));
+                OnPropertyChanged(nameof(SearchDropdownEmptyText));
+
+                // Arrow-key selection in the editable ComboBox writes the item's label back into Text.
+                // Don't re-run the search in that case, or the list would rebuild under the user's cursor.
+                if (IsSettingsSearchMode &&
+                    !(SelectedSearchItem is SettingsSearchEntry selected && selected.Label == value))
+                {
+                    RefreshSettingsSuggestions();
+                }
             }
         }
 
@@ -244,10 +270,59 @@ namespace DSAMVVM.MVVM.ViewModel
         /// <summary>
         /// Gets whether the currently active view supports global search.
         /// </summary>
-        public bool IsSearchEnabled => SelectedView is AppView.User or AppView.Computer or AppView.Group or AppView.Entra or AppView.Admin;
+        public bool IsSearchEnabled => SelectedView is AppView.User or AppView.Computer or AppView.Group or AppView.Entra or AppView.Admin or AppView.Settings;
+
+        /// <summary>
+        /// True while the Settings view is active: the search box jumps to settings and never records history.
+        /// </summary>
+        public bool IsSettingsSearchMode => SelectedView == AppView.Settings;
+
+        private IReadOnlyList<SettingsSearchEntry> _settingsSuggestions = [];
+        /// <summary>
+        /// Ranked settings matching <see cref="SearchQuery"/> while in settings search mode.
+        /// </summary>
+        public IReadOnlyList<SettingsSearchEntry> SettingsSuggestions
+        {
+            get => _settingsSuggestions;
+            private set
+            {
+                _settingsSuggestions = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SearchDropdownItems));
+            }
+        }
+
+        private object? _selectedSearchItem;
+        /// <summary>
+        /// Item currently selected in the search dropdown (a history string or a <see cref="SettingsSearchEntry"/>).
+        /// </summary>
+        public object? SelectedSearchItem
+        {
+            get => _selectedSearchItem;
+            set
+            {
+                if (Equals(_selectedSearchItem, value)) return;
+                _selectedSearchItem = value;
+                OnPropertyChanged();
+            }
+        }
+
+        /// <summary>
+        /// Items shown in the search dropdown: settings suggestions in Settings, search history elsewhere.
+        /// </summary>
+        public System.Collections.IEnumerable SearchDropdownItems =>
+            IsSettingsSearchMode ? SettingsSuggestions : SearchHistory;
+
+        /// <summary>
+        /// Placeholder row shown when the search dropdown is open but has no items.
+        /// </summary>
+        public string SearchDropdownEmptyText => !IsSettingsSearchMode
+            ? "No recent searches"
+            : HasSearchQuery ? "No matching settings" : "Type to search settings";
 
         public string SearchWatermark => SelectedView switch
         {
+            AppView.Settings => "Search settings...",
             AppView.User => "Search Users...",
             AppView.Computer => "Search Computers...",
             AppView.Group => "Search Groups...",
@@ -363,10 +438,12 @@ namespace DSAMVVM.MVVM.ViewModel
             Func<GroupViewModel> groupVMFactory,
             Func<LinksViewModel> linksVMFactory,
             Func<AdminViewModel> adminVMFactory,
+            ISettingsSearchService settingsSearchService,
             INetworkDetectionService? networkService = null)
         {
             DeptService = deptService;
             _searchService = searchService;
+            _settingsSearchService = settingsSearchService;
             _versionHandler = versionHandler;
             _linkRouter = linkRouter;
             _authService = authService;
@@ -765,7 +842,12 @@ namespace DSAMVVM.MVVM.ViewModel
             return (resolvedMode, cleanQuery);
         }
 
-        private static (SettingsCategory Category, string? Anchor) ResolveSettingsTarget(string? query)
+        /// <summary>
+        /// Resolves an <c>app://settings/...</c> or <c>--section</c> value to a category and optional card anchor.
+        /// Card-level tokens come from <see cref="SettingsSearchEntry.DeepLinkAliases"/> in the settings catalog;
+        /// broad category tokens are handled below.
+        /// </summary>
+        private (SettingsCategory Category, string? Anchor) ResolveSettingsTarget(string? query)
         {
             if (string.IsNullOrWhiteSpace(query))
             {
@@ -774,40 +856,13 @@ namespace DSAMVVM.MVVM.ViewModel
 
             var tokens = query.ToLowerInvariant().Split(['/', '?', '&', '=', '#'], StringSplitOptions.RemoveEmptyEntries);
 
-            // 1. Check for specific card anchors first
+            // 1. Specific card anchors first (first matching token wins)
             foreach (var token in tokens)
             {
-                switch (token)
+                var entry = _settingsSearchService.ResolveDeepLinkToken(token, includeDeveloper: SettingsVM.IsDevModeEnabled);
+                if (entry != null)
                 {
-                    case "shortcuts" or "quickshortcuts" or "customshortcuts":
-                        return (SettingsCategory.DataAndLinks, "CardHomeShortcuts");
-
-                    case "links-mode" or "linksmode" or "startmode" or "override":
-                        return (SettingsCategory.DataAndLinks, "CardLinksStartMode");
-
-                    case "data" or "department" or "dept" or "links-data" or "datalocation":
-                        return (SettingsCategory.DataAndLinks, "CardDataManagement");
-
-                    case "tray" or "systemtray" or "minimizetotray":
-                        return (SettingsCategory.Appearance, "CardSystemTray");
-
-                    case "history" or "searchhistory":
-                        return (SettingsCategory.Appearance, "CardSearchHistory");
-
-                    case "searchtext" or "typography" or "fontsize" or "font" or "scaling" or "fontscaling":
-                        return (SettingsCategory.Appearance, "CardSearchTypography");
-
-                    case "quicksearch" or "overlay" or "hotkey" or "doubletap":
-                        return (SettingsCategory.QuickSearch, "CardQuickSearch");
-
-                    case "updates" or "update" or "prerelease" or "channels":
-                        return (SettingsCategory.SystemAndMaintenance, "CardUpdates");
-
-                    case "logs" or "log" or "logging" or "logretention":
-                        return (SettingsCategory.SystemAndMaintenance, "CardLogs");
-
-                    case "reset" or "factory":
-                        return (SettingsCategory.SystemAndMaintenance, "CardReset");
+                    return (entry.Category, entry.Anchor);
                 }
             }
 
@@ -982,6 +1037,7 @@ namespace DSAMVVM.MVVM.ViewModel
             OpenAppDataFolderCommand = new RelayCommand(_ => OpenFolder(Globals.g_AppDir));
 
             ExecuteSearchCommand = new RelayCommand(_ => TriggerSearch());
+            NavigateToSettingCommand = new RelayCommand(p => NavigateToSetting(p as SettingsSearchEntry));
             ClearSearchCommand = new RelayCommand(_ => SearchQuery = string.Empty, _ => !string.IsNullOrEmpty(SearchQuery));
             ShowWindowCommand = new RelayCommand(_ => RestoreWindow());
             ExitApplicationCommand = new RelayCommand(_ => Application.Current.Shutdown());
@@ -1035,8 +1091,39 @@ namespace DSAMVVM.MVVM.ViewModel
             _ => null
         };
 
+        private void RefreshSettingsSuggestions()
+        {
+            // Gate on the Settings VM's live flags so results match what the Settings view is currently showing.
+            SettingsSuggestions = _settingsSearchService.Search(
+                SearchQuery,
+                includeDeveloper: SettingsVM.IsDevModeEnabled,
+                includeAdmin: SettingsVM.HasUnlockedAdmin);
+        }
+
+        /// <summary>
+        /// Jumps to a setting: switches category, scrolls to and flashes its card, then clears the search box.
+        /// Falls back to the top suggestion when <paramref name="entry"/> is null. Never touches search history.
+        /// </summary>
+        private void NavigateToSetting(SettingsSearchEntry? entry)
+        {
+            entry ??= SettingsSuggestions.FirstOrDefault();
+            if (entry is null) return;
+
+            SettingsVM.SelectCategoryAndAnchor(entry.Category, entry.Anchor);
+
+            SelectedSearchItem = null;
+            SearchQuery = string.Empty;
+        }
+
         private async void TriggerSearch()
         {
+            // Settings search is navigation only: no history, no status bar "Searching..." toasts.
+            if (IsSettingsSearchMode)
+            {
+                NavigateToSetting(SelectedSearchItem as SettingsSearchEntry);
+                return;
+            }
+
             var query = (SearchQuery ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(query)) return;
 

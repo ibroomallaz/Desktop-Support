@@ -141,10 +141,22 @@
                                     <Border.Effect>
                                         <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.35" Color="#000000"/>
                                     </Border.Effect>
-                                    <ScrollViewer MaxHeight="260"
-                                                  HorizontalScrollBarVisibility="Disabled">
-                                        <ItemsPresenter/>
-                                    </ScrollViewer>
+                                    <Grid>
+                                        <ScrollViewer MaxHeight="260"
+                                                      HorizontalScrollBarVisibility="Disabled">
+                                            <ItemsPresenter/>
+                                        </ScrollViewer>
+
+                                        <!-- Empty-state row: not an item, so it can't be selected or written into the text box -->
+                                        <TextBlock x:Name="EmptyStateText"
+                                                   Text="{Binding SearchDropdownEmptyText, FallbackValue='No results', TargetNullValue='No results'}"
+                                                   Foreground="{DynamicResource Brush.Text.Muted}"
+                                                   FontSize="11"
+                                                   FontStyle="Italic"
+                                                   Margin="16,8"
+                                                   IsHitTestVisible="False"
+                                                   Visibility="Collapsed"/>
+                                    </Grid>
                                 </Border>
                             </Popup>
                         </Grid>
@@ -176,6 +188,11 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
                         </MultiTrigger>
+
+                        <!-- Show the empty-state row when the dropdown has no items -->
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="EmptyStateText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
 
                         <!-- Show Clear button when text is present -->
                         <DataTrigger Binding="{Binding HasSearchQuery}" Value="True">
