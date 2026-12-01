@@ -1,4 +1,3 @@
-using DSAMVVM.Core.Interfaces;
 using DSAMVVM.Core.Logging;
 using DSAMVVM.MVVM.Model.Schemas;
 using Newtonsoft.Json;
