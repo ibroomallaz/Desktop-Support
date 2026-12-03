@@ -124,12 +124,13 @@ namespace DSAMVVM
         private void ResetWindowSize_Click(object sender, RoutedEventArgs e) => ResetToDefaultSize();
 
         /// <summary>
-        /// Restores the default window size (centered on the current monitor) and persists it.
+        /// Restores the default window size and persists it. Centered on the current monitor, or on the
+        /// primary monitor when <paramref name="onPrimaryMonitor"/> is set (rescue paths).
         /// Shared by the Maximize button menu and the Settings view.
         /// </summary>
-        public void ResetToDefaultSize()
+        public void ResetToDefaultSize(bool onPrimaryMonitor = false)
         {
-            WindowPlacementHelper.ResetToDefault(this);
+            WindowPlacementHelper.ResetToDefault(this, onPrimaryMonitor);
             CaptureWindowPlacement(requestSave: true);
         }
 

@@ -201,7 +201,7 @@
     <value>Configure application preferences</value>
   </data>
   <data name="JumpList_ResetWindow_Title" xml:space="preserve">
-    <value>Reset window position</value>
+    <value>Reset Window</value>
   </data>
   <data name="JumpList_ResetWindow_Desc" xml:space="preserve">
     <value>Bring the window back on screen at its default size</value>

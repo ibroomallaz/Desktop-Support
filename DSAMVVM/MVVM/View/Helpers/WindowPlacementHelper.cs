@@ -79,16 +79,28 @@ namespace DSAMVVM.MVVM.View.Helpers
         /// <summary>
         /// Applies the saved placement. Call from <c>SourceInitialized</c>: the HWND exists but the window
         /// has not been shown yet. Falls back to the XAML defaults (centered) when there's nothing usable.
+        /// With <see cref="ResetWindowArg"/>, the saved placement is ignored and the window opens at the
+        /// default size on the primary monitor.
         /// </summary>
         public static void Restore(Window window, WindowPlacementSettings? placement)
         {
-            if (placement is null || !placement.RememberPlacement || App.HasArg(ResetWindowArg)) return;
+            var hwnd = new WindowInteropHelper(window).Handle;
+            if (hwnd == IntPtr.Zero) return;
+
+            if (App.HasArg(ResetWindowArg))
+            {
+                // SW_HIDE: position it now, WPF's Show() makes it visible.
+                if (TryPlaceDefault(hwnd, onPrimaryMonitor: true, SW_HIDE))
+                {
+                    window.WindowStartupLocation = WindowStartupLocation.Manual;
+                }
+                return;
+            }
+
+            if (placement is null || !placement.RememberPlacement) return;
 
             placement.Normalize();
             if (!placement.HasBounds) return;
-
-            var hwnd = new WindowInteropHelper(window).Handle;
-            if (hwnd == IntPtr.Zero) return;
 
             var wp = NewPlacement();
             if (!GetWindowPlacement(hwnd, ref wp)) return;
@@ -141,10 +153,13 @@ namespace DSAMVVM.MVVM.View.Helpers
         }
 
         /// <summary>
-        /// Brings the window back to the default size, centered on the work area of the monitor it's on
-        /// (or the primary monitor if it's off every screen), then shows and activates it.
+        /// Brings the window back to the default size and centers it, then shows and activates it.
         /// </summary>
-        public static void ResetToDefault(Window window)
+        /// <param name="onPrimaryMonitor">
+        /// <c>true</c> (rescue paths: jump list, tray): always the primary monitor.
+        /// <c>false</c> (Maximize menu, Settings): the monitor the window is on, or primary if it's off every screen.
+        /// </param>
+        public static void ResetToDefault(Window window, bool onPrimaryMonitor = false)
         {
             var hwnd = new WindowInteropHelper(window).Handle;
 
@@ -153,32 +168,7 @@ namespace DSAMVVM.MVVM.View.Helpers
                 window.WindowState = WindowState.Normal;
             }
 
-            if (hwnd != IntPtr.Zero && TryGetWorkArea(hwnd, out var work, out double scale))
-            {
-                // Default size is in DIPs; convert to this monitor's pixels.
-                int w = (int)Math.Round(WindowPlacementSettings.DefaultWidth * scale);
-                int h = (int)Math.Round(WindowPlacementSettings.DefaultHeight * scale);
-                w = Math.Min(w, work.Width);
-                h = Math.Min(h, work.Height);
-
-                var target = new RECT
-                {
-                    Left = work.Left + (work.Width - w) / 2,
-                    Top = work.Top + (work.Height - h) / 2,
-                };
-                target.Right = target.Left + w;
-                target.Bottom = target.Top + h;
-
-                var wp = NewPlacement();
-                if (GetWindowPlacement(hwnd, ref wp))
-                {
-                    wp.rcNormalPosition = ScreenToWorkspace(target);
-                    wp.showCmd = SW_SHOWNORMAL;
-                    wp.flags = 0;
-                    SetWindowPlacement(hwnd, ref wp);
-                }
-            }
-            else
+            if (hwnd == IntPtr.Zero || !TryPlaceDefault(hwnd, onPrimaryMonitor, SW_SHOWNORMAL))
             {
                 // No HWND yet: rely on WPF defaults.
                 window.Width = WindowPlacementSettings.DefaultWidth;
@@ -193,6 +183,44 @@ namespace DSAMVVM.MVVM.View.Helpers
         // --- helpers ---
 
         private static WINDOWPLACEMENT NewPlacement() => new() { length = Marshal.SizeOf<WINDOWPLACEMENT>() };
+
+        /// <summary>Sets the window's normal rect to the default size, centered on the chosen monitor's work area.</summary>
+        private static bool TryPlaceDefault(IntPtr hwnd, bool onPrimaryMonitor, int showCmd)
+        {
+            var monitor = onPrimaryMonitor ? PrimaryMonitor() : MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
+            var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+            if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref mi)) return false;
+
+            var work = mi.rcWork;
+            double scale = GetScale(hwnd);
+
+            // Default size is in DIPs; convert to pixels.
+            int w = Math.Min((int)Math.Round(WindowPlacementSettings.DefaultWidth * scale), work.Width);
+            int h = Math.Min((int)Math.Round(WindowPlacementSettings.DefaultHeight * scale), work.Height);
+
+            var target = new RECT
+            {
+                Left = work.Left + (work.Width - w) / 2,
+                Top = work.Top + (work.Height - h) / 2,
+            };
+            target.Right = target.Left + w;
+            target.Bottom = target.Top + h;
+
+            var wp = NewPlacement();
+            if (!GetWindowPlacement(hwnd, ref wp)) return false;
+
+            wp.rcNormalPosition = ScreenToWorkspace(target);
+            wp.showCmd = showCmd;
+            wp.flags = 0;
+            return SetWindowPlacement(hwnd, ref wp);
+        }
+
+        private static IntPtr PrimaryMonitor()
+        {
+            // The primary monitor always contains the screen origin.
+            var origin = new RECT { Left = 0, Top = 0, Right = 1, Bottom = 1 };
+            return MonitorFromRect(ref origin, MONITOR_DEFAULTTOPRIMARY);
+        }
 
         /// <summary>
         /// Shrinks <paramref name="workspaceRect"/> to fit and moves it fully inside the work area of the
@@ -215,21 +243,6 @@ namespace DSAMVVM.MVVM.View.Helpers
             return ScreenToWorkspace(new RECT { Left = left, Top = top, Right = left + w, Bottom = top + h });
         }
 
-        /// <summary>Work area (screen coords) and DPI scale of the monitor the window is on.</summary>
-        private static bool TryGetWorkArea(IntPtr hwnd, out RECT work, out double scale)
-        {
-            work = default;
-            scale = 1.0;
-
-            var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
-            var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-            if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref mi)) return false;
-
-            work = mi.rcWork;
-            scale = GetScale(hwnd);
-            return true;
-        }
-
         /// <summary>Pixels per DIP for the window's current monitor (1.0 at 100% scaling).</summary>
         private static double GetScale(IntPtr hwnd)
         {
@@ -244,8 +257,7 @@ namespace DSAMVVM.MVVM.View.Helpers
         /// </summary>
         private static POINT PrimaryWorkspaceOffset()
         {
-            var pt = new RECT { Left = 0, Top = 0, Right = 1, Bottom = 1 };
-            var primary = MonitorFromRect(ref pt, MONITOR_DEFAULTTOPRIMARY);
+            var primary = PrimaryMonitor();
             var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
             if (primary == IntPtr.Zero || !GetMonitorInfo(primary, ref mi)) return default;
             return new POINT

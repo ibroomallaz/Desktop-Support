@@ -1268,12 +1268,12 @@ namespace DSAMVVM.MVVM.ViewModel
 
         /// <summary>
         /// Rescue action (tray menu, jump list, <c>--reset-window</c>): shows the window and puts it back on
-        /// screen at the default size.
+        /// screen at the default size, centered on the primary monitor.
         /// </summary>
         private static void ResetWindowPosition()
         {
             RestoreWindow();
-            Application.Current.Windows.OfType<MainWindow>().FirstOrDefault()?.ResetToDefaultSize();
+            Application.Current.Windows.OfType<MainWindow>().FirstOrDefault()?.ResetToDefaultSize(onPrimaryMonitor: true);
             Log.Info("Window", "Window position reset to default.");
         }
 
