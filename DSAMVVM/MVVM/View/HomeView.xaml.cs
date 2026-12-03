@@ -1,5 +1,4 @@
-﻿using System.Windows;
-using System.Windows.Input;
+﻿using System.Windows.Input;
 using DSAMVVM.MVVM.ViewModel;
 
 namespace DSAMVVM.MVVM.View

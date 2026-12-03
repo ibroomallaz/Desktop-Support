@@ -556,13 +556,11 @@ namespace DSAMVVM.MVVM.ViewModel
                 IsDevModeEnabled = newSettings.Ui.EnableDevSettings;
                 SettingsVM.SyncExternalAdminAndDevState(newSettings.Ui.HasUnlockedAdmin, newSettings.Ui.ShowAdminView, newSettings.Ui.EnableDevSettings);
 
-                if (newSettings.Ui.CollapseSidebarByDefault != _lastCollapseSidebarByDefault)
+                if (newSettings.Ui.CollapseSidebarByDefault == _lastCollapseSidebarByDefault) return;
+                _lastCollapseSidebarByDefault = newSettings.Ui.CollapseSidebarByDefault;
+                if (SelectedView != AppView.Admin)
                 {
-                    _lastCollapseSidebarByDefault = newSettings.Ui.CollapseSidebarByDefault;
-                    if (SelectedView != AppView.Admin)
-                    {
-                        IsSidebarCollapsed = newSettings.Ui.CollapseSidebarByDefault;
-                    }
+                    IsSidebarCollapsed = newSettings.Ui.CollapseSidebarByDefault;
                 }
             });
         }
@@ -763,18 +761,16 @@ namespace DSAMVVM.MVVM.ViewModel
                     foreach (var pair in pairs)
                     {
                         var kv = pair.Split('=', 2);
-                        if (kv.Length == 2)
+                        if (kv.Length != 2) continue;
+                        var key = kv[0].Trim().ToLowerInvariant();
+                        var val = kv[1].Trim();
+                        if (key is "mode" or "type" or "target")
                         {
-                            var key = kv[0].Trim().ToLowerInvariant();
-                            var val = kv[1].Trim();
-                            if (key is "mode" or "type" or "target")
-                            {
-                                resolvedMode = GroupViewModel.ParseSearchMode(val);
-                            }
-                            else if (key is "q" or "query" or "search" && string.IsNullOrEmpty(cleanQuery))
-                            {
-                                cleanQuery = val;
-                            }
+                            resolvedMode = GroupViewModel.ParseSearchMode(val);
+                        }
+                        else if (key is "q" or "query" or "search" && string.IsNullOrEmpty(cleanQuery))
+                        {
+                            cleanQuery = val;
                         }
                     }
                 }
@@ -810,18 +806,16 @@ namespace DSAMVVM.MVVM.ViewModel
                     foreach (var pair in pairs)
                     {
                         var kv = pair.Split('=', 2);
-                        if (kv.Length == 2)
+                        if (kv.Length != 2) continue;
+                        var key = kv[0].Trim().ToLowerInvariant();
+                        var val = kv[1].Trim();
+                        if (key is "mode" or "type" or "target")
                         {
-                            var key = kv[0].Trim().ToLowerInvariant();
-                            var val = kv[1].Trim();
-                            if (key is "mode" or "type" or "target")
-                            {
-                                resolvedMode = GroupViewModel.ParseSearchMode(val);
-                            }
-                            else if (key is "q" or "query" or "search")
-                            {
-                                extractedQ = val;
-                            }
+                            resolvedMode = GroupViewModel.ParseSearchMode(val);
+                        }
+                        else if (key is "q" or "query" or "search")
+                        {
+                            extractedQ = val;
                         }
                     }
                     if (extractedQ != null)

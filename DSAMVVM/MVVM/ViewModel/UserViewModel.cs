@@ -22,7 +22,7 @@ namespace DSAMVVM.MVVM.ViewModel
 
         private const string ViewKey = "UserView";
 
-        public ObservableCollection<UserHistoryItemViewModel> History { get; } = new();
+        public ObservableCollection<UserHistoryItemViewModel> History { get; } = [];
 
         public bool HasHistory => History.Count > 0;
 
@@ -32,12 +32,10 @@ namespace DSAMVVM.MVVM.ViewModel
             get => _effectiveFontSize;
             private set
             {
-                if (Math.Abs(_effectiveFontSize - value) > 0.01)
-                {
-                    _effectiveFontSize = value;
-                    OnPropertyChanged(nameof(EffectiveFontSize));
-                    OnPropertyChanged(nameof(Typography));
-                }
+                if (!(Math.Abs(_effectiveFontSize - value) > 0.01)) return;
+                _effectiveFontSize = value;
+                OnPropertyChanged(nameof(EffectiveFontSize));
+                OnPropertyChanged(nameof(Typography));
             }
         }
 
@@ -247,8 +245,6 @@ namespace DSAMVVM.MVVM.ViewModel
             _notifier.NotifyChanged();
             _settingsSvc.RequestSave(s, Path.Combine(Globals.g_AppDir, "settings.json"));
         }
-
-        public Task<string?> LookupNameByID(string id) => _adService.LookupNameByEmployeeID(id);
 
         public void ClearLog()
         {

@@ -1,5 +1,4 @@
 ﻿// Global using directives for Core Interfaces
-global using DSAMVVM.Core.Interfaces;
 global using DSAMVVM.Core.Interfaces.AD;
 global using DSAMVVM.Core.Interfaces.Graph;
 global using DSAMVVM.Core.Interfaces.Infrastructure;

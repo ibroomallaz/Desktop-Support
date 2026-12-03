@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows.Input;
 using DSAMVVM.Core.Utilities;
 
@@ -15,7 +16,7 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
 
         public string Query { get; }
         public DateTime Timestamp { get; protected set; }
-        public string TimeFormatted => Timestamp.ToString("h:mm tt");
+        public string TimeFormatted => Timestamp.ToString("h:mm tt", CultureInfo.InvariantCulture);
 
         public string RelativeAgeText
         {

@@ -144,11 +144,9 @@ namespace DSAMVVM.MVVM.ViewModel.Overlays
             get => _errorMessage;
             private set
             {
-                if (Set(ref _errorMessage, value))
-                {
-                    OnPropertyChanged(nameof(HasError));
-                    OnPropertyChanged(nameof(ShowResultContainer));
-                }
+                if (!Set(ref _errorMessage, value)) return;
+                OnPropertyChanged(nameof(HasError));
+                OnPropertyChanged(nameof(ShowResultContainer));
             }
         }
         public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);

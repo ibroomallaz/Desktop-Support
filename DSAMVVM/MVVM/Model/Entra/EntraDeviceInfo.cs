@@ -6,9 +6,9 @@ namespace DSAMVVM.MVVM.Model.Entra
     public class EntraDeviceSearchResult
     {
         public string Query { get; init; } = string.Empty;
-        public bool Exists { get; set; }
+        public bool Exists { get; init; }
         public List<EntraDeviceInfo> Devices { get; init; } = [];
-        public string? ErrorMessage { get; set; }
+        public string? ErrorMessage { get; init; }
     }
 
     /// <summary>

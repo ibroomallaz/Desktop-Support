@@ -121,7 +121,7 @@ namespace DSAMVVM.Core.Services.Search
 
             new("Status bar test triggers", "Status Bar & Notification Activators", SettingsCategory.Developer, "CardDevStatusTests",
                 ["status bar", "notification", "warning", "error", "info", "sticky", "test", "developer"], RequiresDevMode: true,
-                DeepLinkAliases: ["statustests", "statusbar"]),
+                DeepLinkAliases: ["statustests", "statusbar"])
         ];
     }
 }

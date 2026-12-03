@@ -214,8 +214,8 @@ namespace DSAMVVM.Core.Services.Graph
 
             await Task.WhenAll(ownersTask, groupsTask).ConfigureAwait(false);
 
-            var (owners, ownerError) = ownersTask.Result;
-            var (groups, groupError) = groupsTask.Result;
+            (List<EntraDeviceOwnerInfo> owners, string? ownerError) = ownersTask.Result;
+            (List<EntraDeviceGroupInfo> groups, string? groupError) = groupsTask.Result;
 
             info.Owners.AddRange(owners);
             info.OwnerLookupError = ownerError;
@@ -238,19 +238,17 @@ namespace DSAMVVM.Core.Services.Graph
                     config.QueryParameters.Select = ["id", "displayName", "userPrincipalName", "mail"];
                 }, cancellationToken).ConfigureAwait(false);
 
-                if (page != null)
-                {
-                    var iterator = PageIterator<User, UserCollectionResponse>.CreatePageIterator(
-                        graphClient,
-                        page,
-                        user =>
-                        {
-                            owners.Add(MapUser(user));
-                            return true;
-                        });
+                if (page == null) return (owners, null);
+                var iterator = PageIterator<User, UserCollectionResponse>.CreatePageIterator(
+                    graphClient,
+                    page,
+                    user =>
+                    {
+                        owners.Add(MapUser(user));
+                        return true;
+                    });
 
-                    await iterator.IterateAsync(cancellationToken).ConfigureAwait(false);
-                }
+                await iterator.IterateAsync(cancellationToken).ConfigureAwait(false);
 
                 return (owners, null);
             }
@@ -917,12 +915,7 @@ namespace DSAMVVM.Core.Services.Graph
                 _ => mdmAppId
             };
 
-            if (!string.IsNullOrWhiteSpace(managementType))
-            {
-                return $"{appLabel} ({managementType})";
-            }
-
-            return appLabel;
+            return !string.IsNullOrWhiteSpace(managementType) ? $"{appLabel} ({managementType})" : appLabel;
         }
     }
 }

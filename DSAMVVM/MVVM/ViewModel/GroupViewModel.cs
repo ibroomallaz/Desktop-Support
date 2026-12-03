@@ -26,7 +26,7 @@ namespace DSAMVVM.MVVM.ViewModel
         private string? _currentSearchQuery;
 
         // Modern Card Feed History
-        public ObservableCollection<GroupHistoryItemViewModel> History { get; } = new();
+        public ObservableCollection<GroupHistoryItemViewModel> History { get; } = [];
         public bool HasHistory => History.Count > 0;
 
         // --- Mode State (Restored for Radio Buttons) ---

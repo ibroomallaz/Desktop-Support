@@ -155,6 +155,7 @@ namespace DSAMVVM.MVVM.View.Helpers
         /// <summary>
         /// Brings the window back to the default size and centers it, then shows and activates it.
         /// </summary>
+        /// <param name="window"></param>
         /// <param name="onPrimaryMonitor">
         /// <c>true</c> (rescue paths: jump list, tray): always the primary monitor.
         /// <c>false</c> (Maximize menu, Settings): the monitor the window is on, or primary if it's off every screen.

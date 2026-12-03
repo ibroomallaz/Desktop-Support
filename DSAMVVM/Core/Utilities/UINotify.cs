@@ -134,7 +134,7 @@ namespace DSAMVVM.Core.Utilities
 
             public static StatusLink OpenLogs(string? customPath = null)
             {
-                var path = customPath ?? (Log.LogsDirectoryPath ?? Environment.CurrentDirectory);
+                var path = customPath ?? Log.LogsDirectoryPath ?? Environment.CurrentDirectory;
                 if (!Path.IsPathRooted(path)) path = Path.GetFullPath(path);
                 var uri = new Uri(path);
                 return new ExternalLink("Open logs", uri, "Open logs folder");

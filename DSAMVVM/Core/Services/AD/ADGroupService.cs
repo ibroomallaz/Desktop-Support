@@ -9,9 +9,7 @@ namespace DSAMVVM.Core.Services.AD
     /// </summary>
     public class ADGroupService(string ldapPath)
     {
-        private readonly string _ldapPath = ldapPath;
-
-        private DirectoryEntry Root() => new(_ldapPath);
+        private DirectoryEntry Root() => new(ldapPath);
 
         /// <summary>
         /// Retrieves all Microsoft Identity Manager (MIM) groups to which a NetID belongs.
@@ -25,7 +23,7 @@ namespace DSAMVVM.Core.Services.AD
                 try
                 {
                     // user lookup loads memberOf so we can pull direct MIM memberships
-                    var sr = DirectoryUtility.FindUserBySam(_ldapPath, netid);
+                    var sr = DirectoryUtility.FindUserBySam(ldapPath, netid);
                     if (sr == null)
                         return new MimLookupResult { Exists = false, Error = "User not found." };
 
@@ -44,7 +42,7 @@ namespace DSAMVVM.Core.Services.AD
                         var userDn = DirectoryUtility.GetString(sr, "distinguishedName");
                         if (!string.IsNullOrWhiteSpace(userDn))
                         {
-                            var byMember = DirectoryUtility.FindGroupCnsByMemberDn(_ldapPath, userDn, "MIM");
+                            var byMember = DirectoryUtility.FindGroupCnsByMemberDn(ldapPath, userDn, "MIM");
                             if (byMember.Count > 0) groups.AddRange(byMember);
                         }
                     }

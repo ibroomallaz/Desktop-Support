@@ -11,7 +11,7 @@ namespace DSAMVVM.MVVM.Model.Data
 
         [JsonIgnore]
         public List<ServiceMeowPet> AllPets =>
-            Owners.SelectMany(o => o.Pets).ToList();
+            [.. Owners.SelectMany(o => o.Pets)];
     }
 
     public class ServiceMeowOwner
@@ -41,14 +41,16 @@ namespace DSAMVVM.MVVM.Model.Data
 
         [JsonIgnore]
         public List<string> ValidImages =>
-            Images.Where(img =>
+        [
+            .. Images.Where(img =>
             {
                 if (string.IsNullOrWhiteSpace(img)) return false;
                 var trimmed = img.Trim();
                 return !string.Equals(trimmed, "TBD", StringComparison.OrdinalIgnoreCase) &&
                        !string.Equals(trimmed, "TDB", StringComparison.OrdinalIgnoreCase) &&
                        !string.Equals(trimmed, "NONE", StringComparison.OrdinalIgnoreCase);
-            }).Select(img => img.Trim()).ToList();
+            }).Select(img => img.Trim())
+        ];
 
         // Primary image compatibility getter for existing view bindings
         [JsonIgnore]

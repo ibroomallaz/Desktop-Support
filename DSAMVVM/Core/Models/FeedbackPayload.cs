@@ -41,21 +41,42 @@ namespace DSAMVVM.Core.Models
         // Constructs the HTML body payload for Teams based on the injected FeedbackType
         public string GetHtmlBody()
         {
-            if (FeedbackType == "ServiceMeow")
-            {
-                string safePet = WebUtility.HtmlEncode(PetName?.Trim() ?? "Unnamed");
-                string safeSpecies = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(PetSpecies) ? "Pet" : PetSpecies.Trim());
-                string safeRole = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(PetRole) ? "Chief Morale Officer" : PetRole.Trim());
+            if (FeedbackType != "ServiceMeow")
+                return FeedbackType switch
+                {
+                    "Bug" => $"<p><strong>Issue:</strong> {Details}<br>" +
+                             $"<strong>Current View:</strong> {CurrentView}<br>" +
+                             $"<strong>Error:</strong> {(string.IsNullOrWhiteSpace(RecentError) ? "N/A" : RecentError)}</p>",
 
-                // Owner / Handler is attributed directly to the signed-in poster's NetID (clean without @)
-                string rawPoster = (SubmitterNetId ?? PetOwner ?? string.Empty).Trim().TrimStart('@');
-                string posterNetId = rawPoster.Contains('@') ? rawPoster.Split('@')[0] : rawPoster;
-                if (string.IsNullOrWhiteSpace(posterNetId)) posterNetId = "team";
-                string ownerDisplay = WebUtility.HtmlEncode(posterNetId);
+                    "Request" => $"<p><strong>Request:</strong> {Details}<br>" +
+                                 $"<strong>Current version:</strong> {AppVersion}<br>" +
+                                 $"<strong>Current view:</strong> {CurrentView}</p>",
 
-                string safeBlurb = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(PetBlurb) ? Details : PetBlurb.Trim());
+                    "Note" => $"<p><strong>Current Support Team:</strong> {CurrentSupportTeam}</p>" +
+                              $"<p><strong>Department Number:</strong> {RecentDepartment}</p>" +
+                              $"<p><strong>Note Details:</strong> {Details}<br>" +
+                              $"<strong>Example NetID:</strong> {RecentQuery}</p>",
 
-                return $"""
+                    "Update" => $"<p><strong>Current Support Team:</strong> {CurrentSupportTeam}<br>" +
+                                $"<strong>Expected Support Team:</strong> {Details}</p>" +
+                                $"<p><strong>Department Number:</strong> {RecentDepartment}<br>" +
+                                $"<strong>Example NetID:</strong> {RecentQuery}</p>",
+
+                    _ => $"<p><strong>Details:</strong> {Details}</p>"
+                };
+            string safePet = WebUtility.HtmlEncode(PetName?.Trim() ?? "Unnamed");
+            string safeSpecies = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(PetSpecies) ? "Pet" : PetSpecies.Trim());
+            string safeRole = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(PetRole) ? "Chief Morale Officer" : PetRole.Trim());
+
+            // Owner / Handler is attributed directly to the signed-in poster's NetID (clean without @)
+            string rawPoster = (SubmitterNetId ?? PetOwner ?? string.Empty).Trim().TrimStart('@');
+            string posterNetId = rawPoster.Contains('@') ? rawPoster.Split('@')[0] : rawPoster;
+            if (string.IsNullOrWhiteSpace(posterNetId)) posterNetId = "team";
+            string ownerDisplay = WebUtility.HtmlEncode(posterNetId);
+
+            string safeBlurb = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(PetBlurb) ? Details : PetBlurb.Trim());
+
+            return $"""
                     <div style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #1E293B;">
                         <div style="font-size: 16px; font-weight: 700; color: #AB0520; margin-bottom: 8px;">
                             🐾 New ServiceMeow Nomination!
@@ -88,30 +109,7 @@ namespace DSAMVVM.Core.Models
                         </div>
                     </div>
                     """;
-            }
 
-            return FeedbackType switch
-            {
-                "Bug" => $"<p><strong>Issue:</strong> {Details}<br>" +
-                         $"<strong>Current View:</strong> {CurrentView}<br>" +
-                         $"<strong>Error:</strong> {(string.IsNullOrWhiteSpace(RecentError) ? "N/A" : RecentError)}</p>",
-
-                "Request" => $"<p><strong>Request:</strong> {Details}<br>" +
-                             $"<strong>Current version:</strong> {AppVersion}<br>" +
-                             $"<strong>Current view:</strong> {CurrentView}</p>",
-
-                "Note" => $"<p><strong>Current Support Team:</strong> {CurrentSupportTeam}</p>" +
-                             $"<p><strong>Department Number:</strong> {RecentDepartment}</p>" +
-                             $"<p><strong>Note Details:</strong> {Details}<br>" +
-                             $"<strong>Example NetID:</strong> {RecentQuery}</p>",
-
-                "Update" => $"<p><strong>Current Support Team:</strong> {CurrentSupportTeam}<br>" +
-                            $"<strong>Expected Support Team:</strong> {Details}</p>" +
-                            $"<p><strong>Department Number:</strong> {RecentDepartment}<br>" +
-                            $"<strong>Example NetID:</strong> {RecentQuery}</p>",
-
-                _ => $"<p><strong>Details:</strong> {Details}</p>"
-            };
         }
     }
 }

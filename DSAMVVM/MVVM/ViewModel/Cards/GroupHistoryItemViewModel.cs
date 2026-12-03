@@ -58,33 +58,29 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
 
             CopyTeamCommand = new RelayCommand(_ =>
             {
-                if (!string.IsNullOrWhiteSpace(TeamName))
+                if (string.IsNullOrWhiteSpace(TeamName)) return;
+                try
                 {
-                    try
-                    {
-                        Clipboard.SetDataObject(TeamName);
-                        UiNotify.Info($"Copied '{TeamName}' to clipboard.", showStatusBar: true);
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
+                    Clipboard.SetDataObject(TeamName);
+                    UiNotify.Info($"Copied '{TeamName}' to clipboard.", showStatusBar: true);
+                }
+                catch
+                {
+                    // ignored
                 }
             });
 
             CopyManagerNetIdCommand = new RelayCommand(_ =>
             {
-                if (!string.IsNullOrWhiteSpace(ManagerNetId))
+                if (string.IsNullOrWhiteSpace(ManagerNetId)) return;
+                try
                 {
-                    try
-                    {
-                        Clipboard.SetDataObject(ManagerNetId);
-                        UiNotify.Info($"Copied '{ManagerNetId}' to clipboard.", showStatusBar: true);
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
+                    Clipboard.SetDataObject(ManagerNetId);
+                    UiNotify.Info($"Copied '{ManagerNetId}' to clipboard.", showStatusBar: true);
+                }
+                catch
+                {
+                    // ignored
                 }
             });
 
@@ -124,13 +120,11 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             get => _isExpanded;
             set
             {
-                if (_isExpanded != value)
-                {
-                    _isExpanded = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(IsStale));
-                    OnPropertyChanged(nameof(RelativeAgeText));
-                }
+                if (_isExpanded == value) return;
+                _isExpanded = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsStale));
+                OnPropertyChanged(nameof(RelativeAgeText));
             }
         }
 
@@ -193,14 +187,12 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             get => _mimFilter;
             set
             {
-                if (Set(ref _mimFilter, value))
+                if (!Set(ref _mimFilter, value)) return;
+                if (!string.IsNullOrWhiteSpace(value))
                 {
-                    if (!string.IsNullOrWhiteSpace(value))
-                    {
-                        IsMimFilterOpen = true;
-                    }
-                    ApplyMimFilter();
+                    IsMimFilterOpen = true;
                 }
+                ApplyMimFilter();
             }
         }
 
@@ -230,14 +222,12 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             get => _memberFilter;
             set
             {
-                if (Set(ref _memberFilter, value))
+                if (!Set(ref _memberFilter, value)) return;
+                if (!string.IsNullOrWhiteSpace(value))
                 {
-                    if (!string.IsNullOrWhiteSpace(value))
-                    {
-                        IsMemberFilterOpen = true;
-                    }
-                    ApplyMemberFilter();
+                    IsMemberFilterOpen = true;
                 }
+                ApplyMemberFilter();
             }
         }
 
@@ -379,17 +369,15 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
 
             CopyItemCommand = new RelayCommand(param =>
             {
-                if (param is string text && !string.IsNullOrWhiteSpace(text))
+                if (param is not string text || string.IsNullOrWhiteSpace(text)) return;
+                try
                 {
-                    try
-                    {
-                        Clipboard.SetDataObject(text.Trim());
-                        UiNotify.Info($"Copied '{text}' to clipboard.", showStatusBar: true);
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
+                    Clipboard.SetDataObject(text.Trim());
+                    UiNotify.Info($"Copied '{text}' to clipboard.", showStatusBar: true);
+                }
+                catch
+                {
+                    // ignored
                 }
             });
 
@@ -676,12 +664,10 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             try
             {
                 var builder = GroupCardClipboardHelper.BuildSummary(this);
-                if (builder.CopyToClipboard())
-                {
-                    IsSummaryCopied = true;
-                    UiNotify.Success($"Copied summary for '{PrimaryHeaderTitle}' to clipboard.", showStatusBar: true);
-                    _ = Task.Delay(1500).ContinueWith(_ => UiNotify.RunOnUiAsync(() => IsSummaryCopied = false));
-                }
+                if (!builder.CopyToClipboard()) return;
+                IsSummaryCopied = true;
+                UiNotify.Success($"Copied summary for '{PrimaryHeaderTitle}' to clipboard.", showStatusBar: true);
+                _ = Task.Delay(1500).ContinueWith(_ => UiNotify.RunOnUiAsync(() => IsSummaryCopied = false));
             }
             catch (Exception ex)
             {

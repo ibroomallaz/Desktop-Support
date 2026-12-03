@@ -41,7 +41,7 @@ namespace DSAMVVM.Core.Services.Infrastructure
         public NetworkDetectionService()
         {
             // Debounce reactive network events by 600ms to allow DHCP / adapter negotiation to settle
-            _debounceTimer = new Timer(_ => _ = RefreshAsync(), null, Timeout.Infinite, Timeout.Infinite);
+            _debounceTimer = new Timer(o => o = RefreshAsync(), null, Timeout.Infinite, Timeout.Infinite);
 
             try
             {

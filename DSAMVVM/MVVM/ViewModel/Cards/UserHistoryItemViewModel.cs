@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
@@ -18,7 +19,7 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
 
         public string Query { get; }
         public DateTime Timestamp { get; private set; }
-        public string TimeFormatted => Timestamp.ToString("h:mm tt");
+        public string TimeFormatted => Timestamp.ToString("h:mm tt", CultureInfo.InvariantCulture);
 
         public string RelativeAgeText
         {
@@ -39,13 +40,11 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             get => _isExpanded;
             set
             {
-                if (_isExpanded != value)
-                {
-                    _isExpanded = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(IsStale));
-                    OnPropertyChanged(nameof(RelativeAgeText));
-                }
+                if (_isExpanded == value) return;
+                _isExpanded = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsStale));
+                OnPropertyChanged(nameof(RelativeAgeText));
             }
         }
 
@@ -134,11 +133,9 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             get => _supportTeamName;
             private set
             {
-                if (Set(ref _supportTeamName, value))
-                {
-                    OnPropertyChanged(nameof(HasSupportTeam));
-                    OnPropertyChanged(nameof(SupportTeamDisplayName));
-                }
+                if (!Set(ref _supportTeamName, value)) return;
+                OnPropertyChanged(nameof(HasSupportTeam));
+                OnPropertyChanged(nameof(SupportTeamDisplayName));
             }
         }
         public bool HasSupportTeam => !string.IsNullOrWhiteSpace(SupportTeamName);
@@ -489,13 +486,11 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             try
             {
                 var builder = UserCardClipboardHelper.BuildSummary(this);
-                
-                if (builder.CopyToClipboard())
-                {
-                    IsSummaryCopied = true;
-                    UiNotify.Success($"Copied summary for '{DisplayName}' to clipboard.", showStatusBar: true);
-                    _ = Task.Delay(1500).ContinueWith(_ => UiNotify.RunOnUiAsync(() => IsSummaryCopied = false));
-                }
+
+                if (!builder.CopyToClipboard()) return;
+                IsSummaryCopied = true;
+                UiNotify.Success($"Copied summary for '{DisplayName}' to clipboard.", showStatusBar: true);
+                _ = Task.Delay(1500).ContinueWith(_ => UiNotify.RunOnUiAsync(() => IsSummaryCopied = false));
             }
             catch (Exception ex)
             {

@@ -35,8 +35,8 @@ namespace DSAMVVM.Core.Services.Search
             public SettingsSearchEntry Entry { get; } = entry;
             public string Label { get; } = entry.Label.ToLowerInvariant();
             public string[] LabelWords { get; } = SplitWords(entry.Label);
-            public string[] Keywords { get; } = entry.Keywords.Select(k => k.ToLowerInvariant()).ToArray();
-            public string[] KeywordWords { get; } = entry.Keywords.SelectMany(SplitWords).Distinct().ToArray();
+            public string[] Keywords { get; } = [.. entry.Keywords.Select(k => k.ToLowerInvariant())];
+            public string[] KeywordWords { get; } = [.. entry.Keywords.SelectMany(SplitWords).Distinct()];
             public string[] CardTitleWords { get; } = SplitWords(entry.CardTitle);
             public string[] CategoryWords { get; } = SplitWords(entry.CategoryTitle);
         }
@@ -56,7 +56,7 @@ namespace DSAMVVM.Core.Services.Search
         public SettingsSearchService(IReadOnlyList<SettingsSearchEntry> entries)
         {
             Entries = entries ?? throw new ArgumentNullException(nameof(entries));
-            _index = entries.Select(e => new IndexedEntry(e)).ToArray();
+            _index = [.. entries.Select(e => new IndexedEntry(e))];
 
             foreach (var entry in entries)
             {
@@ -114,12 +114,14 @@ namespace DSAMVVM.Core.Services.Search
                 }
             }
 
-            return scored
-                .OrderByDescending(s => s.Score)
-                .ThenBy(s => s.Index)
-                .Take(maxResults)
-                .Select(s => s.Entry)
-                .ToList();
+            return
+            [
+                .. scored
+                    .OrderByDescending(s => s.Score)
+                    .ThenBy(s => s.Index)
+                    .Take(maxResults)
+                    .Select(s => s.Entry)
+            ];
         }
 
         /// <summary>
@@ -173,20 +175,12 @@ namespace DSAMVVM.Core.Services.Search
 
         private static bool AnyStartsWith(string[] words, string term)
         {
-            foreach (var word in words)
-            {
-                if (word.StartsWith(term, StringComparison.Ordinal)) return true;
-            }
-            return false;
+            return words.Any(word => word.StartsWith(term, StringComparison.Ordinal));
         }
 
         private static bool AnyContains(string[] values, string term)
         {
-            foreach (var value in values)
-            {
-                if (value.Contains(term, StringComparison.Ordinal)) return true;
-            }
-            return false;
+            return values.Any(value => value.Contains(term, StringComparison.Ordinal));
         }
     }
 }

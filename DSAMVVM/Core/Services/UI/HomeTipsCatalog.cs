@@ -117,12 +117,14 @@ namespace DSAMVVM.Core.Services.UI
         {
             string key = DescribeKey(settings.QuickSearch.ModifierKeyCode);
 
-            return All
-                .Where(t => t.IsRelevant?.Invoke(settings) ?? true)
-                .Select(t => t.Body.Contains("{QuickSearchKey}")
-                    ? t with { Body = t.Body.Replace("{QuickSearchKey}", key) }
-                    : t)
-                .ToList();
+            return
+            [
+                .. All
+                    .Where(t => t.IsRelevant?.Invoke(settings) ?? true)
+                    .Select(t => t.Body.Contains("{QuickSearchKey}")
+                        ? t with { Body = t.Body.Replace("{QuickSearchKey}", key) }
+                        : t)
+            ];
         }
 
         private static string DescribeKey(KeyCode key) => key switch
@@ -133,7 +135,7 @@ namespace DSAMVVM.Core.Services.UI
             KeyCode.VcRightAlt => "Right Alt",
             KeyCode.VcLeftShift => "Left Shift",
             KeyCode.VcRightShift => "Right Shift",
-            _ => "your Quick Search key",
+            _ => "your Quick Search key"
         };
     }
 }

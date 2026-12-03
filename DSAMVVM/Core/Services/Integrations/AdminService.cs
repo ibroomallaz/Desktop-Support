@@ -72,7 +72,7 @@ namespace DSAMVVM.Core.Services.Integrations
                 teamSet.Add(st.SupportTeamName.Trim());
             }
 
-            return [.. teamSet.OrderBy(t => t)];
+            return [.. teamSet.OrderBy(t => t, StringComparer.Ordinal)];
         }
 
         public async Task<Department?> FindDepartmentAsync(string departmentId)
@@ -108,7 +108,7 @@ namespace DSAMVVM.Core.Services.Integrations
         public async Task<IReadOnlyList<SupportTeam>> LoadSupportTeamsAsync()
         {
             var wrapper = await LoadDepartmentsAsync();
-            return [.. wrapper.SupportTeams.OrderBy(t => t.SupportTeamName)];
+            return [.. wrapper.SupportTeams.OrderBy(t => t.SupportTeamName, StringComparer.Ordinal)];
         }
 
         public async Task<SupportTeam?> FindSupportTeamAsync(string query)
@@ -189,7 +189,7 @@ namespace DSAMVVM.Core.Services.Integrations
                 teamSet.Add(team.Trim());
             }
 
-            return [.. teamSet.OrderBy(t => t)];
+            return [.. teamSet.OrderBy(t => t, StringComparer.Ordinal)];
         }
 
         public async Task<(Link? Link, bool IsCommon, string? Team)> FindLinkAsync(string query)

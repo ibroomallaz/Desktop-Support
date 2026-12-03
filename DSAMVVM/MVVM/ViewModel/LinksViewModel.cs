@@ -318,8 +318,8 @@ public class LinksViewModel : ObservableObject
 
     private void PersistLastTeam()
     {
-        string? newLastTeam = (!string.IsNullOrWhiteSpace(SelectedTeam) &&
-            TeamNames.Any(n => string.Equals(n, SelectedTeam, StringComparison.OrdinalIgnoreCase)))
+        string? newLastTeam = !string.IsNullOrWhiteSpace(SelectedTeam) &&
+                              TeamNames.Any(n => string.Equals(n, SelectedTeam, StringComparison.OrdinalIgnoreCase))
             ? SelectedTeam
             : null;
 

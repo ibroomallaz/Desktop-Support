@@ -1,5 +1,4 @@
-﻿using DSAMVVM.Core.Interfaces.Infrastructure;
-using DSAMVVM.MVVM.Model;
+﻿using DSAMVVM.MVVM.Model;
 using DSAMVVM.MVVM.View.Helpers;
 using DSAMVVM.MVVM.View.Resources;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,7 +38,6 @@ namespace DSAMVVM
             var settings = App.Settings;
             if (settings?.Ui is null) return;
 
-            settings.Ui.Window ??= new MVVM.Model.Config.UI.WindowPlacementSettings();
             WindowPlacementHelper.Capture(this, settings.Ui.Window);
 
             if (requestSave)
@@ -67,7 +65,7 @@ namespace DSAMVVM
                 // Resize border + padded border (SM_CXPADDEDBORDER) ≈ how far a maximized frameless window overhangs.
                 var b = SystemParameters.WindowResizeBorderThickness;
                 double pad = SystemParameters.WindowNonClientFrameThickness.Left - b.Left;
-                if (pad < 0 || double.IsNaN(pad)) pad = 0;
+                if (pad is < 0 or Double.NaN) pad = 0;
                 RootBorder.Margin = new Thickness(b.Left + pad, b.Top + pad, b.Right + pad, b.Bottom + pad);
                 RootBorder.CornerRadius = new CornerRadius(0);
                 SidebarBorder.CornerRadius = (CornerRadius)FindResource("AppCorner.Sidebar.Maximized");
@@ -140,11 +138,10 @@ namespace DSAMVVM
             {
                 oldVm.PropertyChanged -= OnViewModelPropertyChanged;
             }
-            if (e.NewValue is MainViewModel newVm)
-            {
-                Title = newVm.WindowTitle;
-                newVm.PropertyChanged += OnViewModelPropertyChanged;
-            }
+
+            if (e.NewValue is not MainViewModel newVm) return;
+            Title = newVm.WindowTitle;
+            newVm.PropertyChanged += OnViewModelPropertyChanged;
         }
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

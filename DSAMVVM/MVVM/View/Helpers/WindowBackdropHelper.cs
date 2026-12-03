@@ -53,19 +53,15 @@ namespace DSAMVVM.MVVM.View.Helpers
             DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref isDark, sizeof(int));
 
             // Windows 11 specific features (Build 22000+)
-            if (Environment.OSVersion.Version.Build >= 22000)
-            {
-                // 2. Corner rounding
-                int cornerVal = (int)corner;
-                DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerVal, sizeof(int));
+            if (Environment.OSVersion.Version.Build < 22000) return;
+            // 2. Corner rounding
+            int cornerVal = (int)corner;
+            DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerVal, sizeof(int));
 
-                // 3. System Backdrop (Windows 11 22H2+ / Build 22621+)
-                if (Environment.OSVersion.Version.Build >= 22621 && backdrop != BackdropType.None)
-                {
-                    int backdropVal = (int)backdrop;
-                    DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdropVal, sizeof(int));
-                }
-            }
+            // 3. System Backdrop (Windows 11 22H2+ / Build 22621+)
+            if (Environment.OSVersion.Version.Build < 22621 || backdrop == BackdropType.None) return;
+            int backdropVal = (int)backdrop;
+            DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdropVal, sizeof(int));
         }
     }
 }

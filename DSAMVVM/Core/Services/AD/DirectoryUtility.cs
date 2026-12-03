@@ -109,16 +109,8 @@ namespace DSAMVVM.Core.Services.AD
                 $"(&(objectCategory=group)(member={Escape(userDn)}))",
                 sizeLimit: 0, pageSize: 1000, props: ["cn"]);
 
-            var list = new List<string>();
             using var results = ds.FindAll();
-            foreach (SearchResult gr in results)
-            {
-                var cn = GetString(gr, "cn");
-                if (cn == null) continue;
-                if (string.IsNullOrEmpty(cnContains) || cn.Contains(cnContains, StringComparison.OrdinalIgnoreCase))
-                    list.Add(cn);
-            }
-            return list;
+            return (from SearchResult gr in results select GetString(gr, "cn")).OfType<string>().Where(cn => string.IsNullOrEmpty(cnContains) || cn.Contains(cnContains, StringComparison.OrdinalIgnoreCase)).ToList();
         }
 
         // safe, bounded ranged retrieval of very large group membership

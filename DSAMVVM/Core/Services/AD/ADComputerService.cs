@@ -1,6 +1,7 @@
 using DSAMVVM.Core.Utilities;
 using DSAMVVM.MVVM.Model.AD;
 using System.DirectoryServices;
+using System.Globalization;
 using System.Reflection;
 
 namespace DSAMVVM.Core.Services.AD
@@ -75,7 +76,7 @@ namespace DSAMVVM.Core.Services.AD
             try
             {
                 if (ts is long longValue)
-                    return DateTime.FromFileTime(longValue).ToString("MMM dd, yyyy h:mm tt");
+                    return DateTime.FromFileTime(longValue).ToString("MMM dd, yyyy h:mm tt", CultureInfo.InvariantCulture);
 
                 var type = ts.GetType();
                 var highObj = type.InvokeMember("HighPart", BindingFlags.GetProperty, null, ts, null!);
@@ -83,7 +84,7 @@ namespace DSAMVVM.Core.Services.AD
 
                 if (highObj is not int highPart || lowObj is not int lowPart) return "Unknown";
                 var fileTime = ((long)highPart << 32) | (uint)lowPart;
-                return DateTime.FromFileTime(fileTime).ToString("MMM dd, yyyy h:mm tt");
+                return DateTime.FromFileTime(fileTime).ToString("MMM dd, yyyy h:mm tt", CultureInfo.InvariantCulture);
 
             }
             catch

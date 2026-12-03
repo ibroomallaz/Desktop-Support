@@ -23,7 +23,7 @@ namespace DSAMVVM.MVVM.ViewModel
         private const string ViewKey = "ComputerView";
 
         // Modern Card Feed History
-        public ObservableCollection<ComputerHistoryItemViewModel> History { get; } = new();
+        public ObservableCollection<ComputerHistoryItemViewModel> History { get; } = [];
         public bool HasHistory => History.Count > 0;
 
         // Errors / state
@@ -40,12 +40,10 @@ namespace DSAMVVM.MVVM.ViewModel
             get => _effectiveOutputFontSize;
             private set
             {
-                if (Math.Abs(_effectiveOutputFontSize - value) > 0.01)
-                {
-                    _effectiveOutputFontSize = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(Typography));
-                }
+                if (!(Math.Abs(_effectiveOutputFontSize - value) > 0.01)) return;
+                _effectiveOutputFontSize = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Typography));
             }
         }
 

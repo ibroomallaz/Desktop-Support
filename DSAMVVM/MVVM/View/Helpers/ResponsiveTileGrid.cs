@@ -138,12 +138,7 @@ namespace DSAMVVM.MVVM.View.Helpers
 
         private int CountVisible()
         {
-            int n = 0;
-            foreach (UIElement child in InternalChildren)
-            {
-                if (child.Visibility != Visibility.Collapsed) n++;
-            }
-            return n;
+            return InternalChildren.Cast<UIElement>().Count(child => child.Visibility != Visibility.Collapsed);
         }
     }
 }

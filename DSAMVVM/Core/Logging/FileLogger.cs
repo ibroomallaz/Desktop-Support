@@ -1,3 +1,4 @@
+using System.Globalization;
 using DSAMVVM.Core.Enums;
 using System.IO;
 using System.Text;
@@ -227,7 +228,7 @@ namespace DSAMVVM.Core.Logging
             if (string.IsNullOrEmpty(name) || name.Length < 12) return null;
             var datePart = name[4..];
             if (DateTime.TryParseExact(
-                    datePart, "yyyyMMdd", null,
+                    datePart, "yyyyMMdd", CultureInfo.InvariantCulture,
                     System.Globalization.DateTimeStyles.AssumeUniversal,
                     out var d))
             {

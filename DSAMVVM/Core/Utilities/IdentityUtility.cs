@@ -1,4 +1,5 @@
 ﻿using System.DirectoryServices.AccountManagement;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Claims;
 using System.Security.Principal;
@@ -54,7 +55,7 @@ public static class IdentityUtility
 
         // 4. Ultimate Fallback: NetID
         var netId = Environment.UserName;
-        return _cached = string.IsNullOrEmpty(netId) ? "User" : char.ToUpper(netId[0]) + netId[1..];
+        return _cached = string.IsNullOrEmpty(netId) ? "User" : char.ToUpper(netId[0], CultureInfo.InvariantCulture) + netId[1..];
     }
 
     // Helper method to keep the parsing logic clean

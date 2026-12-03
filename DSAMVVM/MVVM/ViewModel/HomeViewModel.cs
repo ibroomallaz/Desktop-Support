@@ -300,7 +300,7 @@ namespace DSAMVVM.MVVM.ViewModel
         private void ReloadTips(bool randomStart = false)
         {
             var settings = App.Settings;
-            var tipsSettings = settings.Ui.Tips ?? new HomeTipsSettings();
+            var tipsSettings = settings.Ui.Tips;
 
             _tips = tipsSettings.Enabled ? HomeTipsCatalog.ForSettings(settings) : [];
             _tipTimer.Interval = TimeSpan.FromSeconds(tipsSettings.RotationSeconds);
@@ -331,11 +331,9 @@ namespace DSAMVVM.MVVM.ViewModel
             ShowTipAt(_tipIndex + delta);
 
             // Manual navigation restarts the countdown so the chosen tip gets a full interval.
-            if (!fromTimer && _tipTimer.IsEnabled)
-            {
-                _tipTimer.Stop();
-                _tipTimer.Start();
-            }
+            if (fromTimer || !_tipTimer.IsEnabled) return;
+            _tipTimer.Stop();
+            _tipTimer.Start();
         }
 
         private void ShowTipAt(int index)

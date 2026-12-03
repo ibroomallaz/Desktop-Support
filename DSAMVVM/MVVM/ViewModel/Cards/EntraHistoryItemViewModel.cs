@@ -280,14 +280,12 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             });
             SelectDeviceCommand = new RelayCommand(param =>
             {
-                if (param is EntraDeviceRecordOption option)
+                SelectedDevice = param switch
                 {
-                    SelectedDevice = option.Device;
-                }
-                else if (param is EntraDeviceInfo device)
-                {
-                    SelectedDevice = device;
-                }
+                    EntraDeviceRecordOption option => option.Device,
+                    EntraDeviceInfo device => device,
+                    _ => SelectedDevice
+                };
             });
             CopyPrimaryCommand = new RelayCommand(_ => CopyDeviceName());
             CopyTextCommand = new RelayCommand(param =>
@@ -308,13 +306,11 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             });
             LookupUserInAdCommand = new RelayCommand(param =>
             {
-                if (param is EntraDeviceOwnerInfo person)
+                if (param is not EntraDeviceOwnerInfo person) return;
+                string? netId = ExtractNetId(person);
+                if (!string.IsNullOrWhiteSpace(netId))
                 {
-                    string? netId = ExtractNetId(person);
-                    if (!string.IsNullOrWhiteSpace(netId))
-                    {
-                        _linkRouter.RequestNavigation("user", netId);
-                    }
+                    _linkRouter.RequestNavigation("user", netId);
                 }
             });
             LookupGroupInAdCommand = new RelayCommand(param =>
@@ -545,15 +541,11 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             {
                 string name = group.DisplayName.Trim();
                 int idx = name.IndexOf("-Wrkst-Intune", StringComparison.OrdinalIgnoreCase);
-                if (idx >= 4)
-                {
-                    string prefix = name[..idx].Trim();
-                    if (prefix.All(char.IsLetterOrDigit))
-                    {
-                        string code = prefix[..4].ToUpperInvariant();
-                        return (code, name);
-                    }
-                }
+                if (idx < 4) continue;
+                string prefix = name[..idx].Trim();
+                if (!prefix.All(char.IsLetterOrDigit)) continue;
+                string code = prefix[..4].ToUpperInvariant();
+                return (code, name);
             }
 
             return (string.Empty, string.Empty);

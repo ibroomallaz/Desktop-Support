@@ -106,12 +106,9 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             }
             else
             {
-                foreach (string plan in EnabledPlans)
+                foreach (var plan in EnabledPlans.Where(plan => plan.Contains(term, StringComparison.OrdinalIgnoreCase)))
                 {
-                    if (plan.Contains(term, StringComparison.OrdinalIgnoreCase))
-                    {
-                        FilteredEnabledPlans.Add(plan);
-                    }
+                    FilteredEnabledPlans.Add(plan);
                 }
 
                 if (FilteredEnabledPlans.Count > 0 && !IsExpanded)
@@ -567,20 +564,18 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             });
             LookupDeviceInEntraCommand = new RelayCommand(param =>
             {
-                if (param is EntraUserDeviceRef dev)
+                if (param is not EntraUserDeviceRef dev) return;
+                string target = !string.IsNullOrWhiteSpace(dev.DisplayName)
+                    ? dev.DisplayName
+                    : dev.ObjectId;
+                if (!string.IsNullOrWhiteSpace(target))
                 {
-                    string target = !string.IsNullOrWhiteSpace(dev.DisplayName)
-                        ? dev.DisplayName
-                        : dev.ObjectId;
-                    if (!string.IsNullOrWhiteSpace(target))
-                    {
-                        _linkRouter.RequestNavigation("entra/device", target);
-                    }
+                    _linkRouter.RequestNavigation("entra/device", target);
                 }
             });
             LookupGroupInAdCommand = new RelayCommand(param =>
             {
-                if (param is EntraDeviceGroupInfo group && group.IsSyncedFromOnPrem && !string.IsNullOrWhiteSpace(group.DisplayName))
+                if (param is EntraDeviceGroupInfo { IsSyncedFromOnPrem: true } group && !string.IsNullOrWhiteSpace(group.DisplayName))
                 {
                     _linkRouter.RequestNavigation("group", $"members/{group.DisplayName}");
                 }
@@ -834,11 +829,9 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
 
             foreach (var lic in Licenses)
             {
-                if (lic.MatchesFilter(term))
-                {
-                    lic.ApplyFilter(term);
-                    FilteredLicenses.Add(lic);
-                }
+                if (!lic.MatchesFilter(term)) continue;
+                lic.ApplyFilter(term);
+                FilteredLicenses.Add(lic);
             }
 
             foreach (string plan in AssignedPlans)
@@ -903,17 +896,11 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             FilteredGroups.Clear();
             string term = GroupFilter.Trim();
 
-            foreach (var g in AllGroups)
+            foreach (var g in AllGroups.Where(g => !ShowDirectOnly || g.IsDirect).Where(g => string.IsNullOrEmpty(term) ||
+                         g.DisplayName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                         (g.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                         g.ObjectId.Contains(term, StringComparison.OrdinalIgnoreCase)))
             {
-                if (ShowDirectOnly && !g.IsDirect) continue;
-                if (!string.IsNullOrEmpty(term) &&
-                    !g.DisplayName.Contains(term, StringComparison.OrdinalIgnoreCase) &&
-                    !(g.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) &&
-                    !g.ObjectId.Contains(term, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
                 FilteredGroups.Add(g);
             }
 

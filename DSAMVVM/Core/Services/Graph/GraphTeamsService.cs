@@ -9,7 +9,7 @@ namespace DSAMVVM.Core.Services.Graph
     /// </summary>
     public class InlineTokenProvider(IAuthenticationService authService, string[] scopes) : IAccessTokenProvider
     {
-        public AllowedHostsValidator AllowedHostsValidator { get; } = new AllowedHostsValidator();
+        public AllowedHostsValidator AllowedHostsValidator { get; } = new();
 
         public async Task<string> GetAuthorizationTokenAsync(Uri uri, Dictionary<string, object>? additionalAuthenticationContext = null, CancellationToken cancellationToken = default)
         {

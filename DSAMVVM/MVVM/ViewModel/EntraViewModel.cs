@@ -122,12 +122,10 @@ namespace DSAMVVM.MVVM.ViewModel
             get => _effectiveOutputFontSize;
             private set
             {
-                if (Math.Abs(_effectiveOutputFontSize - value) > 0.01)
-                {
-                    _effectiveOutputFontSize = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(Typography));
-                }
+                if (!(Math.Abs(_effectiveOutputFontSize - value) > 0.01)) return;
+                _effectiveOutputFontSize = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Typography));
             }
         }
 

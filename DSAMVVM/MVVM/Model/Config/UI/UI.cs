@@ -24,7 +24,6 @@
 
         public void NormalizeAll()
         {
-            Window ??= new WindowPlacementSettings();
             Window.Normalize();
             Search.Clamp();
             Font.Clamp();
@@ -32,7 +31,6 @@
             Links.Normalize();
             ServiceMeow.Normalize();
             Shortcuts.Normalize();
-            Tips ??= new HomeTipsSettings();
             Tips.Normalize();
 
             if (!ReferenceEquals(ViewFontSizes.Comparer, StringComparer.OrdinalIgnoreCase))

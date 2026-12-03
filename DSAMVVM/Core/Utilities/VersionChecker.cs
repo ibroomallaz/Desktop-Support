@@ -219,13 +219,13 @@ namespace DSAMVVM.Core.Utilities
                 var root = token as JObject ?? [];
 
                 // Support either top-level or wrapped {"Version": { ... }}
-                var versionObj = (Find(root, "Version") as JObject) ?? root;
+                var versionObj = Find(root, "Version") as JObject ?? root;
 
                 var current = Find(versionObj, "Current") as JObject;
                 var pre = Find(versionObj, "PreRelease") as JObject;
 
                 // Required can be either next to Version (preferred) or inside it (legacy)
-                var req = (Find(root, "Required") as JObject) ?? (Find(versionObj, "Required") as JObject);
+                var req = Find(root, "Required") as JObject ?? Find(versionObj, "Required") as JObject;
 
                 r.StableVersion = ReadString(current, "version");
                 r.StableLocation = ReadString(current, "location");

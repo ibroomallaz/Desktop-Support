@@ -75,7 +75,7 @@ namespace DSAMVVM.Core.Services.Integrations
                 var progressKey = UiNotify.ProgressOf(key);
                 UiNotify.Progress(key, isReload ? "Refreshing ServiceMeow..." : "Loading ServiceMeow...", priority: 0);
 
-                var settings = (System.Windows.Application.Current != null) ? App.Settings.Paths.ServiceMeowData : null;
+                var settings = System.Windows.Application.Current != null ? App.Settings.Paths.ServiceMeowData : null;
                 string source = "Web";
                 string targetUri = Globals.g_ServiceMeowJSON;
 
