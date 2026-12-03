@@ -20,6 +20,7 @@
                     <MenuItem Header="Users" Command="{Binding UserCommand}"/>
                     <MenuItem Header="Computers" Command="{Binding ComputerCommand}"/>
                     <MenuItem Header="Groups" Command="{Binding GroupCommand}"/>
+                    <MenuItem Header="Entra" Command="{Binding EntraCommand}"/>
                 </MenuItem>
 
                 <MenuItem Header="Quick Links" Command="{Binding LinksCommand}"/>

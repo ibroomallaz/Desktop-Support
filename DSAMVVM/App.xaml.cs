@@ -458,6 +458,15 @@ namespace DSAMVVM
                     CustomCategory = Strings.JumpList_Category_Search,
                     IconResourcePath = exePath
                 });
+
+                jumpList.JumpItems.Add(new JumpTask
+                {
+                    Title = Strings.JumpList_SearchEntra_Title,
+                    Description = Strings.JumpList_SearchEntra_Desc,
+                    Arguments = "--mode entra",
+                    CustomCategory = Strings.JumpList_Category_Search,
+                    IconResourcePath = exePath
+                });
                 // --- "Resources" Item ---
                 jumpList.JumpItems.Add(new JumpTask
                 {

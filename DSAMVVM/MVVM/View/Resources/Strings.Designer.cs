@@ -978,6 +978,24 @@ namespace DSAMVVM.MVVM.View.Resources {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Lookup Entra ID users and devices.
+        /// </summary>
+        public static string JumpList_SearchEntra_Desc {
+            get {
+                return ResourceManager.GetString("JumpList_SearchEntra_Desc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Search Entra.
+        /// </summary>
+        public static string JumpList_SearchEntra_Title {
+            get {
+                return ResourceManager.GetString("JumpList_SearchEntra_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Lookup MIM groups and Dept Support.
         /// </summary>
         public static string JumpList_SearchGroups_Desc {

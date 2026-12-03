@@ -48,6 +48,10 @@ namespace DSAMVVM.MVVM.ViewModel
         private readonly ISettingsService _settingsSvc;
         private readonly IOutputTextSettingsProvider? _notifier;
         private readonly ISearchService? _searchSvc;
+        private readonly IFileDialogService? _fileDialogs;
+
+        // Set while Apply broadcasts SettingsChanged so this VM doesn't reload over its own status message.
+        private bool _suppressSelfReload;
 
         private AppSettings _settings;
 
@@ -79,7 +83,7 @@ namespace DSAMVVM.MVVM.ViewModel
             {
                 Category = SettingsCategory.SystemAndMaintenance,
                 Title = "System & Maintenance",
-                Description = "Application update channels, diagnostic logs, and factory reset.",
+                Description = "Application update channels, diagnostic logs, settings backup (export/import), and factory reset.",
                 Glyph = Glyphs.Maintenance
             }
         ];
@@ -186,6 +190,8 @@ namespace DSAMVVM.MVVM.ViewModel
         public ICommand BrowseLinksCommand { get; }
         public ICommand DiscardCommand { get; }
         public ICommand ResetDefaultsCommand { get; }
+        public ICommand ExportSettingsCommand { get; }
+        public ICommand ImportSettingsCommand { get; }
         public ICommand SetPresetSizeCommand { get; }
 
         // --- Shortcut Commands ---
@@ -647,7 +653,8 @@ namespace DSAMVVM.MVVM.ViewModel
                    App.Services.GetService<IOutputTextSettingsProvider>(),
                    App.Services.GetService<ISearchService>(),
                    App.Services.GetService<IDepartmentService>(),
-                   App.Services.GetService<ILinksService>())
+                   App.Services.GetService<ILinksService>(),
+                   App.Services.GetService<IFileDialogService>())
         { }
 
         public SettingsViewModel(
@@ -655,11 +662,13 @@ namespace DSAMVVM.MVVM.ViewModel
             IOutputTextSettingsProvider? notifier,
             ISearchService? searchSvc,
             IDepartmentService? deptService = null,
-            ILinksService? linksService = null)
+            ILinksService? linksService = null,
+            IFileDialogService? fileDialogs = null)
         {
             _settingsSvc = settingsSvc ?? throw new ArgumentNullException(nameof(settingsSvc));
             _notifier = notifier;
             _searchSvc = searchSvc;
+            _fileDialogs = fileDialogs;
 
             _settings = App.Settings;
             _isDevModeEnabled = _settings.Ui.EnableDevSettings;
@@ -668,6 +677,12 @@ namespace DSAMVVM.MVVM.ViewModel
 
             _settingsSvc.SettingsChanged += (_, newSettings) =>
             {
+                if (_suppressSelfReload)
+                {
+                    _suppressSelfReload = false;
+                    return;
+                }
+
                 if (!HasUnsavedChanges)
                 {
                     UiNotify.RunOnUiAsync(() =>
@@ -681,8 +696,10 @@ namespace DSAMVVM.MVVM.ViewModel
             LoadValuesFromSettings();
 
             ApplyCommand = new RelayCommand(_ => Apply(deptService, linksService));
-            DiscardCommand = new RelayCommand(_ => LoadValuesFromSettings(), _ => HasUnsavedChanges);
+            DiscardCommand = new RelayCommand(_ => DiscardChanges(), _ => HasUnsavedChanges);
             ResetDefaultsCommand = new RelayCommand(_ => ResetToFactoryDefaults());
+            ExportSettingsCommand = new RelayCommand(_ => ExportSettings());
+            ImportSettingsCommand = new RelayCommand(_ => ImportSettings());
 
             OpenLogsCommand = new RelayCommand(_ => OpenLogsFolder());
             BrowseDeptCommand = new RelayCommand(_ => BrowseForFile(path => DeptUri = path));
@@ -860,22 +877,118 @@ namespace DSAMVVM.MVVM.ViewModel
 
             if (res != System.Windows.MessageBoxResult.Yes) return;
 
-            // 1. Replace reference with fresh defaults
-            _settings = new AppSettings();
+            // Stage fresh defaults; Apply persists them.
+            StageSettings(new AppSettings(), "Factory defaults loaded. Click Apply to save.");
+            UiNotify.Info("Defaults loaded. Apply to confirm.", showStatusBar: true);
+        }
 
-            // 2. Refresh UI bindings for sub-objects (LinksSettings, etc.)
+        /// <summary>
+        /// Swaps the working settings object and refreshes bindings to its sub-objects.
+        /// </summary>
+        private void ReplaceWorkingSettings(AppSettings s)
+        {
+            _settings = s;
             OnPropertyChanged(nameof(LinksSettings));
             OnPropertyChanged(nameof(SearchSettings));
             OnPropertyChanged(nameof(TraySettings));
             OnPropertyChanged(nameof(ServiceMeowSettings));
+        }
 
-            // 3. Load values into VM properties
+        /// <summary>
+        /// Loads a candidate settings object into the form without saving; Apply persists, Discard reverts.
+        /// </summary>
+        private void StageSettings(AppSettings s, string statusMessage)
+        {
+            ReplaceWorkingSettings(s);
             LoadValuesFromSettings();
-
-            // 4. Set state to modified so Apply saves this new object
             HasUnsavedChanges = true;
-            StatusMessage = "Factory defaults loaded. Click Apply to save.";
-            UiNotify.Info("Defaults loaded. Apply to confirm.", showStatusBar: true);
+            StatusMessage = statusMessage;
+        }
+
+        private void DiscardChanges()
+        {
+            // Revert to the persisted settings, not the working copy (which may hold a staged import/reset).
+            ReplaceWorkingSettings(App.Settings);
+            LoadValuesFromSettings();
+        }
+
+        private async void ExportSettings()
+        {
+            if (_fileDialogs == null)
+            {
+                UiNotify.Warn("File dialogs are unavailable; cannot export settings.");
+                return;
+            }
+
+            if (HasUnsavedChanges)
+            {
+                var proceed = System.Windows.MessageBox.Show(
+                    "You have unsaved changes. The export will contain your last applied settings, not the unsaved changes.\n\nContinue?",
+                    "Export Settings", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
+                if (proceed != System.Windows.MessageBoxResult.Yes) return;
+            }
+
+            var path = _fileDialogs.SaveFile(
+                $"DSA-settings-{DateTime.Now:yyyyMMdd}.json",
+                "JSON Settings (*.json)|*.json",
+                "Export Settings");
+            if (string.IsNullOrWhiteSpace(path)) return;
+
+            try
+            {
+                await _settingsSvc.ExportAsync(App.Settings, path);
+                UiNotify.Info($"Settings exported to {Path.GetFileName(path)}.", showStatusBar: true);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Settings", $"Failed to export settings to \"{path}\"", ex);
+                UiNotify.Error("Export Failed", ex.Message, alsoStatusBar: true);
+            }
+        }
+
+        private async void ImportSettings()
+        {
+            if (_fileDialogs == null)
+            {
+                UiNotify.Warn("File dialogs are unavailable; cannot import settings.");
+                return;
+            }
+
+            var path = _fileDialogs.OpenFile(
+                "JSON Settings (*.json)|*.json|All Files (*.*)|*.*",
+                "Import Settings");
+            if (string.IsNullOrWhiteSpace(path)) return;
+
+            SettingsImportResult result;
+            try
+            {
+                result = await _settingsSvc.ImportAsync(path, App.Settings);
+            }
+            catch (InvalidDataException ex)
+            {
+                UiNotify.Warn(ex.Message);
+                return;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Settings", $"Failed to import settings from \"{path}\"", ex);
+                UiNotify.Error("Import Failed", ex.Message, alsoStatusBar: true);
+                return;
+            }
+
+            var message = $"Replace all settings (except window position) with the contents of \"{Path.GetFileName(path)}\"?\n\n" +
+                          "Values will be loaded into this page. Nothing is saved until you click Apply.";
+            if (result.IsNewerSchema)
+            {
+                message += "\n\nNote: this file was created by a newer version of the app. Settings this version doesn't recognize will be ignored.";
+            }
+
+            var confirm = System.Windows.MessageBox.Show(
+                message, "Import Settings", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
+            if (confirm != System.Windows.MessageBoxResult.Yes) return;
+
+            StageSettings(result.Settings, "Imported settings loaded. Click Apply to save.");
+            UiNotify.Info("Settings imported. Apply to confirm.", showStatusBar: true);
         }
 
         private void AddCustomShortcut()
@@ -1080,6 +1193,10 @@ namespace DSAMVVM.MVVM.ViewModel
                 }
 
                 _notifier?.NotifyChanged();
+
+                // Broadcast so other views (Home shortcuts/tips, admin nav) pick up the applied settings.
+                _suppressSelfReload = true;
+                _settingsSvc.NotifyChanged(active);
 
                 // 7. Success Message Timer
                 await Task.Delay(3000);

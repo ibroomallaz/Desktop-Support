@@ -104,6 +104,13 @@ namespace DSAMVVM.Core.Services.Search
             new("Open logs folder", "Logs", SettingsCategory.SystemAndMaintenance, "CardLogs",
                 ["logs", "folder", "files", "explorer", "diagnostics"]),
 
+            new("Export settings", "Backup & Transfer", SettingsCategory.SystemAndMaintenance, "CardBackup",
+                ["export", "backup", "save", "transfer", "share", "copy", "json", "settings file"],
+                DeepLinkAliases: ["backup", "export"]),
+            new("Import settings", "Backup & Transfer", SettingsCategory.SystemAndMaintenance, "CardBackup",
+                ["import", "restore", "load", "transfer", "share", "copy", "json", "settings file"],
+                DeepLinkAliases: ["import"]),
+
             new("Reset to Factory Defaults", "Reset", SettingsCategory.SystemAndMaintenance, "CardReset",
                 ["reset", "factory", "defaults", "restore", "clear"],
                 DeepLinkAliases: ["reset", "factory"]),

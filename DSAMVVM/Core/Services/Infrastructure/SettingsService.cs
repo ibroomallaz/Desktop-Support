@@ -3,7 +3,9 @@ using DSAMVVM.Core.Logging;
 using DSAMVVM.MVVM.Model;
 using DSAMVVM.MVVM.Model.Config;
 using DSAMVVM.MVVM.Model.Config.UI;
+using DSAMVVM.MVVM.Model.Schemas;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.IO;
 using System.Text;
 
@@ -86,12 +88,92 @@ namespace DSAMVVM.Core.Services.Infrastructure
             Log.Debug(Tag, $"SaveAsync: persisting settings to \"{path}\".");
 
             var json = JsonConvert.SerializeObject(settings, Formatting.Indented);
-            var tmp = path + ".tmp";
-
-            await File.WriteAllTextAsync(tmp, json, Encoding.UTF8, ct).ConfigureAwait(false);
-            File.Move(tmp, path, overwrite: true);
+            await WriteAtomicAsync(path, json, ct).ConfigureAwait(false);
 
             Log.Info(Tag, "SaveAsync: settings successfully written to disk.");
+        }
+
+        // Export / Import
+
+        /// <summary>
+        /// Writes a portable copy of <paramref name="settings"/> to <paramref name="destinationPath"/>.
+        /// Machine-specific window placement is stripped; the live settings object is not modified.
+        /// </summary>
+        public async Task ExportAsync(AppSettings settings, string destinationPath, CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(settings);
+            ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
+
+            var path = Expand(destinationPath);
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+            var root = JObject.FromObject(settings, JsonSerializer.CreateDefault());
+            (root[nameof(AppSettings.Ui)] as JObject)?.Remove(nameof(Ui.Window));
+            if (root[nameof(AppSettings.Meta)] is JObject meta)
+            {
+                meta[nameof(SettingsMeta.LastUpdatedUtc)] = DateTime.UtcNow;
+            }
+
+            await WriteAtomicAsync(path, root.ToString(Formatting.Indented), ct).ConfigureAwait(false);
+            Log.Info(Tag, $"ExportAsync: settings exported to \"{path}\".");
+        }
+
+        /// <summary>
+        /// Reads and validates an exported settings file. The local window placement from
+        /// <paramref name="current"/> is kept. Nothing is persisted.
+        /// </summary>
+        /// <exception cref="InvalidDataException">The file is not valid JSON or is not a settings file.</exception>
+        public async Task<SettingsImportResult> ImportAsync(string sourcePath, AppSettings current, CancellationToken ct = default)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
+            ArgumentNullException.ThrowIfNull(current);
+
+            var path = Expand(sourcePath);
+            var json = await File.ReadAllTextAsync(path, ct).ConfigureAwait(false);
+
+            JObject root;
+            try
+            {
+                root = JObject.Parse(json);
+            }
+            catch (JsonException ex)
+            {
+                Log.Warn(Tag, $"ImportAsync: \"{path}\" is not valid JSON. Reason: {ex.Message}");
+                throw new InvalidDataException("The selected file is not a valid settings file (it could not be read as JSON).", ex);
+            }
+
+            // Guard against importing an unrelated JSON file (e.g. departments.json), which would
+            // otherwise silently deserialize to all defaults.
+            bool looksLikeSettings = root.Property(nameof(AppSettings.Ui), StringComparison.OrdinalIgnoreCase) != null
+                                     || root.Property(nameof(AppSettings.Paths), StringComparison.OrdinalIgnoreCase) != null;
+            if (!looksLikeSettings)
+            {
+                Log.Warn(Tag, $"ImportAsync: \"{path}\" does not contain settings sections.");
+                throw new InvalidDataException("The selected file does not look like a Desktop Support App settings file.");
+            }
+
+            // Check the schema before deserializing; SettingsMeta.OnDeserialized only upgrades older versions.
+            var schema = root.SelectToken($"{nameof(AppSettings.Meta)}.{nameof(SettingsMeta.SchemaVersion)}")?.Value<int?>() ?? 0;
+            bool isNewer = schema > Globals.g_SettingsSchema;
+
+            AppSettings imported;
+            try
+            {
+                imported = root.ToObject<AppSettings>(JsonSerializer.CreateDefault()) ?? new AppSettings();
+            }
+            catch (JsonException ex)
+            {
+                Log.Warn(Tag, $"ImportAsync: failed to map \"{path}\" to settings. Reason: {ex.Message}");
+                throw new InvalidDataException("The selected settings file contains values that could not be read.", ex);
+            }
+
+            // Window placement is machine-specific: always keep the local one.
+            imported.Ui.Window = current.Ui.Window;
+            imported.ApplyDefaultsAndClamp();
+
+            Log.Info(Tag, $"ImportAsync: loaded settings from \"{path}\" (schema {schema}{(isNewer ? ", newer than app" : "")}).");
+            return new SettingsImportResult(imported, isNewer);
         }
 
         // Paths
@@ -286,7 +368,20 @@ namespace DSAMVVM.Core.Services.Infrastructure
             }
         }
 
+        public void NotifyChanged(AppSettings s)
+        {
+            ArgumentNullException.ThrowIfNull(s);
+            UiNotify.RunOnUiAsync(() => SettingsChanged?.Invoke(this, s));
+        }
+
         // Helpers
+
+        private static async Task WriteAtomicAsync(string path, string json, CancellationToken ct)
+        {
+            var tmp = path + ".tmp";
+            await File.WriteAllTextAsync(tmp, json, Encoding.UTF8, ct).ConfigureAwait(false);
+            File.Move(tmp, path, overwrite: true);
+        }
 
         private static string Expand(string? path) =>
             Environment.ExpandEnvironmentVariables(path ?? string.Empty);

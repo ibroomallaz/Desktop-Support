@@ -182,6 +182,12 @@
   <data name="JumpList_SearchGroups_Desc" xml:space="preserve">
     <value>Lookup MIM groups and Dept Support</value>
   </data>
+  <data name="JumpList_SearchEntra_Title" xml:space="preserve">
+    <value>Search Entra</value>
+  </data>
+  <data name="JumpList_SearchEntra_Desc" xml:space="preserve">
+    <value>Lookup Entra ID users and devices</value>
+  </data>
   <data name="JumpList_QuickLinks_Title" xml:space="preserve">
     <value>Quick Links</value>
   </data>

@@ -36,7 +36,25 @@ namespace DSAMVVM.Core.Interfaces.Infrastructure
 
         // Force any pending debounced save to flush now (e.g., on shutdown).
         void FlushPendingSaves();
+
+        // Raise SettingsChanged on the UI thread (for callers that save via SaveAsync).
+        void NotifyChanged(AppSettings s);
+
         // Event raised when settings are changed (after normalization).
         event EventHandler<AppSettings> SettingsChanged;
+
+        // --- Export / Import ---
+
+        // Write a portable copy of settings to destinationPath (machine-specific window placement is omitted).
+        Task ExportAsync(AppSettings settings, string destinationPath, CancellationToken ct = default);
+
+        // Read and validate a previously exported settings file. The local window placement from
+        // `current` is preserved. Throws InvalidDataException if the file is not a settings file.
+        Task<SettingsImportResult> ImportAsync(string sourcePath, AppSettings current, CancellationToken ct = default);
     }
+
+    /// <summary>Result of <see cref="ISettingsService.ImportAsync"/>.</summary>
+    /// <param name="Settings">The normalized, imported settings (not yet persisted).</param>
+    /// <param name="IsNewerSchema">True when the file was written by a newer app version; unknown values were ignored.</param>
+    public sealed record SettingsImportResult(AppSettings Settings, bool IsNewerSchema);
 }
