@@ -40,6 +40,12 @@ namespace DSAMVVM.Core.Services.Search
                 ["sidebar", "navigation", "nav", "collapse", "compact", "menu"],
                 DeepLinkAliases: ["sidebar"]),
 
+            new("Remember window size and position", "Window", SettingsCategory.Appearance, "CardWindow",
+                ["window", "size", "position", "resize", "remember", "maximize", "startup", "location", "bounds"],
+                DeepLinkAliases: ["window", "windowsize", "resize"]),
+            new("Reset to default size", "Window", SettingsCategory.Appearance, "CardWindow",
+                ["window", "size", "reset", "default", "restore", "resize", "too big", "too small", "off screen"]),
+
             new("Enable System Tray Icon", "System Tray", SettingsCategory.Appearance, "CardSystemTray",
                 ["tray", "notification area", "taskbar", "icon", "background"],
                 DeepLinkAliases: ["tray", "systemtray", "minimizetotray"]),
@@ -51,6 +57,9 @@ namespace DSAMVVM.Core.Services.Search
             new("Show ServiceMeow Mascot on Home Dashboard", "Support Mascot (ServiceMeow)", SettingsCategory.Appearance, "CardServiceMeow",
                 ["mascot", "servicemeow", "cat", "pet", "home", "dashboard"],
                 DeepLinkAliases: ["mascot", "servicemeow"]),
+            new("Show tips on Home", "Support Mascot (ServiceMeow)", SettingsCategory.Appearance, "CardServiceMeow",
+                ["tips", "did you know", "hints", "help", "home", "dashboard", "rotating"],
+                DeepLinkAliases: ["tips", "hometips"]),
 
             // ---------------- Quick Search (Overlay) ----------------
             new("Enable Double-Tap Quick Search", "Quick Search (Overlay)", SettingsCategory.QuickSearch, "CardQuickSearch",

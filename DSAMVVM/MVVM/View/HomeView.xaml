@@ -6,6 +6,7 @@
              xmlns:res="clr-namespace:DSAMVVM.MVVM.View.Resources"
              xmlns:enums="clr-namespace:DSAMVVM.Core.Enums"
              xmlns:vm="clr-namespace:DSAMVVM.MVVM.ViewModel"
+             xmlns:helpers="clr-namespace:DSAMVVM.MVVM.View.Helpers"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:HomeViewModel}"
              d:DesignHeight="450"
@@ -15,6 +16,15 @@
         <ResourceDictionary>
 
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+            <!-- Compact rounded button (matches SettingsView/LinksView local definition) -->
+            <Style x:Key="Button.Rounded.Compact" TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
+                <Setter Property="Padding"   Value="8,2"/>
+                <Setter Property="MinHeight" Value="24"/>
+                <Setter Property="Height"    Value="24"/>
+                <Setter Property="MinWidth"  Value="0"/>
+                <Setter Property="FontSize"  Value="11"/>
+            </Style>
 
             <!-- Card hover/press overlay button -->
             <Style x:Key="CardOverlayButton" TargetType="Button">
@@ -418,8 +428,246 @@
                         </ItemsControl>
                     </StackPanel>
 
-                    <!-- Row 2: Customizable Quick Shortcuts with Color Variations -->
-                    <Grid Grid.Row="2">
+                    <!-- Row 2: Tip (only when there is spare room) + Customizable Quick Shortcuts.
+                         SpareSpacePanel sizes the shortcuts first and offers the tip only the height left
+                         after a buffer; FitOrHideHost hides it when that is too small. -->
+                    <helpers:SpareSpacePanel Grid.Row="2" Spacing="10" Buffer="16">
+                        <helpers:FitOrHideHost x:Name="TipHost"
+                                               MinFitHeight="44"
+                                               RoomyHeight="96"
+                                               Visibility="{Binding ShowTips, Converter={StaticResource BoolToVis}}">
+                            <!-- Two layouts share one card:
+                                 compact (tight space) = single line: icon, title, body (trimmed; full text in tooltip), arrows
+                                 roomy                 = eyebrow + title + wrapped body + "Show me" -->
+                            <Border x:Name="TipCard"
+                                    VerticalAlignment="Top"
+                                    MaxHeight="150"
+                                    Margin="3,0"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource CardGradient.Surface.L1}"
+                                    BorderBrush="{DynamicResource Brush.Card.Border}"
+                                    BorderThickness="1"
+                                    MouseEnter="TipCard_MouseEnter"
+                                    MouseLeave="TipCard_MouseLeave">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Padding" Value="10,6"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRoomy, ElementName=TipHost}" Value="True">
+                                                <Setter Property="Padding" Value="14,10"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Roomy rows: 0 = eyebrow + controls, 1 = title (full width), 2 = body (full width).
+                                         Compact uses row 0 only (spanning all rows). -->
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Icon plate (smaller in compact mode) -->
+                                    <Border Grid.Column="0" Grid.RowSpan="3"
+                                            CornerRadius="8"
+                                            Background="#18FFFFFF">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Width" Value="28"/>
+                                                <Setter Property="Height" Value="28"/>
+                                                <Setter Property="Margin" Value="0,0,10,0"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRoomy, ElementName=TipHost}" Value="True">
+                                                        <Setter Property="Width" Value="36"/>
+                                                        <Setter Property="Height" Value="36"/>
+                                                        <Setter Property="Margin" Value="0,0,12,0"/>
+                                                        <Setter Property="VerticalAlignment" Value="Top"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding CurrentTip.Glyph}"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="15"
+                                                   Foreground="{DynamicResource Brush.Info.Light}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <!-- ===== Compact: one line, title + body inline ===== -->
+                                    <TextBlock Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding CurrentTip.Body}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRoomy, ElementName=TipHost}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                        <Run Text="{Binding CurrentTip.Title, Mode=OneWay}"
+                                             FontSize="12" FontWeight="SemiBold"
+                                             Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                        <Run Text="  ·  " FontSize="11" Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                        <Run Text="{Binding CurrentTip.Body, Mode=OneWay}"
+                                             FontSize="11"
+                                             Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                    </TextBlock>
+
+                                    <!-- ===== Roomy: eyebrow (shares row 0 with the controls) ===== -->
+                                    <TextBlock Grid.Column="1" Grid.Row="0"
+                                               VerticalAlignment="Center"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Brush.Text.Muted}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRoomy, ElementName=TipHost}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                        <Run Text="{x:Static res:Glyphs.Lightbulb}" FontFamily="Segoe MDL2 Assets"/>
+                                        <Run Text=" DID YOU KNOW?"/>
+                                    </TextBlock>
+
+                                    <!-- ===== Roomy: title, full width ===== -->
+                                    <TextBlock Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="2"
+                                               Text="{Binding CurrentTip.Title}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Brush.Text.Primary}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRoomy, ElementName=TipHost}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <!-- ===== Roomy: wrapped body, full width ===== -->
+                                    <TextBlock Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="2"
+                                               Text="{Binding CurrentTip.Body}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource Brush.Text.Muted}"
+                                               TextWrapping="Wrap"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRoomy, ElementName=TipHost}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <!-- Controls: [Show me] < n/N > ; Show me becomes an icon in compact mode -->
+                                    <StackPanel Grid.Column="2" Grid.Row="0"
+                                                Orientation="Horizontal"
+                                                VerticalAlignment="Center"
+                                                Margin="10,0,0,0">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Grid.RowSpan" Value="3"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRoomy, ElementName=TipHost}" Value="True">
+                                                        <Setter Property="Grid.RowSpan" Value="1"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+
+                                        <!-- Roomy: text button -->
+                                        <Button Command="{Binding TipActionCommand}"
+                                                Margin="0,0,8,0"
+                                                Padding="10,2"
+                                                Content="Show me">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource Button.Rounded.Compact}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding CurrentTip.HasAction}" Value="True"/>
+                                                                <Condition Binding="{Binding IsRoomy, ElementName=TipHost}" Value="True"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+
+                                        <!-- Compact: icon-only "open setting" -->
+                                        <Button Command="{Binding TipActionCommand}"
+                                                ToolTip="Show me in Settings"
+                                                Margin="0,0,4,0">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource SubtleLinkButton}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding CurrentTip.HasAction}" Value="True"/>
+                                                                <Condition Binding="{Binding IsRoomy, ElementName=TipHost}" Value="False"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <TextBlock Text="{x:Static res:Glyphs.OpenInNew}" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+                                        </Button>
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    Visibility="{Binding HasMultipleTips, Converter={StaticResource BoolToVis}}">
+                                            <Button Style="{StaticResource SubtleLinkButton}"
+                                                    Command="{Binding PrevTipCommand}"
+                                                    ToolTip="Previous tip">
+                                                <TextBlock Text="{x:Static res:Glyphs.ChevronLeft}" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                                            </Button>
+                                            <TextBlock Text="{Binding TipPosition}"
+                                                       FontSize="10"
+                                                       Foreground="{DynamicResource Brush.Text.Muted}"
+                                                       VerticalAlignment="Center"
+                                                       MinWidth="34"
+                                                       TextAlignment="Center"/>
+                                            <Button Style="{StaticResource SubtleLinkButton}"
+                                                    Command="{Binding NextTipCommand}"
+                                                    ToolTip="Next tip">
+                                                <TextBlock Text="{x:Static res:Glyphs.ChevronRight}" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </helpers:FitOrHideHost>
+
+                    <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
@@ -515,11 +763,31 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- Shortcuts Uniform Grid with Jewel-Tone Theme Variations -->
-                        <ItemsControl Grid.Row="1" ItemsSource="{Binding Shortcuts}">
+                        <!-- Shortcuts: responsive tile grid. Column count follows available width (preferring
+                             full rows), and tiles cap at ~80px tall so large windows don't balloon them. -->
+                        <!-- DockPanel keeps the edit-mode "Add" tile directly under the shortcuts instead of
+                             pinned to the bottom of the section when tiles stop growing. -->
+                        <DockPanel Grid.Row="1" Grid.RowSpan="2" LastChildFill="False">
+                        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Shortcuts}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <UniformGrid Columns="{Binding DataContext.ShortcutColumns, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                    <helpers:ResponsiveTileGrid MinTileWidth="170" MaxTileWidth="360" MaxTileHeight="80">
+                                        <helpers:ResponsiveTileGrid.Style>
+                                            <Style TargetType="helpers:ResponsiveTileGrid">
+                                                <Setter Property="ReservedHeight" Value="0"/>
+                                                <Style.Triggers>
+                                                    <!-- Leave room for the Add tile below (40 tall + 6 top margin) -->
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True"/>
+                                                            <Condition Binding="{Binding DataContext.CanAddShortcut, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="ReservedHeight" Value="46"/>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </helpers:ResponsiveTileGrid.Style>
+                                    </helpers:ResponsiveTileGrid>
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
@@ -612,7 +880,7 @@
                         </ItemsControl>
 
                         <!-- Add Shortcut Slot Tile (visible in edit mode when capacity allows) -->
-                        <Button Grid.Row="2"
+                        <Button DockPanel.Dock="Top"
                                 Margin="3,6,3,0"
                                 Height="40"
                                 Command="{Binding AddShortcutCommand}">
@@ -650,7 +918,9 @@
                                 </StackPanel>
                             </Border>
                         </Button>
+                        </DockPanel>
                     </Grid>
+                    </helpers:SpareSpacePanel>
                 </Grid>
 
                 <!-- ================= RIGHT COLUMN: SERVICEMEOW HERO BOX ================= -->

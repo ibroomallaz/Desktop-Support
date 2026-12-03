@@ -38,7 +38,7 @@
     <PackageReference Include="Microsoft.Identity.Client.Broker" Version="4.92.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="SharpHook" Version="8.0.3" />
-    <PackageReference Include="System.DirectoryServices.AccountManagement" Version="10.0.14" />
+    <PackageReference Include="System.DirectoryServices.AccountManagement" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,4 +1,8 @@
-﻿using DSAMVVM.MVVM.View.Helpers;
+﻿using DSAMVVM.Core.Interfaces.Infrastructure;
+using DSAMVVM.MVVM.Model;
+using DSAMVVM.MVVM.View.Helpers;
+using DSAMVVM.MVVM.View.Resources;
+using Microsoft.Extensions.DependencyInjection;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,7 +21,116 @@ namespace DSAMVVM
             // handledEventsToo: the editable ComboBox handles Enter / item clicks itself while its dropdown is open.
             SearchBox.AddHandler(PreviewKeyDownEvent, new KeyEventHandler(SearchBox_KeyDown), handledEventsToo: true);
             SearchBox.AddHandler(PreviewMouseLeftButtonUpEvent, new MouseButtonEventHandler(SearchBox_ItemMouseUp), handledEventsToo: true);
-            SourceInitialized += (_, _) => WindowBackdropHelper.ApplyModernAttributes(this);
+            SourceInitialized += (_, _) =>
+            {
+                // HWND exists but the window isn't visible yet: restore the saved placement, then chrome.
+                WindowPlacementHelper.Restore(this, App.Settings?.Ui?.Window);
+                ApplyWindowStateChrome();
+            };
+            SizeChanged += (_, _) => (DataContext as MainViewModel)?.UpdateWindowWidth(ActualWidth);
+            Closing += (_, _) => CaptureWindowPlacement(requestSave: false); // App shutdown persists App.Settings
+        }
+
+        /// <summary>
+        /// Writes current bounds into settings. Pass requestSave when hiding to tray, since no shutdown save follows.
+        /// </summary>
+        private void CaptureWindowPlacement(bool requestSave)
+        {
+            var settings = App.Settings;
+            if (settings?.Ui is null) return;
+
+            settings.Ui.Window ??= new MVVM.Model.Config.UI.WindowPlacementSettings();
+            WindowPlacementHelper.Capture(this, settings.Ui.Window);
+
+            if (requestSave)
+            {
+                App.Services.GetService<ISettingsService>()?.RequestSave(settings, Globals.g_SettingsPath);
+            }
+        }
+
+        private void HideToTray()
+        {
+            CaptureWindowPlacement(requestSave: true);
+            Hide();
+        }
+
+        /// <summary>
+        /// Square corners and inset the shell when maximized (a frameless maximized window extends past the
+        /// monitor work area by the resize border); restore rounded chrome otherwise.
+        /// </summary>
+        private void ApplyWindowStateChrome()
+        {
+            bool maximized = WindowState == WindowState.Maximized;
+
+            if (maximized)
+            {
+                // Resize border + padded border (SM_CXPADDEDBORDER) ≈ how far a maximized frameless window overhangs.
+                var b = SystemParameters.WindowResizeBorderThickness;
+                double pad = SystemParameters.WindowNonClientFrameThickness.Left - b.Left;
+                if (pad < 0 || double.IsNaN(pad)) pad = 0;
+                RootBorder.Margin = new Thickness(b.Left + pad, b.Top + pad, b.Right + pad, b.Bottom + pad);
+                RootBorder.CornerRadius = new CornerRadius(0);
+                SidebarBorder.CornerRadius = (CornerRadius)FindResource("AppCorner.Sidebar.Maximized");
+                MaximizeButton.Content = Glyphs.ChromeRestore;
+                MaximizeButton.ToolTip = "Restore Down";
+            }
+            else
+            {
+                RootBorder.Margin = new Thickness(0);
+                RootBorder.CornerRadius = (CornerRadius)FindResource("AppCorner.All");
+                SidebarBorder.CornerRadius = (CornerRadius)FindResource("AppCorner.Sidebar");
+                MaximizeButton.Content = Glyphs.ChromeMaximize;
+                MaximizeButton.ToolTip = "Maximize";
+            }
+
+            WindowBackdropHelper.ApplyModernAttributes(
+                this,
+                corner: maximized ? WindowBackdropHelper.CornerPreference.DoNotRound : WindowBackdropHelper.CornerPreference.Round);
+        }
+
+        private void ToggleMaximize()
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+
+        private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+
+        // --- Responsive omnibar ---
+        private const double SearchMinWidth = 180;
+        private const double SearchMaxWidth = 480;
+        private const double SearchWidthRatio = 0.4;  // of the content header column (~288px at default size)
+        private const double SearchButtonGap = 24;    // minimum clearance before the window buttons
+
+        private void HeaderLayout_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateSearchBoxWidth();
+
+        /// <summary>
+        /// Keeps the omnibar centered over the content column while capping its width so its right edge
+        /// never comes closer than <see cref="SearchButtonGap"/> to the window buttons.
+        /// </summary>
+        private void UpdateSearchBoxWidth()
+        {
+            double columnWidth = HeaderContentGrid.ActualWidth;
+            if (columnWidth <= 0) return;
+
+            double buttonsLeft = columnWidth - WindowButtons.Margin.Right - WindowButtons.ActualWidth;
+            double maxByGap = 2 * (buttonsLeft - SearchButtonGap - columnWidth / 2);
+            double preferred = columnWidth * SearchWidthRatio;
+
+            SearchBox.Width = Math.Clamp(Math.Min(preferred, maxByGap), SearchMinWidth, SearchMaxWidth);
+        }
+
+        // --- Maximize button right-click menu ---
+
+        private void ResetWindowSize_Click(object sender, RoutedEventArgs e) => ResetToDefaultSize();
+
+        /// <summary>
+        /// Restores the default window size (centered on the current monitor) and persists it.
+        /// Shared by the Maximize button menu and the Settings view.
+        /// </summary>
+        public void ResetToDefaultSize()
+        {
+            WindowPlacementHelper.ResetToDefault(this);
+            CaptureWindowPlacement(requestSave: true);
         }
 
         private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -42,10 +155,44 @@ namespace DSAMVVM
         }
 
         // Allow dragging the window from the title bar
+        // Double-click toggles maximize; dragging from maximized restores under the cursor. DragMove gives native Aero Snap.
         private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ButtonState == MouseButtonState.Pressed)
-                this.DragMove();
+            if (e.ButtonState != MouseButtonState.Pressed) return;
+
+            if (e.ClickCount == 2)
+            {
+                ToggleMaximize();
+                e.Handled = true;
+                return;
+            }
+
+            if (WindowState == WindowState.Maximized)
+            {
+                // Keep the cursor at the same relative X across the title bar after restoring.
+                var cursorInWindow = e.GetPosition(this);
+                double ratioX = ActualWidth > 0 ? cursorInWindow.X / ActualWidth : 0.5;
+                var cursorOnScreen = PointToScreen(cursorInWindow);
+                var source = PresentationSource.FromVisual(this);
+                if (source?.CompositionTarget is not null)
+                {
+                    cursorOnScreen = source.CompositionTarget.TransformFromDevice.Transform(cursorOnScreen);
+                }
+
+                double restoreWidth = RestoreBounds.Width > 0 ? RestoreBounds.Width : Width;
+                WindowState = WindowState.Normal;
+                Left = cursorOnScreen.X - restoreWidth * ratioX;
+                Top = cursorOnScreen.Y - cursorInWindow.Y;
+            }
+
+            try
+            {
+                DragMove();
+            }
+            catch (InvalidOperationException)
+            {
+                // Mouse button released before DragMove started — ignore.
+            }
         }
 
         // Minimize window
@@ -53,7 +200,7 @@ namespace DSAMVVM
         {
             if (App.Settings.Ui.Tray.EnableTrayIcon && App.Settings.Ui.Tray.MinimizeToTray)
             {
-                this.Hide();
+                HideToTray();
             }
             else
             {
@@ -66,7 +213,7 @@ namespace DSAMVVM
         {
             if (App.Settings.Ui.Tray.EnableTrayIcon && App.Settings.Ui.Tray.CloseToTray)
             {
-                this.Hide();
+                HideToTray();
             }
             else
             {
@@ -165,15 +312,24 @@ namespace DSAMVVM
             e.Handled = true;
         }
 
+        private WindowState _lastNonMinimizedState = WindowState.Normal;
+
         protected override void OnStateChanged(EventArgs e)
         {
             if (WindowState == WindowState.Minimized)
             {
                 if (App.Settings.Ui.Tray.EnableTrayIcon && App.Settings.Ui.Tray.MinimizeToTray)
                 {
-                    WindowState = WindowState.Normal;
-                    this.Hide();
+                    // Return to the pre-minimize state (Normal or Maximized) so the tray restore matches.
+                    bool wasMaximized = _lastNonMinimizedState == WindowState.Maximized;
+                    WindowState = wasMaximized ? WindowState.Maximized : WindowState.Normal;
+                    HideToTray();
                 }
+            }
+            else
+            {
+                _lastNonMinimizedState = WindowState;
+                ApplyWindowStateChrome();
             }
 
             base.OnStateChanged(e);

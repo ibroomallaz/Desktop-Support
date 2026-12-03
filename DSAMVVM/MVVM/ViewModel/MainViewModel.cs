@@ -102,6 +102,7 @@ namespace DSAMVVM.MVVM.ViewModel
         public RelayCommand ToggleSidebarCommand { get; private set; } = null!;
 
         public ICommand ShowWindowCommand { get; private set; } = null!;
+        public ICommand ResetWindowPositionCommand { get; private set; } = null!;
         public ICommand CheckUpdateCommand { get; private set; } = null!;
         public ICommand ExitApplicationCommand { get; private set; } = null!;
 
@@ -126,15 +127,74 @@ namespace DSAMVVM.MVVM.ViewModel
                 {
                     _userSidebarPreference = value;
                 }
-                OnPropertyChanged(nameof(IsCompactSidebar));
-                OnPropertyChanged(nameof(SidebarWidth));
-                OnPropertyChanged(nameof(SidebarToggleGlyph));
-                OnPropertyChanged(nameof(SidebarToggleText));
-                OnPropertyChanged(nameof(SidebarToggleToolTip));
+                RaiseSidebarChanged();
             }
         }
 
-        public bool IsCompactSidebar => _isSidebarCollapsed || SelectedView == AppView.Admin;
+        // Narrow-window auto-compact: below the threshold the sidebar collapses without touching the
+        // user's saved preference. The user can still expand it manually; that override lasts until the window widens.
+        private const double NarrowCollapseWidth = 900;
+        private const double NarrowExpandWidth = 920; // hysteresis to avoid flicker at the boundary
+        private bool _isNarrowWindow;
+        private bool _expandedWhileNarrow;
+
+        public bool IsNarrowWindow
+        {
+            get => _isNarrowWindow;
+            private set
+            {
+                if (!Set(ref _isNarrowWindow, value)) return;
+                if (!value) _expandedWhileNarrow = false;
+                RaiseSidebarChanged();
+            }
+        }
+
+        /// <summary>Called by the view when its width changes.</summary>
+        public void UpdateWindowWidth(double width)
+        {
+            if (width <= 0) return;
+            if (_isNarrowWindow ? width >= NarrowExpandWidth : width < NarrowCollapseWidth)
+            {
+                IsNarrowWindow = !_isNarrowWindow;
+            }
+        }
+
+        private void ToggleSidebar()
+        {
+            // Narrow window: toggle the visible state via a temporary override that clears when the window widens.
+            if (_isNarrowWindow && SelectedView != AppView.Admin)
+            {
+                if (IsCompactSidebar)
+                {
+                    _expandedWhileNarrow = true;
+                    if (_isSidebarCollapsed)
+                    {
+                        IsSidebarCollapsed = false; // explicit expand also clears a collapsed preference
+                    }
+                }
+                else
+                {
+                    _expandedWhileNarrow = false;
+                }
+                RaiseSidebarChanged();
+                return;
+            }
+
+            IsSidebarCollapsed = !IsSidebarCollapsed;
+        }
+
+        private void RaiseSidebarChanged()
+        {
+            OnPropertyChanged(nameof(IsCompactSidebar));
+            OnPropertyChanged(nameof(SidebarWidth));
+            OnPropertyChanged(nameof(SidebarToggleGlyph));
+            OnPropertyChanged(nameof(SidebarToggleText));
+            OnPropertyChanged(nameof(SidebarToggleToolTip));
+        }
+
+        public bool IsCompactSidebar => _isSidebarCollapsed
+                                        || SelectedView == AppView.Admin
+                                        || (_isNarrowWindow && !_expandedWhileNarrow);
         public double SidebarWidth => IsCompactSidebar ? 56 : 200;
         public string SidebarToggleGlyph => Glyphs.GlobalNav;
         public string SidebarToggleText => string.Empty;
@@ -211,11 +271,7 @@ namespace DSAMVVM.MVVM.ViewModel
                 }
                 else
                 {
-                    OnPropertyChanged(nameof(IsCompactSidebar));
-                    OnPropertyChanged(nameof(SidebarWidth));
-                    OnPropertyChanged(nameof(SidebarToggleGlyph));
-                    OnPropertyChanged(nameof(SidebarToggleText));
-                    OnPropertyChanged(nameof(SidebarToggleToolTip));
+                    RaiseSidebarChanged();
                 }
 
                 _appStateService.CurrentView = value.ToString();
@@ -618,6 +674,17 @@ namespace DSAMVVM.MVVM.ViewModel
         {
             if (args == null || args.Length == 0) return;
 
+            if (args.Any(a => a.Equals(WindowPlacementHelper.ResetWindowArg, StringComparison.OrdinalIgnoreCase)))
+            {
+                // At launch the window isn't loaded yet and WindowPlacementHelper.Restore skips the saved placement
+                // on its own. When forwarded to a running instance, pull the window back on screen.
+                if (Application.Current.Windows.OfType<MainWindow>().FirstOrDefault() is { IsLoaded: true })
+                {
+                    ResetWindowPosition();
+                }
+                if (args.Length == 1) return;
+            }
+
             if (args.Any(a => a.Equals("-updated", StringComparison.OrdinalIgnoreCase)))
             {
                 SelectedView = AppView.About;
@@ -994,7 +1061,7 @@ namespace DSAMVVM.MVVM.ViewModel
             AboutCommand = new RelayCommand(_ => { SelectedView = AppView.About; RestoreWindow(); });
             SettingsCommand = new RelayCommand(_ => { SelectedView = AppView.Settings; RestoreWindow(); });
             AdminCommand = new RelayCommand(_ => { SelectedView = AppView.Admin; RestoreWindow(); });
-            ToggleSidebarCommand = new RelayCommand(_ => IsSidebarCollapsed = !IsSidebarCollapsed);
+            ToggleSidebarCommand = new RelayCommand(_ => ToggleSidebar());
 
             ToggleDevModeCommand = new RelayCommand(_ =>
             {
@@ -1040,6 +1107,7 @@ namespace DSAMVVM.MVVM.ViewModel
             NavigateToSettingCommand = new RelayCommand(p => NavigateToSetting(p as SettingsSearchEntry));
             ClearSearchCommand = new RelayCommand(_ => SearchQuery = string.Empty, _ => !string.IsNullOrEmpty(SearchQuery));
             ShowWindowCommand = new RelayCommand(_ => RestoreWindow());
+            ResetWindowPositionCommand = new RelayCommand(_ => ResetWindowPosition());
             ExitApplicationCommand = new RelayCommand(_ => Application.Current.Shutdown());
             CheckUpdateCommand = new RelayCommand(_ =>
             {
@@ -1197,6 +1265,17 @@ namespace DSAMVVM.MVVM.ViewModel
         [LibraryImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static partial bool SetForegroundWindow(IntPtr hWnd);
+
+        /// <summary>
+        /// Rescue action (tray menu, jump list, <c>--reset-window</c>): shows the window and puts it back on
+        /// screen at the default size.
+        /// </summary>
+        private static void ResetWindowPosition()
+        {
+            RestoreWindow();
+            Application.Current.Windows.OfType<MainWindow>().FirstOrDefault()?.ResetToDefaultSize();
+            Log.Info("Window", "Window position reset to default.");
+        }
 
         private static void RestoreWindow()
         {

@@ -523,6 +523,40 @@
                         </Grid>
                     </Border>
 
+                    <!-- Window Size & Position -->
+                    <Border x:Name="CardWindow" Style="{StaticResource Card.Container}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{DynamicResource CardGradient.Accent}" CornerRadius="12,0,0,12"/>
+                            <StackPanel Grid.Column="1" Margin="16">
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Window" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1"
+                                            Content="Reset to Default Size"
+                                            Command="{Binding ResetWindowSizeCommand}"
+                                            Style="{StaticResource Button.Rounded.Compact}"
+                                            Padding="10,2"/>
+                                </Grid>
+                                <CheckBox Foreground="{DynamicResource Brush.Text.Primary}"
+                                          Content="Remember window size and position"
+                                          Margin="0,0,0,6"
+                                          IsChecked="{Binding RememberWindowPlacement, Mode=TwoWay}"/>
+                                <TextBlock Text="When checked, the app reopens where you left it, including maximized. When unchecked, it always opens at the default size, centered. If the window ever ends up off screen, right-click the app on the taskbar and choose Reset window position (also in the tray menu and the maximize button's right-click menu)."
+                                           Foreground="{DynamicResource Brush.Text.Muted}"
+                                           FontSize="11"
+                                           Margin="24,0,0,0"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
                     <!-- System Tray -->
                     <Border x:Name="CardSystemTray" Style="{StaticResource Card.Container}">
                         <Grid>
@@ -556,6 +590,13 @@
                                           Content="{x:Static res:Strings.Settings_Mascot_EnableCheckbox}" Margin="0,0,0,8"
                                           IsChecked="{Binding EnableServiceMeow, Mode=TwoWay}"/>
                                 <TextBlock Text="{x:Static res:Strings.Settings_Mascot_Description}"
+                                           Foreground="{DynamicResource Brush.Text.Muted}" FontSize="11" Margin="24,0,0,0" TextWrapping="Wrap"/>
+
+                                <CheckBox Foreground="{DynamicResource Brush.Text.Primary}"
+                                          Content="Show tips on Home"
+                                          Margin="0,14,0,8"
+                                          IsChecked="{Binding ShowHomeTips, Mode=TwoWay}"/>
+                                <TextBlock Text="Shows a rotating &quot;Did you know?&quot; card below your shortcuts when there is room, such as when the window is enlarged."
                                            Foreground="{DynamicResource Brush.Text.Muted}" FontSize="11" Margin="24,0,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Grid>

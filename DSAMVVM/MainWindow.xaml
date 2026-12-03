@@ -11,8 +11,10 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewModel:MainViewModel}"
         Height="600" Width="920"
+        MinWidth="760" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
         WindowStyle="None"
-        ResizeMode="CanMinimize"
+        ResizeMode="CanResize"
         Background="Transparent"
         UseLayoutRounding="True"
         Title="{Binding WindowTitle, Mode=OneWay, FallbackValue={x:Static res:Strings.App_Title}, TargetNullValue={x:Static res:Strings.App_Title}}">
@@ -21,7 +23,7 @@
         <WindowChrome CaptionHeight="0"
                       CornerRadius="0"
                       GlassFrameThickness="-1"
-                      ResizeBorderThickness="0"
+                      ResizeBorderThickness="6"
                       UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
 
@@ -37,13 +39,17 @@
             <CornerRadius x:Key="AppCorner.All">8</CornerRadius>
             <!-- sidebar: round top corners, flush 8px bottom-left window corner -->
             <CornerRadius x:Key="AppCorner.Sidebar">12,12,0,8</CornerRadius>
+            <!-- maximized: window corners are square, so drop the sidebar's flush bottom-left rounding -->
+            <CornerRadius x:Key="AppCorner.Sidebar.Maximized">12,12,0,0</CornerRadius>
 
             <util:EnumEqualsConverter x:Key="EnumEqualsConverter"/>
         </ResourceDictionary>
     </Window.Resources>
 
     <!-- Outer shell: blue ramp with native DWM frame & shadow -->
-    <Border Background="{StaticResource AppGradient.Window.Blue}"
+    <!-- Margin / CornerRadius are adjusted in code-behind when maximized (see ApplyWindowStateChrome) -->
+    <Border x:Name="RootBorder"
+            Background="{StaticResource AppGradient.Window.Blue}"
             CornerRadius="{StaticResource AppCorner.All}"
             Padding="0"
             ClipToBounds="True"
@@ -97,8 +103,10 @@
                 </StackPanel>
 
                 <!-- Content header column: perfectly aligned over the views -->
-                <Grid Grid.Column="1">
+                <Grid Grid.Column="1" x:Name="HeaderContentGrid" SizeChanged="HeaderLayout_SizeChanged">
                     <!-- Search Omnibar centered directly over the view content area -->
+                    <!-- Centered over the content column; Width is set in code-behind (UpdateSearchBoxWidth)
+                         so it grows with the window but always keeps a gap before the window buttons -->
                     <ComboBox Width="280"
                               HorizontalAlignment="Center"
                               VerticalAlignment="Center"
@@ -132,10 +140,12 @@
                     </ComboBox>
 
                     <!-- Window control buttons pinned to the far right -->
-                    <StackPanel Orientation="Horizontal"
+                    <StackPanel x:Name="WindowButtons"
+                                Orientation="Horizontal"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
-                                Margin="0,0,10,0">
+                                Margin="0,0,10,0"
+                                SizeChanged="HeaderLayout_SizeChanged">
                         <Button Style="{StaticResource Button.Rounded.Small}"
                                 Content="{x:Static res:Glyphs.Warning}"
                                 FontFamily="Segoe MDL2 Assets"
@@ -156,6 +166,19 @@
                                 ToolTip="Minimize"
                                 Click="Minimize_Click" />
 
+                        <Button x:Name="MaximizeButton"
+                                Style="{StaticResource Button.Rounded.Small}"
+                                Content="{x:Static res:Glyphs.ChromeMaximize}"
+                                FontFamily="Segoe MDL2 Assets"
+                                ToolTip="Maximize"
+                                Click="Maximize_Click">
+                            <Button.ContextMenu>
+                                <ContextMenu Placement="Bottom">
+                                    <MenuItem Header="Reset to default size" Click="ResetWindowSize_Click"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+
                         <Button Style="{StaticResource Button.Rounded.Small}"
                                 Content="{x:Static res:Glyphs.ChromeClose}"
                                 FontFamily="Segoe MDL2 Assets"
@@ -166,7 +189,8 @@
             </Grid>
 
             <!-- Sidebar: top-right rounded + single right-edge separator -->
-            <Border DockPanel.Dock="Left"
+            <Border x:Name="SidebarBorder"
+                    DockPanel.Dock="Left"
                     Panel.ZIndex="1"
                     ClipToBounds="True"
                     Background="{StaticResource AppGradient.Sidebar.Background}"

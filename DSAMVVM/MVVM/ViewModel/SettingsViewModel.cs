@@ -194,6 +194,7 @@ namespace DSAMVVM.MVVM.ViewModel
         public ICommand MoveShortcutUpCommand { get; }
         public ICommand MoveShortcutDownCommand { get; }
         public ICommand ResetShortcutsCommand { get; }
+        public ICommand ResetWindowSizeCommand { get; }
 
         // --- Developer Diagnostic Commands ---
         public ICommand TriggerTestInfoCommand { get; }
@@ -501,6 +502,33 @@ namespace DSAMVVM.MVVM.ViewModel
             }
         }
 
+        // --- Window size & position (saved immediately, like the sidebar default) ---
+        private bool _rememberWindowPlacement = true;
+        public bool RememberWindowPlacement
+        {
+            get => _rememberWindowPlacement;
+            set
+            {
+                if (!Set(ref _rememberWindowPlacement, value)) return;
+
+                var settings = App.Settings;
+                settings.Ui.Window ??= new WindowPlacementSettings();
+                settings.Ui.Window.RememberPlacement = value;
+                _settings.Ui.Window ??= new WindowPlacementSettings();
+                _settings.Ui.Window.RememberPlacement = value;
+                _settingsSvc.RequestSave(settings, Globals.g_SettingsPath);
+            }
+        }
+
+        private static void ResetWindowSize()
+        {
+            var mainWindow = System.Windows.Application.Current?.Windows.OfType<MainWindow>().FirstOrDefault();
+            if (mainWindow is null) return;
+
+            mainWindow.ResetToDefaultSize();
+            UiNotify.Info("Window restored to the default size.", showStatusBar: true);
+        }
+
         private bool _enableTrayIcon;
         public bool EnableTrayIcon
         {
@@ -526,6 +554,13 @@ namespace DSAMVVM.MVVM.ViewModel
         {
             get => _enableServiceMeow;
             set { if (Set(ref _enableServiceMeow, value)) SetModified(); }
+        }
+
+        private bool _showHomeTips = true;
+        public bool ShowHomeTips
+        {
+            get => _showHomeTips;
+            set { if (Set(ref _showHomeTips, value)) SetModified(); }
         }
 
         private bool _enablePreReleaseChannel;
@@ -679,6 +714,7 @@ namespace DSAMVVM.MVVM.ViewModel
             MoveShortcutUpCommand = new RelayCommand(p => MoveShortcutUp(p as HomeShortcutItem));
             MoveShortcutDownCommand = new RelayCommand(p => MoveShortcutDown(p as HomeShortcutItem));
             ResetShortcutsCommand = new RelayCommand(_ => ResetShortcutsToDefaults());
+            ResetWindowSizeCommand = new RelayCommand(_ => ResetWindowSize());
             SetPresetSizeCommand = new RelayCommand(param =>
             {
                 if (param is string s && double.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var sz))
@@ -783,8 +819,11 @@ namespace DSAMVVM.MVVM.ViewModel
             CloseToTray = _settings.Ui.Tray.CloseToTray;
             _collapseSidebarByDefault = _settings.Ui.CollapseSidebarByDefault;
             OnPropertyChanged(nameof(CollapseSidebarByDefault));
+            _rememberWindowPlacement = _settings.Ui.Window?.RememberPlacement ?? true;
+            OnPropertyChanged(nameof(RememberWindowPlacement));
 
             EnableServiceMeow = _settings.Ui.ServiceMeow.Enabled;
+            ShowHomeTips = _settings.Ui.Tips?.Enabled ?? true;
             EnablePreReleaseChannel = _settings.Updates.EnablePreReleaseChannel;
 
             EnableQuickSearch = _settings.QuickSearch.Enabled;
@@ -979,6 +1018,8 @@ namespace DSAMVVM.MVVM.ViewModel
                 _settings.Ui.Tray.MinimizeToTray = MinimizeToTray;
                 _settings.Ui.Tray.CloseToTray = CloseToTray;
                 _settings.Ui.ServiceMeow.Enabled = EnableServiceMeow;
+                _settings.Ui.Tips ??= new HomeTipsSettings();
+                _settings.Ui.Tips.Enabled = ShowHomeTips;
                 _settings.Updates.EnablePreReleaseChannel = EnablePreReleaseChannel;
 
                 _settings.QuickSearch.Enabled = EnableQuickSearch;

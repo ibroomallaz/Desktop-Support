@@ -7,6 +7,7 @@ using DSAMVVM.MVVM.Model.Config;
 using DSAMVVM.MVVM.Services.Status;
 using DSAMVVM.MVVM.Services.Updates;
 using DSAMVVM.MVVM.View;
+using DSAMVVM.MVVM.View.Helpers;
 using DSAMVVM.MVVM.View.Overlays;
 using DSAMVVM.MVVM.View.Resources;
 using DSAMVVM.MVVM.ViewModel;
@@ -482,6 +483,15 @@ namespace DSAMVVM
                     Title = Strings.JumpList_Settings_Title,
                     Description = Strings.JumpList_Settings_Desc,
                     Arguments = "--mode settings",
+                    CustomCategory = Strings.JumpList_Category_Application,
+                    IconResourcePath = exePath
+                });
+                // --- Rescue: window off-screen / wrong size ---
+                jumpList.JumpItems.Add(new JumpTask
+                {
+                    Title = Strings.JumpList_ResetWindow_Title,
+                    Description = Strings.JumpList_ResetWindow_Desc,
+                    Arguments = WindowPlacementHelper.ResetWindowArg,
                     CustomCategory = Strings.JumpList_Category_Application,
                     IconResourcePath = exePath
                 });

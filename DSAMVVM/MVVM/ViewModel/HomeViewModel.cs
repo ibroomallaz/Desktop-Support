@@ -2,6 +2,7 @@ using DSAMVVM.MVVM.View.Dialogs;
 using DSAMVVM.Core.Enums;
 using DSAMVVM.Core.Logging;
 using DSAMVVM.Core.Models;
+using DSAMVVM.Core.Services.UI;
 using DSAMVVM.Core.Utilities;
 using DSAMVVM.MVVM.Model;
 using DSAMVVM.MVVM.Model.Config.UI;
@@ -12,6 +13,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace DSAMVVM.MVVM.ViewModel
 {
@@ -220,21 +222,152 @@ namespace DSAMVVM.MVVM.ViewModel
             }
         }
 
+        // --- Rotating Tips ---
+        private readonly DispatcherTimer _tipTimer = new(DispatcherPriority.Background);
+        private IReadOnlyList<HomeTip> _tips = [];
+        private int _tipIndex;
+        private bool _isTipHovered;
+        private bool _isHomeVisible;
+
+        private HomeTip? _currentTip;
+        public HomeTip? CurrentTip
+        {
+            get => _currentTip;
+            private set => Set(ref _currentTip, value);
+        }
+
+        private bool _showTips;
+        /// <summary>Tips are enabled in settings and there is at least one to show.</summary>
+        public bool ShowTips
+        {
+            get => _showTips;
+            private set => Set(ref _showTips, value);
+        }
+
+        /// <summary>"3 / 18" position indicator.</summary>
+        public string TipPosition => _tips.Count == 0 ? string.Empty : $"{_tipIndex + 1} / {_tips.Count}";
+
+        public bool HasMultipleTips => _tips.Count > 1;
+
+        public ICommand NextTipCommand { get; private set; } = null!;
+        public ICommand PrevTipCommand { get; private set; } = null!;
+        public ICommand TipActionCommand { get; private set; } = null!;
+
+        /// <summary>Set by the view; pauses auto-rotation while the user is reading/hovering.</summary>
+        public bool IsTipHovered
+        {
+            get => _isTipHovered;
+            set
+            {
+                if (_isTipHovered == value) return;
+                _isTipHovered = value;
+                UpdateTipTimer();
+            }
+        }
+
+        /// <summary>Set by the view when Home is shown/hidden so rotation only runs while visible.</summary>
+        public void SetHomeVisible(bool visible)
+        {
+            if (_isHomeVisible == visible) return;
+            _isHomeVisible = visible;
+
+            // Fresh tip each time Home is revisited.
+            if (visible && _tips.Count > 1)
+            {
+                ShowTipAt(_tipIndex + 1);
+            }
+            UpdateTipTimer();
+        }
+
+        private void InitializeTips()
+        {
+            NextTipCommand = new RelayCommand(_ => StepTip(+1), _ => HasMultipleTips);
+            PrevTipCommand = new RelayCommand(_ => StepTip(-1), _ => HasMultipleTips);
+            TipActionCommand = new RelayCommand(_ =>
+            {
+                if (CurrentTip?.SettingsAnchor is { Length: > 0 } anchor)
+                {
+                    _linkRouter?.RequestNavigation("settings", anchor);
+                }
+            }, _ => CurrentTip?.HasAction == true && _linkRouter != null);
+
+            _tipTimer.Tick += (_, _) => StepTip(+1, fromTimer: true);
+
+            ReloadTips(randomStart: true);
+        }
+
+        /// <summary>Rebuilds the relevant-tip list (settings may have changed), keeping the current tip when possible.</summary>
+        private void ReloadTips(bool randomStart = false)
+        {
+            var settings = App.Settings;
+            var tipsSettings = settings.Ui.Tips ?? new HomeTipsSettings();
+
+            _tips = tipsSettings.Enabled ? HomeTipsCatalog.ForSettings(settings) : [];
+            _tipTimer.Interval = TimeSpan.FromSeconds(tipsSettings.RotationSeconds);
+
+            int index = randomStart
+                ? (_tips.Count > 0 ? Random.Shared.Next(_tips.Count) : 0)
+                : FindTipIndex(CurrentTip?.Title);
+
+            ShowTips = _tips.Count > 0;
+            OnPropertyChanged(nameof(HasMultipleTips));
+            ShowTipAt(index);
+            UpdateTipTimer();
+        }
+
+        private int FindTipIndex(string? title)
+        {
+            if (title is null) return _tipIndex;
+            for (int i = 0; i < _tips.Count; i++)
+            {
+                if (_tips[i].Title == title) return i;
+            }
+            return _tipIndex;
+        }
+
+        private void StepTip(int delta, bool fromTimer = false)
+        {
+            if (_tips.Count == 0) return;
+            ShowTipAt(_tipIndex + delta);
+
+            // Manual navigation restarts the countdown so the chosen tip gets a full interval.
+            if (!fromTimer && _tipTimer.IsEnabled)
+            {
+                _tipTimer.Stop();
+                _tipTimer.Start();
+            }
+        }
+
+        private void ShowTipAt(int index)
+        {
+            if (_tips.Count == 0)
+            {
+                _tipIndex = 0;
+                CurrentTip = null;
+            }
+            else
+            {
+                _tipIndex = ((index % _tips.Count) + _tips.Count) % _tips.Count;
+                CurrentTip = _tips[_tipIndex];
+            }
+            OnPropertyChanged(nameof(TipPosition));
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private void UpdateTipTimer()
+        {
+            bool shouldRun = _isHomeVisible && !_isTipHovered && _tips.Count > 1;
+            if (shouldRun && !_tipTimer.IsEnabled) _tipTimer.Start();
+            else if (!shouldRun && _tipTimer.IsEnabled) _tipTimer.Stop();
+        }
+
         // --- ServiceMeow Availability & Layout State ---
         private bool _isServiceMeowEnabled;
         public bool IsServiceMeowEnabled
         {
             get => _isServiceMeowEnabled;
-            set
-            {
-                if (Set(ref _isServiceMeowEnabled, value))
-                {
-                    OnPropertyChanged(nameof(ShortcutColumns));
-                }
-            }
+            set => Set(ref _isServiceMeowEnabled, value);
         }
-
-        public int ShortcutColumns => IsServiceMeowEnabled ? 2 : 3;
 
         private CancellationTokenSource? _petImageCts;
 
@@ -407,6 +540,7 @@ namespace DSAMVVM.MVVM.ViewModel
 
             // Load initial shortcuts from AppSettings
             LoadShortcutsFromSettings();
+            InitializeTips();
 
             // Listen for external updates from SettingsView
             if (_settingsService != null)
@@ -417,6 +551,7 @@ namespace DSAMVVM.MVVM.ViewModel
                     {
                         LoadShortcutsFromSettings();
                         UpdateServiceMeowState();
+                        ReloadTips();
                     });
                 };
             }

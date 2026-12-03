@@ -57,6 +57,15 @@
         public const string Dismiss = "\uE711";
         public const string Checkmark = "\uE73E";
 
+        // ===== TIPS =====
+        public const string Lightbulb = "\uEA80";
+        public const string Keyboard = "\uE765";
+        public const string Resize = "\uE740"; // FullScreen
+        public const string History = "\uE81C";
+        public const string Font = "\uE8D2";
+        public const string Folder = "\uE8B7";
+        public const string Pin = "\uE718";
+
         // Optional helper: accept "E721" or "\uE721" and return the single-char glyph.
         public static string From(string code)
         {

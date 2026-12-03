@@ -1003,6 +1003,24 @@ namespace DSAMVVM.MVVM.View.Resources {
                 return ResourceManager.GetString("JumpList_Settings_Desc", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reset window position.
+        /// </summary>
+        public static string JumpList_ResetWindow_Title {
+            get {
+                return ResourceManager.GetString("JumpList_ResetWindow_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Bring the window back on screen at its default size.
+        /// </summary>
+        public static string JumpList_ResetWindow_Desc {
+            get {
+                return ResourceManager.GetString("JumpList_ResetWindow_Desc", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Settings.

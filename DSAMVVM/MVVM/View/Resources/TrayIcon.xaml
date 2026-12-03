@@ -11,6 +11,8 @@
         <tb:TaskbarIcon.ContextMenu>
             <ContextMenu>
                 <MenuItem Header="Open Support App" Command="{Binding ShowWindowCommand}" FontWeight="Bold"/>
+                <MenuItem Header="Reset Window Position" Command="{Binding ResetWindowPositionCommand}"
+                          ToolTip="Bring the window back on screen at its default size"/>
 
                 <Separator/>
 
