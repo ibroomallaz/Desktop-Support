@@ -333,6 +333,14 @@ namespace DSAMVVM.MVVM.ViewModel
         /// </summary>
         public bool IsSettingsSearchMode => SelectedView == AppView.Settings;
 
+        private int _activeSearches;
+        /// <summary>
+        /// True while one or more directory/Graph queries are in flight; drives the progress bar under the omnibar.
+        /// Counter-backed so overlapping searches keep the indicator visible until the last one completes.
+        /// Settings search is navigation only and never raises this.
+        /// </summary>
+        public bool IsSearchInProgress => _activeSearches > 0;
+
         private IReadOnlyList<SettingsSearchEntry> _settingsSuggestions = [];
         /// <summary>
         /// Ranked settings matching <see cref="SearchQuery"/> while in settings search mode.
@@ -1199,9 +1207,13 @@ namespace DSAMVVM.MVVM.ViewModel
             }
 
             var key = $"{target}_Search";
-            UiNotify.Info($"Searching {target}...", showStatusBar: true, key: key);
+            bool isEntra = target == SearchTarget.Entra;
+            UiNotify.Info(isEntra ? "Querying Microsoft Entra ID..." : $"Searching {target}...", showStatusBar: true, key: key);
 
             _searchService.AddToHistory(query, target.Value);
+
+            _activeSearches++;
+            OnPropertyChanged(nameof(IsSearchInProgress));
 
             try
             {
@@ -1214,6 +1226,11 @@ namespace DSAMVVM.MVVM.ViewModel
             catch (Exception ex)
             {
                 UiNotify.Error("Search failed", ex.Message, ex, alsoStatusBar: true, key: key);
+            }
+            finally
+            {
+                _activeSearches--;
+                OnPropertyChanged(nameof(IsSearchInProgress));
             }
         }
 

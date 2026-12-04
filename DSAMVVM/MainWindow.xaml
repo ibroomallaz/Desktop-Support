@@ -139,6 +139,17 @@
                         </ComboBox.Resources>
                     </ComboBox>
 
+                    <!-- In-flight search indicator (all directory/Graph searches; not Settings jump): overlays the 6px gap under the omnibar so layout never shifts;
+                         width tracks the code-behind sizing of SearchBox; hit-test off so header dragging still works -->
+                    <ProgressBar Style="{StaticResource ProgressBar.Search}"
+                                 IsIndeterminate="{Binding IsSearchInProgress, Mode=OneWay}"
+                                 Width="{Binding ActualWidth, ElementName=SearchBox}"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Bottom"
+                                 Margin="0,0,0,2"
+                                 IsHitTestVisible="False"
+                                 Visibility="{Binding IsSearchInProgress, Converter={StaticResource BoolToVis}}"/>
+
                     <!-- Window control buttons pinned to the far right -->
                     <StackPanel x:Name="WindowButtons"
                                 Orientation="Horizontal"

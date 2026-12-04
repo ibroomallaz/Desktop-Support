@@ -85,6 +85,9 @@
     <Color x:Key="Color.Status.Dismiss.Hover">#25FFFFFF</Color>
     <Color x:Key="Color.Status.Dismiss.Pressed">#40FFFFFF</Color>
 
+    <!-- Progress Indicators (omnibar search bar) -->
+    <Color x:Key="Color.Progress.Track">#18FFFFFF</Color>
+
     <!-- ==== Brush wrappers ==== -->
     <SolidColorBrush x:Key="Brush.Surface"         Color="{DynamicResource Color.Surface.0}"/>
     <SolidColorBrush x:Key="Brush.Surface.1"       Color="{DynamicResource Color.Surface.1}"/>
@@ -160,6 +163,10 @@
 
     <SolidColorBrush x:Key="Brush.Status.Dismiss.Hover"   Color="{DynamicResource Color.Status.Dismiss.Hover}"/>
     <SolidColorBrush x:Key="Brush.Status.Dismiss.Pressed" Color="{DynamicResource Color.Status.Dismiss.Pressed}"/>
+
+    <!-- Progress Brushes: swap the Sweep color token to re-theme (blue alternative: Color.Info.Light) -->
+    <SolidColorBrush x:Key="Brush.Progress.Track" Color="{DynamicResource Color.Progress.Track}"/>
+    <SolidColorBrush x:Key="Brush.Progress.Sweep" Color="{DynamicResource Color.Accent.Red.Light}"/>
 
     <!-- ==== Backward-compatibility aliases ==== -->
     <!-- Accent Copper / Blue -->

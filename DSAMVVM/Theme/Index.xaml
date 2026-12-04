@@ -21,5 +21,6 @@
         <ResourceDictionary Source="/Theme/Controls/ScrollBar.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/ToolTips.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/TextBox.xaml"/>
+        <ResourceDictionary Source="/Theme/Controls/ProgressBar.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>
