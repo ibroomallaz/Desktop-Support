@@ -88,6 +88,13 @@
     <!-- Progress Indicators (omnibar search bar) -->
     <Color x:Key="Color.Progress.Track">#18FFFFFF</Color>
 
+    <!-- Flat buttons (segmented control / ghost buttons) -->
+    <Color x:Key="Color.Accent.Selected">#8C1D40</Color>
+    <Color x:Key="Color.Accent.Selected.Hover">#9A2348</Color>
+    <Color x:Key="Color.Ghost.Hover">#14FFFFFF</Color>
+    <Color x:Key="Color.Ghost.Pressed">#0AFFFFFF</Color>
+    <Color x:Key="Color.Danger.Ghost.Hover">#1AE57373</Color>
+
     <!-- ==== Brush wrappers ==== -->
     <SolidColorBrush x:Key="Brush.Surface"         Color="{DynamicResource Color.Surface.0}"/>
     <SolidColorBrush x:Key="Brush.Surface.1"       Color="{DynamicResource Color.Surface.1}"/>
@@ -167,6 +174,13 @@
     <!-- Progress Brushes: swap the Sweep color token to re-theme (blue alternative: Color.Info.Light) -->
     <SolidColorBrush x:Key="Brush.Progress.Track" Color="{DynamicResource Color.Progress.Track}"/>
     <SolidColorBrush x:Key="Brush.Progress.Sweep" Color="{DynamicResource Color.Accent.Red.Light}"/>
+
+    <!-- Flat button brushes -->
+    <SolidColorBrush x:Key="Brush.Accent.Selected"       Color="{DynamicResource Color.Accent.Selected}"/>
+    <SolidColorBrush x:Key="Brush.Accent.Selected.Hover" Color="{DynamicResource Color.Accent.Selected.Hover}"/>
+    <SolidColorBrush x:Key="Brush.Ghost.Hover"           Color="{DynamicResource Color.Ghost.Hover}"/>
+    <SolidColorBrush x:Key="Brush.Ghost.Pressed"         Color="{DynamicResource Color.Ghost.Pressed}"/>
+    <SolidColorBrush x:Key="Brush.Danger.Ghost.Hover"    Color="{DynamicResource Color.Danger.Ghost.Hover}"/>
 
     <!-- ==== Backward-compatibility aliases ==== -->
     <!-- Accent Copper / Blue -->

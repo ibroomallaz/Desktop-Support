@@ -305,24 +305,22 @@
 
                                 <!-- Scope Selector -->
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="Scope:" Style="{StaticResource Admin.FieldLabel}"/>
-                                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,6">
-                                    <RadioButton Content="Common Link" 
-                                                 GroupName="LinkScopeGroup"
-                                                 IsChecked="{Binding IsLinkCommon, Mode=TwoWay}"
-                                                 Style="{DynamicResource Radio.GroupView}"
-                                                 FontSize="11"
-                                                 Padding="10,3"
-                                                 MinHeight="24"
-                                                 Margin="0,0,6,0"/>
+                                <Border Grid.Row="0" Grid.Column="1"
+                                        Margin="0,0,0,6"
+                                        Style="{DynamicResource Segmented.Track.Compact}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Content="Common Link"
+                                                     GroupName="LinkScopeGroup"
+                                                     IsChecked="{Binding IsLinkCommon, Mode=TwoWay}"
+                                                     Style="{DynamicResource Radio.Segment.Compact}"/>
 
-                                    <RadioButton Content="Team Link" 
-                                                 GroupName="LinkScopeGroup"
-                                                 IsChecked="{Binding IsLinkTeam, Mode=TwoWay}"
-                                                 Style="{DynamicResource Radio.GroupView}"
-                                                 FontSize="11"
-                                                 Padding="10,3"
-                                                 MinHeight="24"/>
-                                </StackPanel>
+                                        <RadioButton Content="Team Link"
+                                                     GroupName="LinkScopeGroup"
+                                                     IsChecked="{Binding IsLinkTeam, Mode=TwoWay}"
+                                                     Margin="0"
+                                                     Style="{DynamicResource Radio.Segment.Compact}"/>
+                                    </StackPanel>
+                                </Border>
 
                                 <!-- Target Team (Only for Team Links) -->
                                 <TextBlock Grid.Row="1" Grid.Column="0" Text="Target Team:" 

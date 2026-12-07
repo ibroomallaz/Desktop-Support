@@ -231,20 +231,22 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0"
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center">
-                <RadioButton Content="Device Search"
-                             GroupName="EntraMode"
-                             IsChecked="{Binding IsDeviceMode}"
-                             Margin="0,0,16,0"
-                             Style="{StaticResource Radio.GroupView}"/>
-                <RadioButton Content="User Search"
-                             GroupName="EntraMode"
-                             IsChecked="{Binding IsUserMode}"
-                             Style="{StaticResource Radio.GroupView}"/>
-            </StackPanel>
+            <Border Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource Segmented.Track}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Content="Device Search"
+                                 GroupName="EntraMode"
+                                 IsChecked="{Binding IsDeviceMode}"
+                                 Style="{StaticResource Radio.Segment}"/>
+                    <RadioButton Content="User Search"
+                                 GroupName="EntraMode"
+                                 IsChecked="{Binding IsUserMode}"
+                                 Margin="0"
+                                 Style="{StaticResource Radio.Segment}"/>
+                </StackPanel>
+            </Border>
 
             <!-- Compact Auth Status Pill -->
             <Border Grid.Column="1"
@@ -3578,35 +3580,41 @@
             <StackPanel Grid.Column="0" Orientation="Horizontal">
                 <Button Content="{x:Static res:Strings.Common_Button_Clear}"
                         Command="{Binding ClearCommand}"
-                        Style="{DynamicResource Button.FlowDoc}"
+                        Style="{DynamicResource Button.FlowDoc.Danger}"
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.Delete}"
                         ToolTip="{x:Static res:Strings.Common_Tooltip_ClearHistory}"/>
 
                 <Button Content="{x:Static res:Strings.Common_Button_CollapseAll}"
                         Command="{Binding CollapseAllCommand}"
                         Style="{DynamicResource Button.FlowDoc}"
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.ChevronUp}"
                         ToolTip="{x:Static res:Strings.Common_Tooltip_CollapseAll}"/>
 
                 <Button Content="{x:Static res:Strings.Common_Button_ExpandAll}"
                         Command="{Binding ExpandAllCommand}"
                         Style="{DynamicResource Button.FlowDoc}"
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.ChevronDown}"
                         ToolTip="{x:Static res:Strings.Common_Tooltip_ExpandAll}"/>
             </StackPanel>
 
-            <StackPanel Grid.Column="2" Orientation="Horizontal">
-                <Button Content="A−"
-                        Command="{Binding DecreaseFontCommand}"
-                        Style="{DynamicResource Button.FlowDoc.Small}"
-                        ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeDecrease}"/>
-                <Button Content="A"
-                        Command="{Binding ResetFontCommand}"
-                        Style="{DynamicResource Button.FlowDoc.Small}"
-                        ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeReset}"/>
-                <Button Content="A+"
-                        Command="{Binding IncreaseFontCommand}"
-                        Style="{DynamicResource Button.FlowDoc.Small}"
-                        Margin="6,0,0,0"
-                        ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeIncrease}"/>
-            </StackPanel>
+            <Border Grid.Column="2" Style="{DynamicResource FontStrip.Track}">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="A−"
+                            Command="{Binding DecreaseFontCommand}"
+                            Style="{DynamicResource Button.FlowDoc.Small}"
+                            ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeDecrease}"/>
+                    <Rectangle Style="{DynamicResource FontStrip.Divider}"/>
+                    <Button Content="A"
+                            Command="{Binding ResetFontCommand}"
+                            Style="{DynamicResource Button.FlowDoc.Small}"
+                            ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeReset}"/>
+                    <Rectangle Style="{DynamicResource FontStrip.Divider}"/>
+                    <Button Content="A+"
+                            Command="{Binding IncreaseFontCommand}"
+                            Style="{DynamicResource Button.FlowDoc.Small}"
+                            ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeIncrease}"/>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

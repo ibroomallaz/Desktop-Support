@@ -14,6 +14,7 @@
         <ResourceDictionary Source="/Theme/Controls/Button.Rounded.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/Button.FlowDoc.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/Radio.GroupView.xaml"/>
+        <ResourceDictionary Source="/Theme/Controls/Segmented.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/ComboBox.Search.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/ContextMenu.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/Card.xaml"/>

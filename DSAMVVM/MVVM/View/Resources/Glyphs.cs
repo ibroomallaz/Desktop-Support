@@ -17,6 +17,8 @@
         public const string Admin = "\uE7EF";
         public const string ChevronLeft = "\uE76B";
         public const string ChevronRight = "\uE76C";
+        public const string ChevronUp = "\uE70E";
+        public const string ChevronDown = "\uE70D";
 
         // ===== WINDOW CAPTION =====
         public const string ChromeMinimize = "\uE921";
@@ -56,6 +58,7 @@
         public const string Add = "\uE710";
         public const string Dismiss = "\uE711";
         public const string Checkmark = "\uE73E";
+        public const string Delete = "\uE74D";
 
         // ===== TIPS =====
         public const string Lightbulb = "\uEA80";

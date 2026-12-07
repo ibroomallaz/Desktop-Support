@@ -148,30 +148,30 @@
         </Grid.RowDefinitions>
 
         <!-- Mode Selector Radio Buttons -->
-        <StackPanel Grid.Row="0"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Center"
-                    Margin="0,0,0,10">
-            <RadioButton Content="User's MIM Groups"
-                         GroupName="Mode"
-                         IsChecked="{Binding IsUserMim}"
-                         Margin="0,0,16,0"
-                         Style="{StaticResource Radio.GroupView}"/>
-            <RadioButton Content="Group Members"
-                         GroupName="Mode"
-                         IsChecked="{Binding IsGroupMembers}"
-                         Margin="0,0,16,0"
-                         Style="{StaticResource Radio.GroupView}"/>
-            <RadioButton Content="Dept Support Search"
-                         GroupName="Mode"
-                         IsChecked="{Binding IsDeptSearch}"
-                         Margin="0,0,16,0" 
-                         Style="{StaticResource Radio.GroupView}"/>
-            <RadioButton Content="Division Support"
-                         GroupName="Mode"
-                         IsChecked="{Binding IsDivSearch}"
-                         Style="{StaticResource Radio.GroupView}"/>
-        </StackPanel>
+        <Border Grid.Row="0"
+                HorizontalAlignment="Center"
+                Margin="0,0,0,10"
+                Style="{StaticResource Segmented.Track}">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Content="User's MIM Groups"
+                             GroupName="Mode"
+                             IsChecked="{Binding IsUserMim}"
+                             Style="{StaticResource Radio.Segment}"/>
+                <RadioButton Content="Group Members"
+                             GroupName="Mode"
+                             IsChecked="{Binding IsGroupMembers}"
+                             Style="{StaticResource Radio.Segment}"/>
+                <RadioButton Content="Dept Support Search"
+                             GroupName="Mode"
+                             IsChecked="{Binding IsDeptSearch}"
+                             Style="{StaticResource Radio.Segment}"/>
+                <RadioButton Content="Division Support"
+                             GroupName="Mode"
+                             IsChecked="{Binding IsDivSearch}"
+                             Margin="0"
+                             Style="{StaticResource Radio.Segment}"/>
+            </StackPanel>
+        </Border>
 
         <!-- Empty State Container -->
         <Border Grid.Row="1"
@@ -1605,38 +1605,44 @@
 
             <!-- Left Buttons: Clear, Collapse All, Expand All -->
             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button Content="Clear"
+                <Button Content="{x:Static res:Strings.Common_Button_Clear}"
                         Command="{Binding ClearCommand}"
-                        Style="{DynamicResource Button.FlowDoc}"
-                        ToolTip="Clear search history"/>
+                        Style="{DynamicResource Button.FlowDoc.Danger}"
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.Delete}"
+                        ToolTip="{x:Static res:Strings.Common_Tooltip_ClearHistory}"/>
 
-                <Button Content="Collapse All"
+                <Button Content="{x:Static res:Strings.Common_Button_CollapseAll}"
                         Command="{Binding CollapseAllCommand}"
                         Style="{DynamicResource Button.FlowDoc}"
-                        ToolTip="Collapse all history cards to single-line summaries"/>
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.ChevronUp}"
+                        ToolTip="{x:Static res:Strings.Common_Tooltip_CollapseAll}"/>
 
-                <Button Content="Expand All"
+                <Button Content="{x:Static res:Strings.Common_Button_ExpandAll}"
                         Command="{Binding ExpandAllCommand}"
                         Style="{DynamicResource Button.FlowDoc}"
-                        ToolTip="Expand all history cards"/>
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.ChevronDown}"
+                        ToolTip="{x:Static res:Strings.Common_Tooltip_ExpandAll}"/>
             </StackPanel>
 
             <!-- Right Buttons: Font Sizing -->
-            <StackPanel Grid.Column="2" Orientation="Horizontal">
-                <Button Content="A−"
-                        Command="{Binding DecreaseFontCommand}"
-                        Style="{DynamicResource Button.FlowDoc.Small}"
-                        ToolTip="Decrease text size"/>
-                <Button Content="A"
-                        Command="{Binding ResetFontCommand}"
-                        Style="{DynamicResource Button.FlowDoc.Small}"
-                        ToolTip="Reset text size"/>
-                <Button Content="A+"
-                        Command="{Binding IncreaseFontCommand}"
-                        Style="{DynamicResource Button.FlowDoc.Small}"
-                        Margin="6,0,0,0"
-                        ToolTip="Increase text size"/>
-            </StackPanel>
+            <Border Grid.Column="2" Style="{DynamicResource FontStrip.Track}">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="A−"
+                            Command="{Binding DecreaseFontCommand}"
+                            Style="{DynamicResource Button.FlowDoc.Small}"
+                            ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeDecrease}"/>
+                    <Rectangle Style="{DynamicResource FontStrip.Divider}"/>
+                    <Button Content="A"
+                            Command="{Binding ResetFontCommand}"
+                            Style="{DynamicResource Button.FlowDoc.Small}"
+                            ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeReset}"/>
+                    <Rectangle Style="{DynamicResource FontStrip.Divider}"/>
+                    <Button Content="A+"
+                            Command="{Binding IncreaseFontCommand}"
+                            Style="{DynamicResource Button.FlowDoc.Small}"
+                            ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeIncrease}"/>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

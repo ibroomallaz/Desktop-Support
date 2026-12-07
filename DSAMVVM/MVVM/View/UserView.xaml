@@ -1067,12 +1067,13 @@
             <StackPanel Grid.Column="0" Orientation="Horizontal">
                 <Button Content="{x:Static res:Strings.Common_Button_Clear}"
                         Command="{Binding ClearCommand}"
-                        Style="{DynamicResource Button.FlowDoc}"
+                        Style="{DynamicResource Button.FlowDoc.Danger}"
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.Delete}"
                         ToolTip="{x:Static res:Strings.Common_Tooltip_ClearHistory}"/>
 
                 <Button Content="{x:Static res:Strings.User_Button_RefreshDeptData}"
                         Command="{Binding RefreshDeptCommand}"
-                        Margin="0,0,8,0"
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.Sync}"
                         ToolTip="{x:Static res:Strings.User_Tooltip_RefreshDeptData}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource Button.FlowDoc}">
@@ -1089,30 +1090,35 @@
                 <Button Content="{x:Static res:Strings.Common_Button_CollapseAll}"
                         Command="{Binding CollapseAllCommand}"
                         Style="{DynamicResource Button.FlowDoc}"
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.ChevronUp}"
                         ToolTip="{x:Static res:Strings.Common_Tooltip_CollapseAll}"/>
 
                 <Button Content="{x:Static res:Strings.Common_Button_ExpandAll}"
                         Command="{Binding ExpandAllCommand}"
                         Style="{DynamicResource Button.FlowDoc}"
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.ChevronDown}"
                         ToolTip="{x:Static res:Strings.Common_Tooltip_ExpandAll}"/>
             </StackPanel>
 
             <!-- Right Buttons: Font Sizing -->
-            <StackPanel Grid.Column="2" Orientation="Horizontal">
-                <Button Content="A−"
-                        Command="{Binding DecreaseFontCommand}"
-                        Style="{DynamicResource Button.FlowDoc.Small}"
-                        ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeDecrease}"/>
-                <Button Content="A"
-                        Command="{Binding ResetFontCommand}"
-                        Style="{DynamicResource Button.FlowDoc.Small}"
-                        ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeReset}"/>
-                <Button Content="A+"
-                        Command="{Binding IncreaseFontCommand}"
-                        Style="{DynamicResource Button.FlowDoc.Small}"
-                        Margin="6,0,0,0"
-                        ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeIncrease}"/>
-            </StackPanel>
+            <Border Grid.Column="2" Style="{DynamicResource FontStrip.Track}">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="A−"
+                            Command="{Binding DecreaseFontCommand}"
+                            Style="{DynamicResource Button.FlowDoc.Small}"
+                            ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeDecrease}"/>
+                    <Rectangle Style="{DynamicResource FontStrip.Divider}"/>
+                    <Button Content="A"
+                            Command="{Binding ResetFontCommand}"
+                            Style="{DynamicResource Button.FlowDoc.Small}"
+                            ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeReset}"/>
+                    <Rectangle Style="{DynamicResource FontStrip.Divider}"/>
+                    <Button Content="A+"
+                            Command="{Binding IncreaseFontCommand}"
+                            Style="{DynamicResource Button.FlowDoc.Small}"
+                            ToolTip="{x:Static res:Strings.Common_Tooltip_TextSizeIncrease}"/>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>
