@@ -1,4 +1,5 @@
-﻿using DSAMVVM.MVVM.Model;
+﻿using DSAMVVM.Core.Utilities;
+using DSAMVVM.MVVM.Model;
 using System.Net;
 
 namespace DSAMVVM.Core.Models
@@ -77,34 +78,34 @@ namespace DSAMVVM.Core.Models
             string safeBlurb = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(PetBlurb) ? Details : PetBlurb.Trim());
 
             return $"""
-                    <div style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #1E293B;">
-                        <div style="font-size: 16px; font-weight: 700; color: #AB0520; margin-bottom: 8px;">
+                    <div style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: {EmailPalette.Text};">
+                        <div style="font-size: 16px; font-weight: 700; color: {EmailPalette.Accent}; margin-bottom: 8px;">
                             🐾 New ServiceMeow Nomination!
                         </div>
                         <table style="border-collapse: collapse; width: 100%; margin-bottom: 12px;">
                             <tr>
-                                <td style="padding: 4px 8px 4px 0; font-weight: 600; width: 120px; color: #475569;">Pet Name:</td>
-                                <td style="padding: 4px 0; color: #0F172A; font-weight: 600;">{safePet}</td>
+                                <td style="padding: 4px 8px 4px 0; font-weight: 600; width: 120px; color: {EmailPalette.Label};">Pet Name:</td>
+                                <td style="padding: 4px 0; color: {EmailPalette.TextStrong}; font-weight: 600;">{safePet}</td>
                             </tr>
                             <tr>
-                                <td style="padding: 4px 8px 4px 0; font-weight: 600; color: #475569;">Species / Type:</td>
-                                <td style="padding: 4px 0; color: #0F172A;">{safeSpecies}</td>
+                                <td style="padding: 4px 8px 4px 0; font-weight: 600; color: {EmailPalette.Label};">Species / Type:</td>
+                                <td style="padding: 4px 0; color: {EmailPalette.TextStrong};">{safeSpecies}</td>
                             </tr>
                             <tr>
-                                <td style="padding: 4px 8px 4px 0; font-weight: 600; color: #475569;">Official Role:</td>
-                                <td style="padding: 4px 0; color: #0F172A;">{safeRole}</td>
+                                <td style="padding: 4px 8px 4px 0; font-weight: 600; color: {EmailPalette.Label};">Official Role:</td>
+                                <td style="padding: 4px 0; color: {EmailPalette.TextStrong};">{safeRole}</td>
                             </tr>
                             <tr>
-                                <td style="padding: 4px 8px 4px 0; font-weight: 600; color: #475569;">Owner / Handler:</td>
-                                <td style="padding: 4px 0; color: #0F172A;"><strong>{ownerDisplay}</strong></td>
+                                <td style="padding: 4px 8px 4px 0; font-weight: 600; color: {EmailPalette.Label};">Owner / Handler:</td>
+                                <td style="padding: 4px 0; color: {EmailPalette.TextStrong};"><strong>{ownerDisplay}</strong></td>
                             </tr>
                         </table>
 
-                        <div style="margin: 10px 0; padding: 10px 14px; background-color: #F8FAFC; border-left: 4px solid #AB0520; font-style: italic; border-radius: 2px;">
+                        <div style="margin: 10px 0; padding: 10px 14px; background-color: {EmailPalette.QuoteBg}; border-left: 4px solid {EmailPalette.Accent}; font-style: italic; border-radius: 2px;">
                             "{safeBlurb}"
                         </div>
 
-                        <div style="margin-top: 14px; padding: 6px 0; color: #475569; font-size: 13px;">
+                        <div style="margin-top: 14px; padding: 6px 0; color: {EmailPalette.Label}; font-size: 13px;">
                             📸 <strong>Photo Submission:</strong> Please reply to this thread with one or more photos of <strong>{safePet}</strong> to finalize the mascot entry!
                         </div>
                     </div>

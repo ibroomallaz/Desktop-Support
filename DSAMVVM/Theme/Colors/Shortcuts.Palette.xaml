@@ -7,49 +7,49 @@
     <Color x:Key="Color.Shortcut.Blue.Bg">#12263F</Color>
     <Color x:Key="Color.Shortcut.Blue.Border">#234975</Color>
     <Color x:Key="Color.Shortcut.Blue.Fg">#5BC3FF</Color>
-    <SolidColorBrush x:Key="Brush.Shortcut.Blue.Bg"     Color="#12263F"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Blue.Border" Color="#234975"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Blue.Fg"     Color="#5BC3FF"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Blue.Bg"     Color="{DynamicResource Color.Shortcut.Blue.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Blue.Border" Color="{DynamicResource Color.Shortcut.Blue.Border}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Blue.Fg"     Color="{DynamicResource Color.Shortcut.Blue.Fg}"/>
 
     <!-- Amber (Gold / NetID / Security) -->
     <Color x:Key="Color.Shortcut.Amber.Bg">#2C2013</Color>
     <Color x:Key="Color.Shortcut.Amber.Border">#5C4123</Color>
     <Color x:Key="Color.Shortcut.Amber.Fg">#FFB84D</Color>
-    <SolidColorBrush x:Key="Brush.Shortcut.Amber.Bg"     Color="#2C2013"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Amber.Border" Color="#5C4123"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Amber.Fg"     Color="#FFB84D"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Amber.Bg"     Color="{DynamicResource Color.Shortcut.Amber.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Amber.Border" Color="{DynamicResource Color.Shortcut.Amber.Border}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Amber.Fg"     Color="{DynamicResource Color.Shortcut.Amber.Fg}"/>
 
     <!-- Green (Emerald / IT Status / Health) -->
     <Color x:Key="Color.Shortcut.Green.Bg">#102C1F</Color>
     <Color x:Key="Color.Shortcut.Green.Border">#1F593D</Color>
     <Color x:Key="Color.Shortcut.Green.Fg">#48D588</Color>
-    <SolidColorBrush x:Key="Brush.Shortcut.Green.Bg"     Color="#102C1F"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Green.Border" Color="#1F593D"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Green.Fg"     Color="#48D588"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Green.Bg"     Color="{DynamicResource Color.Shortcut.Green.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Green.Border" Color="{DynamicResource Color.Shortcut.Green.Border}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Green.Fg"     Color="{DynamicResource Color.Shortcut.Green.Fg}"/>
 
     <!-- Rose (Berry / Knowledge Base / Docs) -->
     <Color x:Key="Color.Shortcut.Rose.Bg">#301522</Color>
     <Color x:Key="Color.Shortcut.Rose.Border">#61243E</Color>
     <Color x:Key="Color.Shortcut.Rose.Fg">#FFAEC0</Color>
-    <SolidColorBrush x:Key="Brush.Shortcut.Rose.Bg"     Color="#301522"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Rose.Border" Color="#61243E"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Rose.Fg"     Color="#FFAEC0"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Rose.Bg"     Color="{DynamicResource Color.Shortcut.Rose.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Rose.Border" Color="{DynamicResource Color.Shortcut.Rose.Border}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Rose.Fg"     Color="{DynamicResource Color.Shortcut.Rose.Fg}"/>
 
     <!-- Purple (Royal / Administration / Scripts) -->
     <Color x:Key="Color.Shortcut.Purple.Bg">#25173B</Color>
     <Color x:Key="Color.Shortcut.Purple.Border">#4D2C7A</Color>
     <Color x:Key="Color.Shortcut.Purple.Fg">#C68EFF</Color>
-    <SolidColorBrush x:Key="Brush.Shortcut.Purple.Bg"     Color="#25173B"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Purple.Border" Color="#4D2C7A"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Purple.Fg"     Color="#C68EFF"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Purple.Bg"     Color="{DynamicResource Color.Shortcut.Purple.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Purple.Border" Color="{DynamicResource Color.Shortcut.Purple.Border}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Purple.Fg"     Color="{DynamicResource Color.Shortcut.Purple.Fg}"/>
 
     <!-- Teal (Cyan / Repos / Custom Tools) -->
     <Color x:Key="Color.Shortcut.Teal.Bg">#0F292F</Color>
     <Color x:Key="Color.Shortcut.Teal.Border">#1C5561</Color>
     <Color x:Key="Color.Shortcut.Teal.Fg">#4DEEEA</Color>
-    <SolidColorBrush x:Key="Brush.Shortcut.Teal.Bg"     Color="#0F292F"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Teal.Border" Color="#1C5561"/>
-    <SolidColorBrush x:Key="Brush.Shortcut.Teal.Fg"     Color="#4DEEEA"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Teal.Bg"     Color="{DynamicResource Color.Shortcut.Teal.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Teal.Border" Color="{DynamicResource Color.Shortcut.Teal.Border}"/>
+    <SolidColorBrush x:Key="Brush.Shortcut.Teal.Fg"     Color="{DynamicResource Color.Shortcut.Teal.Fg}"/>
 
     <!-- Reusable Styles & Templates for Shortcuts                -->
 

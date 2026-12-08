@@ -94,6 +94,10 @@
     <Color x:Key="Color.Ghost.Hover">#14FFFFFF</Color>
     <Color x:Key="Color.Ghost.Pressed">#0AFFFFFF</Color>
     <Color x:Key="Color.Danger.Ghost.Hover">#1AE57373</Color>
+    <Color x:Key="Color.Accent.Selected.Pressed">#6E1732</Color>
+    <Color x:Key="Color.Button.Secondary.Hover">#243042</Color>
+    <Color x:Key="Color.Danger.Hover">#2A1418</Color>
+    <Color x:Key="Color.Danger.Border">#5E252C</Color>
 
     <!-- ==== Brush wrappers ==== -->
     <SolidColorBrush x:Key="Brush.Surface"         Color="{DynamicResource Color.Surface.0}"/>
@@ -181,6 +185,10 @@
     <SolidColorBrush x:Key="Brush.Ghost.Hover"           Color="{DynamicResource Color.Ghost.Hover}"/>
     <SolidColorBrush x:Key="Brush.Ghost.Pressed"         Color="{DynamicResource Color.Ghost.Pressed}"/>
     <SolidColorBrush x:Key="Brush.Danger.Ghost.Hover"    Color="{DynamicResource Color.Danger.Ghost.Hover}"/>
+    <SolidColorBrush x:Key="Brush.Accent.Selected.Pressed" Color="{DynamicResource Color.Accent.Selected.Pressed}"/>
+    <SolidColorBrush x:Key="Brush.Button.Secondary.Hover"  Color="{DynamicResource Color.Button.Secondary.Hover}"/>
+    <SolidColorBrush x:Key="Brush.Danger.Hover"            Color="{DynamicResource Color.Danger.Hover}"/>
+    <SolidColorBrush x:Key="Brush.Danger.Border"           Color="{DynamicResource Color.Danger.Border}"/>
 
     <!-- ==== Backward-compatibility aliases ==== -->
     <!-- Accent Copper / Blue -->
@@ -193,5 +201,312 @@
 
     <!-- Legacy naming -->
     <SolidColorBrush x:Key="MenuTextPrimaryBrush"  Color="{DynamicResource Color.Text.Primary}"/>
+
+    <!-- ==== Extended palette ==== -->
+    <!-- Every colour used by views/controls lives here; reference via {DynamicResource Brush.*} / {DynamicResource Color.*}. -->
+    <!-- Suffix .Axx = hex alpha byte (e.g. White.A25 = #25FFFFFF). Gradient.* = stops used by Theme/Decor/Gradient.UA.xaml. -->
+    <!-- Feedback email HTML can't use WPF resources: see Core/Utilities/EmailPalette.cs. -->
+
+    <!-- Accent -->
+    <Color x:Key="Color.Accent.Red.A00">#00B11226</Color>
+    <Color x:Key="Color.Accent.Red.A20">#20B11226</Color>
+    <Color x:Key="Color.Accent.Red.A22">#22B11226</Color>
+    <Color x:Key="Color.Accent.Red.A40">#40B11226</Color>
+    <Color x:Key="Color.Accent.Red.A44">#44B11226</Color>
+    <Color x:Key="Color.Accent.Red.Light.A50">#50E57373</Color>
+    <SolidColorBrush x:Key="Brush.Accent.Red.A20" Color="{DynamicResource Color.Accent.Red.A20}"/>
+    <SolidColorBrush x:Key="Brush.Accent.Red.A22" Color="{DynamicResource Color.Accent.Red.A22}"/>
+    <SolidColorBrush x:Key="Brush.Accent.Red.A40" Color="{DynamicResource Color.Accent.Red.A40}"/>
+    <SolidColorBrush x:Key="Brush.Accent.Red.A44" Color="{DynamicResource Color.Accent.Red.A44}"/>
+    <SolidColorBrush x:Key="Brush.Accent.Red.Light.A50" Color="{DynamicResource Color.Accent.Red.Light.A50}"/>
+
+    <!-- Badge -->
+    <Color x:Key="Color.Badge.Danger.Bg">#3A1418</Color>
+    <Color x:Key="Color.Badge.Danger.Border">#63232A</Color>
+    <Color x:Key="Color.Badge.Danger.Fg">#FF7B88</Color>
+    <Color x:Key="Color.Badge.Green.Bg">#143820</Color>
+    <Color x:Key="Color.Badge.Green.Border">#276B3C</Color>
+    <Color x:Key="Color.Badge.Green.Fg">#75E09B</Color>
+    <Color x:Key="Color.Badge.Indigo.Bg">#1C2433</Color>
+    <Color x:Key="Color.Badge.Indigo.Border">#374663</Color>
+    <Color x:Key="Color.Badge.Indigo.Fg">#A5B4FC</Color>
+    <Color x:Key="Color.Badge.Info.Bg">#122438</Color>
+    <Color x:Key="Color.Badge.Info.Border">#1D3D5E</Color>
+    <Color x:Key="Color.Badge.Info.Border.Strong">#2A6298</Color>
+    <Color x:Key="Color.Badge.Info.Fg">#6EC3FF</Color>
+    <Color x:Key="Color.Badge.Maroon.Bg">#2D1518</Color>
+    <Color x:Key="Color.Badge.Maroon.Border">#5E252C</Color>
+    <Color x:Key="Color.Badge.Neutral.Bg">#1A222D</Color>
+    <Color x:Key="Color.Badge.Neutral.Border">#324054</Color>
+    <Color x:Key="Color.Badge.Orange.Bg">#2B1D0E</Color>
+    <Color x:Key="Color.Badge.Orange.Border">#593B1C</Color>
+    <Color x:Key="Color.Badge.Orange.Fg">#FDBA74</Color>
+    <Color x:Key="Color.Badge.Purple.Bg">#281738</Color>
+    <Color x:Key="Color.Badge.Purple.Border">#6C3BAA</Color>
+    <Color x:Key="Color.Badge.Purple.Border.Muted">#5B2E84</Color>
+    <Color x:Key="Color.Badge.Purple.Fg">#E9D5FF</Color>
+    <Color x:Key="Color.Badge.Purple.Fg.Muted">#D8B4FE</Color>
+    <Color x:Key="Color.Badge.Purple.Hover.Bg">#361E4D</Color>
+    <Color x:Key="Color.Badge.Purple.Hover.Border">#8E54DB</Color>
+    <Color x:Key="Color.Badge.Success.Bg">#102E1B</Color>
+    <Color x:Key="Color.Badge.Success.Border">#257A42</Color>
+    <Color x:Key="Color.Badge.Teal.Bg">#0E282A</Color>
+    <Color x:Key="Color.Badge.Teal.Border">#1B4D52</Color>
+    <Color x:Key="Color.Badge.Teal.Border.Strong">#1E5B60</Color>
+    <Color x:Key="Color.Badge.Teal.Fg">#5EEAD4</Color>
+    <Color x:Key="Color.Badge.Warning.Bg">#382810</Color>
+    <Color x:Key="Color.Badge.Warning.Border">#5C421A</Color>
+    <Color x:Key="Color.Badge.Warning.Fg">#FFC069</Color>
+    <SolidColorBrush x:Key="Brush.Badge.Danger.Bg" Color="{DynamicResource Color.Badge.Danger.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Danger.Border" Color="{DynamicResource Color.Badge.Danger.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Danger.Fg" Color="{DynamicResource Color.Badge.Danger.Fg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Green.Bg" Color="{DynamicResource Color.Badge.Green.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Green.Border" Color="{DynamicResource Color.Badge.Green.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Green.Fg" Color="{DynamicResource Color.Badge.Green.Fg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Indigo.Bg" Color="{DynamicResource Color.Badge.Indigo.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Indigo.Border" Color="{DynamicResource Color.Badge.Indigo.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Indigo.Fg" Color="{DynamicResource Color.Badge.Indigo.Fg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Info.Bg" Color="{DynamicResource Color.Badge.Info.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Info.Border" Color="{DynamicResource Color.Badge.Info.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Info.Border.Strong" Color="{DynamicResource Color.Badge.Info.Border.Strong}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Info.Fg" Color="{DynamicResource Color.Badge.Info.Fg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Maroon.Bg" Color="{DynamicResource Color.Badge.Maroon.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Maroon.Border" Color="{DynamicResource Color.Badge.Maroon.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Neutral.Bg" Color="{DynamicResource Color.Badge.Neutral.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Neutral.Border" Color="{DynamicResource Color.Badge.Neutral.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Orange.Bg" Color="{DynamicResource Color.Badge.Orange.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Orange.Border" Color="{DynamicResource Color.Badge.Orange.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Orange.Fg" Color="{DynamicResource Color.Badge.Orange.Fg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Purple.Bg" Color="{DynamicResource Color.Badge.Purple.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Purple.Border" Color="{DynamicResource Color.Badge.Purple.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Purple.Border.Muted" Color="{DynamicResource Color.Badge.Purple.Border.Muted}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Purple.Fg" Color="{DynamicResource Color.Badge.Purple.Fg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Purple.Fg.Muted" Color="{DynamicResource Color.Badge.Purple.Fg.Muted}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Purple.Hover.Bg" Color="{DynamicResource Color.Badge.Purple.Hover.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Purple.Hover.Border" Color="{DynamicResource Color.Badge.Purple.Hover.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Success.Bg" Color="{DynamicResource Color.Badge.Success.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Success.Border" Color="{DynamicResource Color.Badge.Success.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Teal.Bg" Color="{DynamicResource Color.Badge.Teal.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Teal.Border" Color="{DynamicResource Color.Badge.Teal.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Teal.Border.Strong" Color="{DynamicResource Color.Badge.Teal.Border.Strong}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Teal.Fg" Color="{DynamicResource Color.Badge.Teal.Fg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Warning.Bg" Color="{DynamicResource Color.Badge.Warning.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Warning.Border" Color="{DynamicResource Color.Badge.Warning.Border}"/>
+    <SolidColorBrush x:Key="Brush.Badge.Warning.Fg" Color="{DynamicResource Color.Badge.Warning.Fg}"/>
+
+    <!-- Banner -->
+    <Color x:Key="Color.Banner.Warning.Bg">#2D2111</Color>
+    <Color x:Key="Color.Banner.Warning.Border">#684D23</Color>
+    <Color x:Key="Color.Banner.Warning.Fg">#FFA940</Color>
+    <SolidColorBrush x:Key="Brush.Banner.Warning.Bg" Color="{DynamicResource Color.Banner.Warning.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Banner.Warning.Border" Color="{DynamicResource Color.Banner.Warning.Border}"/>
+    <SolidColorBrush x:Key="Brush.Banner.Warning.Fg" Color="{DynamicResource Color.Banner.Warning.Fg}"/>
+
+    <!-- Black -->
+    <Color x:Key="Color.Black.A40">#40000000</Color>
+    <SolidColorBrush x:Key="Brush.Black.A40" Color="{DynamicResource Color.Black.A40}"/>
+
+    <!-- Button -->
+    <Color x:Key="Color.Button.Primary.Border">#66B34A63</Color>
+    <SolidColorBrush x:Key="Brush.Button.Primary.Border" Color="{DynamicResource Color.Button.Primary.Border}"/>
+
+    <!-- Card -->
+    <Color x:Key="Color.Card.Border">#3A4555</Color>
+
+    <!-- Focus -->
+    <Color x:Key="Color.Focus.Border">#55AFC7FF</Color>
+    <SolidColorBrush x:Key="Brush.Focus.Border" Color="{DynamicResource Color.Focus.Border}"/>
+
+    <!-- Footer -->
+    <Color x:Key="Color.Footer.Unsaved.Bg">#231E17</Color>
+    <SolidColorBrush x:Key="Brush.Footer.Unsaved.Bg" Color="{DynamicResource Color.Footer.Unsaved.Bg}"/>
+
+    <!-- Glow -->
+    <Color x:Key="Color.Glow.Accent">#A22C45</Color>
+
+    <!-- Gradient -->
+    <Color x:Key="Color.Gradient.Accent.Radial.0">#9E244C</Color>
+    <Color x:Key="Color.Gradient.Accent.Radial.1">#7A1A3A</Color>
+    <Color x:Key="Color.Gradient.Accent.Radial.2">#531328</Color>
+    <Color x:Key="Color.Gradient.Accent.Radial.3">#340B19</Color>
+    <Color x:Key="Color.Gradient.Blue.0">#37527A</Color>
+    <Color x:Key="Color.Gradient.Blue.1">#2E466C</Color>
+    <Color x:Key="Color.Gradient.Blue.2">#263C5F</Color>
+    <Color x:Key="Color.Gradient.Card.0">#141A22</Color>
+    <Color x:Key="Color.Gradient.Card.1">#1E252F</Color>
+    <Color x:Key="Color.Gradient.Card.Hover.0">#18202A</Color>
+    <Color x:Key="Color.Gradient.Card.Hover.1">#222A36</Color>
+    <Color x:Key="Color.Gradient.Card.Pressed.0">#8C1D40</Color>
+    <Color x:Key="Color.Gradient.Card.Pressed.1">#B66A3A</Color>
+    <Color x:Key="Color.Gradient.Grey.0">#596273</Color>
+    <Color x:Key="Color.Gradient.Grey.1">#3D4758</Color>
+    <Color x:Key="Color.Gradient.Grey.2">#263042</Color>
+    <Color x:Key="Color.Gradient.Highlight.0">#FFFFFFFF</Color>
+    <Color x:Key="Color.Gradient.Highlight.1">#00FFFFFF</Color>
+    <Color x:Key="Color.Gradient.Input.0">#1A2536</Color>
+    <Color x:Key="Color.Gradient.Input.1">#1F2C40</Color>
+    <Color x:Key="Color.Gradient.Input.2">#22314A</Color>
+    <Color x:Key="Color.Gradient.Input.Focused.0">#22314A</Color>
+    <Color x:Key="Color.Gradient.Input.Focused.1">#273854</Color>
+    <Color x:Key="Color.Gradient.Input.Focused.2">#2C3E5E</Color>
+    <Color x:Key="Color.Gradient.LinksCard.0">#2E3843</Color>
+    <Color x:Key="Color.Gradient.LinksCard.1">#26313A</Color>
+    <Color x:Key="Color.Gradient.LinksCard.2">#1D252C</Color>
+    <Color x:Key="Color.Gradient.LinksCard.Hover.0">#34414E</Color>
+    <Color x:Key="Color.Gradient.LinksCard.Hover.1">#2B3843</Color>
+    <Color x:Key="Color.Gradient.LinksCard.Hover.2">#222B33</Color>
+    <Color x:Key="Color.Gradient.LinksCard.Pressed.0">#29333D</Color>
+    <Color x:Key="Color.Gradient.LinksCard.Pressed.1">#222B33</Color>
+    <Color x:Key="Color.Gradient.LinksCard.Pressed.2">#1A2127</Color>
+    <Color x:Key="Color.Gradient.LinksCard.Rim.0">#44FFFFFF</Color>
+    <Color x:Key="Color.Gradient.LinksCard.Rim.1">#00FFFFFF</Color>
+    <Color x:Key="Color.Gradient.LinksCard.Rim.2">#33000000</Color>
+    <Color x:Key="Color.Gradient.Neutral.0">#1B2A3D</Color>
+    <Color x:Key="Color.Gradient.Neutral.1">#1F3148</Color>
+    <Color x:Key="Color.Gradient.Neutral.2">#233855</Color>
+    <Color x:Key="Color.Gradient.Primary.0">#4B0F1E</Color>
+    <Color x:Key="Color.Gradient.Primary.1">#8C1D40</Color>
+    <Color x:Key="Color.Gradient.Primary.2">#B34A63</Color>
+    <Color x:Key="Color.Gradient.Primary.Hover.0">#5A1427</Color>
+    <Color x:Key="Color.Gradient.Primary.Hover.1">#9A2348</Color>
+    <Color x:Key="Color.Gradient.Primary.Hover.2">#C15772</Color>
+    <Color x:Key="Color.Gradient.Separator.0">#00FFFFFF</Color>
+    <Color x:Key="Color.Gradient.Separator.1">#18AFC7FF</Color>
+    <Color x:Key="Color.Gradient.Separator.2">#00FFFFFF</Color>
+    <Color x:Key="Color.Gradient.Vignette.Soft.0">#00000000</Color>
+    <Color x:Key="Color.Gradient.Vignette.Soft.1">#44000000</Color>
+    <Color x:Key="Color.Gradient.Vignette.Strong.0">#00000000</Color>
+    <Color x:Key="Color.Gradient.Vignette.Strong.1">#88000000</Color>
+    <Color x:Key="Color.Gradient.Window.0">#081427</Color>
+    <Color x:Key="Color.Gradient.Window.1">#0E1E34</Color>
+    <Color x:Key="Color.Gradient.Window.2">#13253C</Color>
+    <Color x:Key="Color.Gradient.Window.Radial.0">#142740</Color>
+    <Color x:Key="Color.Gradient.Window.Radial.1">#0F2138</Color>
+    <Color x:Key="Color.Gradient.Window.Radial.2">#0B1B30</Color>
+    <Color x:Key="Color.Gradient.Window.Radial.3">#071427</Color>
+
+    <!-- Info -->
+    <Color x:Key="Color.Info.A15">#153AA0FF</Color>
+    <Color x:Key="Color.Info.A18">#183AA0FF</Color>
+    <Color x:Key="Color.Info.A20">#203AA0FF</Color>
+    <Color x:Key="Color.Info.A25">#253AA0FF</Color>
+    <Color x:Key="Color.Info.A35">#353AA0FF</Color>
+    <Color x:Key="Color.Info.A40">#403AA0FF</Color>
+    <SolidColorBrush x:Key="Brush.Info.A15" Color="{DynamicResource Color.Info.A15}"/>
+    <SolidColorBrush x:Key="Brush.Info.A18" Color="{DynamicResource Color.Info.A18}"/>
+    <SolidColorBrush x:Key="Brush.Info.A20" Color="{DynamicResource Color.Info.A20}"/>
+    <SolidColorBrush x:Key="Brush.Info.A25" Color="{DynamicResource Color.Info.A25}"/>
+    <SolidColorBrush x:Key="Brush.Info.A35" Color="{DynamicResource Color.Info.A35}"/>
+    <SolidColorBrush x:Key="Brush.Info.A40" Color="{DynamicResource Color.Info.A40}"/>
+
+    <!-- Input -->
+    <Color x:Key="Color.Input.FocusRing">#66AFC7FF</Color>
+    <Color x:Key="Color.Input.Placeholder">#88FFFFFF</Color>
+
+    <!-- Inset -->
+    <Color x:Key="Color.Inset.Bg">#0C1420</Color>
+    <Color x:Key="Color.Inset.Border">#1D2A3B</Color>
+    <SolidColorBrush x:Key="Brush.Inset.Bg" Color="{DynamicResource Color.Inset.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Inset.Border" Color="{DynamicResource Color.Inset.Border}"/>
+
+    <!-- LinksCard -->
+    <Color x:Key="Color.LinksCard.Border">#3A4550</Color>
+
+    <!-- Nav -->
+    <Color x:Key="Color.Nav.Hover.End">#A0B6FF</Color>
+    <Color x:Key="Color.Nav.Hover.Start">#B0C8FF</Color>
+    <Color x:Key="Color.Nav.Pill.Start">#4D0000</Color>
+
+    <!-- Panel -->
+    <Color x:Key="Color.Panel.Danger.Bg">#251214</Color>
+    <Color x:Key="Color.Panel.Danger.Border">#4B171A</Color>
+    <SolidColorBrush x:Key="Brush.Panel.Danger.Bg" Color="{DynamicResource Color.Panel.Danger.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Panel.Danger.Border" Color="{DynamicResource Color.Panel.Danger.Border}"/>
+
+    <!-- Shadow -->
+    <Color x:Key="Color.Shadow">#000000</Color>
+
+    <!-- Slider -->
+    <Color x:Key="Color.Slider.Thumb.Hover">#A82B51</Color>
+    <Color x:Key="Color.Slider.Thumb.Pressed">#BA3860</Color>
+    <Color x:Key="Color.Slider.Thumb.Stroke">#CBD5E1</Color>
+
+    <!-- Status -->
+    <Color x:Key="Color.Status.Pending">#FFA000</Color>
+    <Color x:Key="Color.Status.Success.Icon.A4D">#4D3CD070</Color>
+    <SolidColorBrush x:Key="Brush.Status.Pending" Color="{DynamicResource Color.Status.Pending}"/>
+    <SolidColorBrush x:Key="Brush.Status.Success.Icon.A4D" Color="{DynamicResource Color.Status.Success.Icon.A4D}"/>
+
+    <!-- Stripe -->
+    <Color x:Key="Color.Stripe.User">#38BDF8</Color>
+    <SolidColorBrush x:Key="Brush.Stripe.User" Color="{DynamicResource Color.Stripe.User}"/>
+
+    <!-- Success -->
+    <Color x:Key="Color.Success.A1C">#1C1E7A3A</Color>
+    <Color x:Key="Color.Success.Text">#5CDA89</Color>
+    <SolidColorBrush x:Key="Brush.Success.A1C" Color="{DynamicResource Color.Success.A1C}"/>
+    <SolidColorBrush x:Key="Brush.Success.Text" Color="{DynamicResource Color.Success.Text}"/>
+
+    <!-- Switcher -->
+    <Color x:Key="Color.Switcher.Alt.Bg">#111C2D</Color>
+    <Color x:Key="Color.Switcher.Alt.Border">#253E63</Color>
+    <Color x:Key="Color.Switcher.Bg">#141C27</Color>
+    <Color x:Key="Color.Switcher.Border">#27364A</Color>
+    <Color x:Key="Color.Switcher.Fg">#8BB9E8</Color>
+    <Color x:Key="Color.Switcher.Selected.Bg">#162944</Color>
+    <SolidColorBrush x:Key="Brush.Switcher.Alt.Bg" Color="{DynamicResource Color.Switcher.Alt.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Switcher.Alt.Border" Color="{DynamicResource Color.Switcher.Alt.Border}"/>
+    <SolidColorBrush x:Key="Brush.Switcher.Bg" Color="{DynamicResource Color.Switcher.Bg}"/>
+    <SolidColorBrush x:Key="Brush.Switcher.Border" Color="{DynamicResource Color.Switcher.Border}"/>
+    <SolidColorBrush x:Key="Brush.Switcher.Fg" Color="{DynamicResource Color.Switcher.Fg}"/>
+    <SolidColorBrush x:Key="Brush.Switcher.Selected.Bg" Color="{DynamicResource Color.Switcher.Selected.Bg}"/>
+
+    <!-- Tag -->
+    <Color x:Key="Color.Tag.Neutral.Bg">#1E242D</Color>
+    <SolidColorBrush x:Key="Brush.Tag.Neutral.Bg" Color="{DynamicResource Color.Tag.Neutral.Bg}"/>
+
+    <!-- Taskbar -->
+    <Color x:Key="Color.Taskbar.Badge.Disconnected">#6B7280</Color>
+    <Color x:Key="Color.Taskbar.Badge.OffCampus">#F59E0B</Color>
+    <Color x:Key="Color.Taskbar.Badge.Outline">#C8000000</Color>
+
+    <!-- Text -->
+    <Color x:Key="Color.Text.Inactive">#D5DAE1</Color>
+
+    <!-- Warning -->
+    <Color x:Key="Color.Warning.A20">#20FFB84D</Color>
+    <Color x:Key="Color.Warning.A40">#40FFB84D</Color>
+    <SolidColorBrush x:Key="Brush.Warning.A20" Color="{DynamicResource Color.Warning.A20}"/>
+    <SolidColorBrush x:Key="Brush.Warning.A40" Color="{DynamicResource Color.Warning.A40}"/>
+
+    <!-- White -->
+    <Color x:Key="Color.White">#FFFFFFFF</Color>
+    <Color x:Key="Color.White.A10">#10FFFFFF</Color>
+    <Color x:Key="Color.White.A12">#12FFFFFF</Color>
+    <Color x:Key="Color.White.A15">#15FFFFFF</Color>
+    <Color x:Key="Color.White.A18">#18FFFFFF</Color>
+    <Color x:Key="Color.White.A1F">#1FFFFFFF</Color>
+    <Color x:Key="Color.White.A20">#20FFFFFF</Color>
+    <Color x:Key="Color.White.A25">#25FFFFFF</Color>
+    <Color x:Key="Color.White.A30">#30FFFFFF</Color>
+    <Color x:Key="Color.White.A33">#33FFFFFF</Color>
+    <Color x:Key="Color.White.A35">#35FFFFFF</Color>
+    <Color x:Key="Color.White.A40">#40FFFFFF</Color>
+    <Color x:Key="Color.White.A50">#50FFFFFF</Color>
+    <Color x:Key="Color.White.A80">#80FFFFFF</Color>
+    <SolidColorBrush x:Key="Brush.White" Color="{DynamicResource Color.White}"/>
+    <SolidColorBrush x:Key="Brush.White.A10" Color="{DynamicResource Color.White.A10}"/>
+    <SolidColorBrush x:Key="Brush.White.A12" Color="{DynamicResource Color.White.A12}"/>
+    <SolidColorBrush x:Key="Brush.White.A15" Color="{DynamicResource Color.White.A15}"/>
+    <SolidColorBrush x:Key="Brush.White.A18" Color="{DynamicResource Color.White.A18}"/>
+    <SolidColorBrush x:Key="Brush.White.A1F" Color="{DynamicResource Color.White.A1F}"/>
+    <SolidColorBrush x:Key="Brush.White.A20" Color="{DynamicResource Color.White.A20}"/>
+    <SolidColorBrush x:Key="Brush.White.A25" Color="{DynamicResource Color.White.A25}"/>
+    <SolidColorBrush x:Key="Brush.White.A30" Color="{DynamicResource Color.White.A30}"/>
+    <SolidColorBrush x:Key="Brush.White.A33" Color="{DynamicResource Color.White.A33}"/>
+    <SolidColorBrush x:Key="Brush.White.A35" Color="{DynamicResource Color.White.A35}"/>
+    <SolidColorBrush x:Key="Brush.White.A40" Color="{DynamicResource Color.White.A40}"/>
+    <SolidColorBrush x:Key="Brush.White.A50" Color="{DynamicResource Color.White.A50}"/>
+    <SolidColorBrush x:Key="Brush.White.A80" Color="{DynamicResource Color.White.A80}"/>
 
 </ResourceDictionary>

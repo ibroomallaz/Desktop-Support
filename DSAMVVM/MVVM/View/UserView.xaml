@@ -274,7 +274,7 @@
                                     </StackPanel>
 
                                     <!-- Division Pill (Collapsed) -->
-                                    <Border Grid.Column="2" CornerRadius="4" Background="#281738" BorderBrush="#5B2E84" BorderThickness="1" Padding="5,1" Margin="0,0,8,0" VerticalAlignment="Center">
+                                    <Border Grid.Column="2" CornerRadius="4" Background="{DynamicResource Brush.Badge.Purple.Bg}" BorderBrush="{DynamicResource Brush.Badge.Purple.Border.Muted}" BorderThickness="1" Padding="5,1" Margin="0,0,8,0" VerticalAlignment="Center">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -285,13 +285,13 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#D8B4FE" TextWrapping="NoWrap"/>
+                                        <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Purple.Fg.Muted}" TextWrapping="NoWrap"/>
                                     </Border>
 
                                     <!-- Status Pills Cluster in Collapsed Row -->
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
                                         <!-- Error / Not Found Pill -->
-                                        <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -302,11 +302,11 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{x:Static res:Strings.User_Badge_NotFound}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="{x:Static res:Strings.User_Badge_NotFound}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
 
                                         <!-- Locked Pill -->
-                                        <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -317,11 +317,11 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{x:Static res:Strings.User_Badge_Locked}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="{x:Static res:Strings.User_Badge_Locked}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
 
                                         <!-- Disabled Pill -->
-                                        <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -332,11 +332,11 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{x:Static res:Strings.User_Badge_Disabled}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="{x:Static res:Strings.User_Badge_Disabled}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
 
                                         <!-- Missing MIM Wrkst Group Warning (ONLY if missing!) -->
-                                        <Border CornerRadius="4" Background="#382810" BorderBrush="#5C421A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Warning.Bg}" BorderBrush="{DynamicResource Brush.Badge.Warning.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -347,7 +347,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{x:Static res:Strings.User_Badge_MissingMimWrkst}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FFC069" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="{x:Static res:Strings.User_Badge_MissingMimWrkst}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Warning.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
                                     </StackPanel>
 
@@ -394,7 +394,7 @@
                                             <TextBlock Text="&#xE73E;"
                                                        FontFamily="Segoe MDL2 Assets"
                                                        FontSize="10"
-                                                       Foreground="#5CDA89">
+                                                       Foreground="{DynamicResource Brush.Success.Text}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -511,7 +511,7 @@
                                                                Margin="0,0,8,0"/>
 
                                                     <!-- Prominent Division Badge -->
-                                                    <Border CornerRadius="4" Background="#281738" BorderBrush="#6C3BAA" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Purple.Bg}" BorderBrush="{DynamicResource Brush.Badge.Purple.Border}" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -522,11 +522,11 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#E9D5FF" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Purple.Fg}" TextWrapping="NoWrap"/>
                                                     </Border>
 
                                                     <!-- Affiliation Pill -->
-                                                    <Border CornerRadius="4" Background="#122438" BorderBrush="#1D3D5E" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Info.Bg}" BorderBrush="{DynamicResource Brush.Badge.Info.Border}" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -537,11 +537,11 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="{Binding Affiliation}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#6EC3FF" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="{Binding Affiliation}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Info.Fg}" TextWrapping="NoWrap"/>
                                                     </Border>
 
                                                     <!-- Locked Pill (Only if locked!) -->
-                                                    <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -552,11 +552,11 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="{x:Static res:Strings.User_Badge_LockedOut}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="{x:Static res:Strings.User_Badge_LockedOut}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                                     </Border>
 
                                                     <!-- Disabled Pill (Only if disabled!) -->
-                                                    <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -567,11 +567,11 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="{x:Static res:Strings.User_Badge_Disabled}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="{x:Static res:Strings.User_Badge_Disabled}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                                     </Border>
 
                                                     <!-- Missing MIM Wrkst Group Warning (ONLY if missing!) -->
-                                                    <Border CornerRadius="4" Background="#382810" BorderBrush="#5C421A" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Warning.Bg}" BorderBrush="{DynamicResource Brush.Badge.Warning.Border}" BorderThickness="1" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -582,7 +582,7 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="{x:Static res:Strings.User_Badge_MissingMimWrkst}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FFC069" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="{x:Static res:Strings.User_Badge_MissingMimWrkst}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Warning.Fg}" TextWrapping="NoWrap"/>
                                                     </Border>
 
                                                     <!-- NetID Chip Button with Copy -->
@@ -615,7 +615,7 @@
                                                             <TextBlock Text="{x:Static res:Strings.Computer_Badge_Copied}"
                                                                        FontSize="10"
                                                                        FontWeight="Bold"
-                                                                       Foreground="#5CDA89"
+                                                                       Foreground="{DynamicResource Brush.Success.Text}"
                                                                        VerticalAlignment="Center">
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock">
@@ -636,7 +636,7 @@
                                             <!-- Right side of Header: Stale Indicator, Timestamp, Refresh, Chevron Up -->
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                 <!-- Stale Indicator -->
-                                                <Border CornerRadius="4" Background="#382810" BorderBrush="#5C421A" BorderThickness="1" Padding="5,1" Margin="0,0,6,0">
+                                                <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Warning.Bg}" BorderBrush="{DynamicResource Brush.Badge.Warning.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,6,0">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -647,7 +647,7 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                    <TextBlock Text="{Binding RelativeAgeText, StringFormat='searched {0}'}" FontSize="10" Foreground="#FFC069" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding RelativeAgeText, StringFormat='searched {0}'}" FontSize="10" Foreground="{DynamicResource Brush.Badge.Warning.Fg}" VerticalAlignment="Center"/>
                                                 </Border>
 
                                                 <!-- Normal Timestamp (when not stale) -->
@@ -691,7 +691,7 @@
                                                         <TextBlock Text="&#xE73E;"
                                                                    FontFamily="Segoe MDL2 Assets"
                                                                    FontSize="11"
-                                                                   Foreground="#5CDA89">
+                                                                   Foreground="{DynamicResource Brush.Success.Text}">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
                                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -751,8 +751,8 @@
 
                                         <!-- If User Not Found Error -->
                                         <Border Grid.Row="2"
-                                                Background="#251214"
-                                                BorderBrush="#4B171A"
+                                                Background="{DynamicResource Brush.Panel.Danger.Bg}"
+                                                BorderBrush="{DynamicResource Brush.Panel.Danger.Border}"
                                                 BorderThickness="1"
                                                 CornerRadius="6"
                                                 Padding="10,8"
@@ -770,7 +770,7 @@
                                             <StackPanel>
                                                 <TextBlock Text="{x:Static res:Strings.User_Status_NotFound}"
                                                            FontWeight="Bold"
-                                                           Foreground="#FF7B88"
+                                                           Foreground="{DynamicResource Brush.Badge.Danger.Fg}"
                                                            FontSize="12"
                                                            Margin="0,0,0,2"/>
                                                 <TextBlock Text="{Binding ErrorMessage}"
@@ -917,8 +917,8 @@
                                                                    DockPanel.Dock="Left"/>
 
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                            <Border CornerRadius="4" Background="#122438" BorderBrush="#1D3D5E" BorderThickness="1" Padding="6,1" Margin="0,0,4,0">
-                                                                <TextBlock Text="{Binding LicenseSummary}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#6EC3FF" TextWrapping="NoWrap"/>
+                                                            <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Info.Bg}" BorderBrush="{DynamicResource Brush.Badge.Info.Border}" BorderThickness="1" Padding="6,1" Margin="0,0,4,0">
+                                                                <TextBlock Text="{Binding LicenseSummary}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Info.Fg}" TextWrapping="NoWrap"/>
                                                             </Border>
 
                                                             <!-- Toggle Raw License Button -->
@@ -932,8 +932,8 @@
                                                     </DockPanel>
 
                                                     <!-- Expandable Raw License Inset -->
-                                                    <Border Background="#0C1420"
-                                                            BorderBrush="#1D2A3B"
+                                                    <Border Background="{DynamicResource Brush.Inset.Bg}"
+                                                            BorderBrush="{DynamicResource Brush.Inset.Border}"
                                                             BorderThickness="1"
                                                             CornerRadius="6"
                                                             Padding="6,4"
@@ -988,8 +988,8 @@
                                                     </DockPanel>
 
                                                     <!-- Inset Adobe License Results Panel -->
-                                                    <Border Background="#0C1420"
-                                                            BorderBrush="#1D3D5E"
+                                                    <Border Background="{DynamicResource Brush.Inset.Bg}"
+                                                            BorderBrush="{DynamicResource Brush.Badge.Info.Border}"
                                                             BorderThickness="1"
                                                             CornerRadius="4"
                                                             Padding="8,5"
@@ -1012,11 +1012,11 @@
                                                                     <TextBlock.Style>
                                                                         <Style TargetType="TextBlock">
                                                                             <Setter Property="Text" Value="{x:Static res:Strings.User_Adobe_None}"/>
-                                                                            <Setter Property="Foreground" Value="#FF7B88"/>
+                                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Badge.Danger.Fg}"/>
                                                                             <Style.Triggers>
                                                                                 <DataTrigger Binding="{Binding HasAcrobatPro}" Value="True">
                                                                                     <Setter Property="Text" Value="{x:Static res:Strings.User_Adobe_Assigned}"/>
-                                                                                    <Setter Property="Foreground" Value="#5CDA89"/>
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Success.Text}"/>
                                                                                 </DataTrigger>
                                                                             </Style.Triggers>
                                                                         </Style>
@@ -1030,11 +1030,11 @@
                                                                     <TextBlock.Style>
                                                                         <Style TargetType="TextBlock">
                                                                             <Setter Property="Text" Value="{x:Static res:Strings.User_Adobe_None}"/>
-                                                                            <Setter Property="Foreground" Value="#FF7B88"/>
+                                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Badge.Danger.Fg}"/>
                                                                             <Style.Triggers>
                                                                                 <DataTrigger Binding="{Binding HasCreativeCloud}" Value="True">
                                                                                     <Setter Property="Text" Value="{x:Static res:Strings.User_Adobe_Assigned}"/>
-                                                                                    <Setter Property="Foreground" Value="#5CDA89"/>
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Success.Text}"/>
                                                                                 </DataTrigger>
                                                                             </Style.Triggers>
                                                                         </Style>

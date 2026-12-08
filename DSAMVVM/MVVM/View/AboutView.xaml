@@ -28,13 +28,6 @@
                 </Style.Triggers>
             </Style>
 
-            <!-- Compact rounded button -->
-            <Style x:Key="Button.Rounded.Compact" TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
-                <Setter Property="Height"    Value="28"/>
-                <Setter Property="FontSize"  Value="12"/>
-                <Setter Property="MinWidth"  Value="0"/>
-            </Style>
-
             <!-- Subtle borderless link button -->
             <Style x:Key="SubtleLinkButton" TargetType="Button">
                 <Setter Property="Background" Value="Transparent"/>
@@ -111,8 +104,8 @@
                     <Border Grid.Column="0"
                             Width="54" Height="54"
                             CornerRadius="12"
-                            Background="#18FFFFFF"
-                            BorderBrush="#30FFFFFF"
+                            Background="{DynamicResource Brush.White.A18}"
+                            BorderBrush="{DynamicResource Brush.White.A30}"
                             BorderThickness="1"
                             VerticalAlignment="Center"
                             Margin="0,0,16,0">
@@ -132,8 +125,8 @@
                                        Foreground="{DynamicResource Brush.Text.Primary}"
                                        VerticalAlignment="Center"/>
                             <Border Margin="10,0,0,0"
-                                    Background="#22B11226"
-                                    BorderBrush="#44B11226"
+                                    Background="{DynamicResource Brush.Accent.Red.A22}"
+                                    BorderBrush="{DynamicResource Brush.Accent.Red.A44}"
                                     BorderThickness="1"
                                     CornerRadius="10"
                                     Padding="8,2"
@@ -156,8 +149,8 @@
                                     Command="{Binding ToggleVersionCommand}"
                                     ToolTip="{x:Static res:Strings.About_Tooltip_ToggleVersion}">
                                 <Border CornerRadius="11"
-                                        Background="#18FFFFFF"
-                                        BorderBrush="#30FFFFFF"
+                                        Background="{DynamicResource Brush.White.A18}"
+                                        BorderBrush="{DynamicResource Brush.White.A30}"
                                         BorderThickness="1"
                                         Padding="8,3">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -182,8 +175,8 @@
                                     ToolTip="{x:Static res:Strings.About_Tooltip_CopyVersion}"
                                     Margin="6,0,0,0">
                                 <Border CornerRadius="8"
-                                        Background="#10FFFFFF"
-                                        BorderBrush="#20FFFFFF"
+                                        Background="{DynamicResource Brush.White.A10}"
+                                        BorderBrush="{DynamicResource Brush.White.A20}"
                                         BorderThickness="1"
                                         Padding="6,3">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -206,29 +199,19 @@
                     <!-- Update Action & Non-intrusive Inline Status -->
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0">
                         <Button Style="{StaticResource Button.Rounded.Compact}"
-                                Height="30"
-                                Padding="14,0"
                                 HorizontalAlignment="Right"
-                                Command="{Binding CheckVersionCommand}">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="&#xE72C;"
-                                           FontFamily="Segoe MDL2 Assets"
-                                           FontSize="12"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,6,0"/>
-                                <TextBlock Text="{Binding CheckButtonText}"
-                                           FontSize="12"
-                                           FontWeight="SemiBold"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                                Margin="0"
+                                FontWeight="SemiBold"
+                                res:ButtonAssist.Glyph="{x:Static res:Glyphs.Sync}"
+                                Content="{Binding CheckButtonText}"
+                                Command="{Binding CheckVersionCommand}"/>
 
                         <!-- Up-To-Date Indicator Badge -->
                         <Border Margin="0,6,0,0"
                                 Padding="8,3"
                                 CornerRadius="10"
-                                Background="#1C1E7A3A"
-                                BorderBrush="#4D3CD070"
+                                Background="{DynamicResource Brush.Success.A1C}"
+                                BorderBrush="{DynamicResource Brush.Status.Success.Icon.A4D}"
                                 BorderThickness="1"
                                 HorizontalAlignment="Right"
                                 Visibility="{Binding IsUpToDate, Converter={StaticResource BoolToVis}}">
@@ -236,13 +219,13 @@
                                 <TextBlock Text="&#xE73E;"
                                            FontFamily="Segoe MDL2 Assets"
                                            FontSize="11"
-                                           Foreground="#3CD070"
+                                           Foreground="{DynamicResource Brush.Status.Success.Icon}"
                                            VerticalAlignment="Center"
                                            Margin="0,0,5,0"/>
                                 <TextBlock Text="{x:Static res:Strings.About_UpToDate}"
                                            FontSize="11"
                                            FontWeight="SemiBold"
-                                           Foreground="#3CD070"
+                                           Foreground="{DynamicResource Brush.Status.Success.Icon}"
                                            VerticalAlignment="Center"/>
                             </StackPanel>
                         </Border>
@@ -251,8 +234,8 @@
                         <Border Margin="0,6,0,0"
                                 Padding="8,3"
                                 CornerRadius="10"
-                                Background="#20B11226"
-                                BorderBrush="#50E57373"
+                                Background="{DynamicResource Brush.Accent.Red.A20}"
+                                BorderBrush="{DynamicResource Brush.Accent.Red.Light.A50}"
                                 BorderThickness="1"
                                 HorizontalAlignment="Right"
                                 Visibility="{Binding HasCheckFailed, Converter={StaticResource BoolToVis}}">
@@ -372,30 +355,16 @@
                                 <Button Style="{StaticResource Button.Rounded.Compact}"
                                         Command="{Binding OpenLogsFolderCommand}"
                                         ToolTip="{Binding LogsPath, StringFormat='Open {0} in File Explorer'}"
-                                        Margin="0,0,6,6">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="&#xED25;"
-                                                   FontFamily="Segoe MDL2 Assets"
-                                                   FontSize="11"
-                                                   VerticalAlignment="Center"
-                                                   Margin="0,0,5,0"/>
-                                        <TextBlock Text="{x:Static res:Strings.About_Button_OpenLogs}" FontSize="11" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
+                                        Margin="0,0,6,6"
+                                        res:ButtonAssist.Glyph="&#xED25;"
+                                        Content="{x:Static res:Strings.About_Button_OpenLogs}"/>
 
                                 <Button Style="{StaticResource Button.Rounded.Compact}"
                                         Command="{Binding OpenAppDataFolderCommand}"
                                         ToolTip="{Binding AppDataPath, StringFormat='Open {0} in File Explorer'}"
-                                        Margin="0,0,0,6">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="&#xE8B7;"
-                                                   FontFamily="Segoe MDL2 Assets"
-                                                   FontSize="11"
-                                                   VerticalAlignment="Center"
-                                                   Margin="0,0,5,0"/>
-                                        <TextBlock Text="{x:Static res:Strings.About_Button_OpenAppData}" FontSize="11" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
+                                        Margin="0,0,0,6"
+                                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.Folder}"
+                                        Content="{x:Static res:Strings.About_Button_OpenAppData}"/>
                             </WrapPanel>
                         </StackPanel>
                     </Grid>
@@ -435,7 +404,7 @@
                                     <DataTemplate>
                                         <Border Margin="0,0,0,8"
                                                 Padding="10,8"
-                                                Background="#12FFFFFF"
+                                                Background="{DynamicResource Brush.White.A12}"
                                                 BorderBrush="{DynamicResource Brush.Border}"
                                                 BorderThickness="1"
                                                 CornerRadius="8">
@@ -490,8 +459,8 @@
                                                         CommandParameter="{Binding Email}"
                                                         VerticalAlignment="Center">
                                                     <Border CornerRadius="6"
-                                                            Background="#15FFFFFF"
-                                                            BorderBrush="#25FFFFFF"
+                                                            Background="{DynamicResource Brush.White.A15}"
+                                                            BorderBrush="{DynamicResource Brush.White.A25}"
                                                             BorderThickness="1"
                                                             Padding="7,4">
                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -560,8 +529,8 @@
                                     <Border Grid.Column="0"
                                             Width="34" Height="34"
                                             CornerRadius="8"
-                                            Background="#203AA0FF"
-                                            BorderBrush="#403AA0FF"
+                                            Background="{DynamicResource Brush.Info.A20}"
+                                            BorderBrush="{DynamicResource Brush.Info.A40}"
                                             BorderThickness="1"
                                             VerticalAlignment="Center"
                                             Margin="0,0,10,0">
@@ -599,8 +568,8 @@
                                     <Border Grid.Column="0"
                                             Width="34" Height="34"
                                             CornerRadius="8"
-                                            Background="#20FFB84D"
-                                            BorderBrush="#40FFB84D"
+                                            Background="{DynamicResource Brush.Warning.A20}"
+                                            BorderBrush="{DynamicResource Brush.Warning.A40}"
                                             BorderThickness="1"
                                             VerticalAlignment="Center"
                                             Margin="0,0,10,0">
@@ -638,8 +607,8 @@
                                     <Border Grid.Column="0"
                                             Width="34" Height="34"
                                             CornerRadius="8"
-                                            Background="#20B11226"
-                                            BorderBrush="#40B11226"
+                                            Background="{DynamicResource Brush.Accent.Red.A20}"
+                                            BorderBrush="{DynamicResource Brush.Accent.Red.A40}"
                                             BorderThickness="1"
                                             VerticalAlignment="Center"
                                             Margin="0,0,10,0">

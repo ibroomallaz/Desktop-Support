@@ -29,12 +29,6 @@
                 </Style.Triggers>
             </Style>
 
-            <Style x:Key="Button.Rounded.Compact" TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
-                <Setter Property="Padding"   Value="8,2"/>
-                <Setter Property="MinHeight" Value="26"/>
-                <Setter Property="Height"    Value="28"/>
-                <Setter Property="MinWidth"  Value="0"/>
-            </Style>
 
             <Style x:Key="FieldLabel" TargetType="TextBlock">
                 <Setter Property="VerticalAlignment" Value="Center"/>
@@ -103,11 +97,11 @@
             </DataTemplate>
 
             <!-- Softened Slider Accent Palette (Harmonious UA Burgundy / Muted Rose) -->
-            <SolidColorBrush x:Key="Brush.Slider.Track.Fill" Color="#8C1D40"/>
-            <SolidColorBrush x:Key="Brush.Slider.Thumb.Fill" Color="#8C1D40"/>
-            <SolidColorBrush x:Key="Brush.Slider.Thumb.Stroke" Color="#CBD5E1"/>
-            <SolidColorBrush x:Key="Brush.Slider.Thumb.Hover" Color="#A82B51"/>
-            <SolidColorBrush x:Key="Brush.Slider.Thumb.Pressed" Color="#BA3860"/>
+            <SolidColorBrush x:Key="Brush.Slider.Track.Fill" Color="{DynamicResource Color.Accent.Selected}"/>
+            <SolidColorBrush x:Key="Brush.Slider.Thumb.Fill" Color="{DynamicResource Color.Accent.Selected}"/>
+            <SolidColorBrush x:Key="Brush.Slider.Thumb.Stroke" Color="{DynamicResource Color.Slider.Thumb.Stroke}"/>
+            <SolidColorBrush x:Key="Brush.Slider.Thumb.Hover" Color="{DynamicResource Color.Slider.Thumb.Hover}"/>
+            <SolidColorBrush x:Key="Brush.Slider.Thumb.Pressed" Color="{DynamicResource Color.Slider.Thumb.Pressed}"/>
 
             <!-- Sleek Dark Theme Slider Thumb -->
             <Style x:Key="Slider.Themed.Thumb" TargetType="{x:Type Thumb}">
@@ -129,13 +123,13 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="ThumbEllipse" Property="Fill" Value="{DynamicResource Brush.Slider.Thumb.Hover}"/>
-                                    <Setter TargetName="ThumbEllipse" Property="Stroke" Value="#FFFFFF"/>
+                                    <Setter TargetName="ThumbEllipse" Property="Stroke" Value="{DynamicResource Brush.White}"/>
                                     <Setter TargetName="ThumbEllipse" Property="Width" Value="13"/>
                                     <Setter TargetName="ThumbEllipse" Property="Height" Value="13"/>
                                 </Trigger>
                                 <Trigger Property="IsDragging" Value="True">
                                     <Setter TargetName="ThumbEllipse" Property="Fill" Value="{DynamicResource Brush.Slider.Thumb.Pressed}"/>
-                                    <Setter TargetName="ThumbEllipse" Property="Stroke" Value="#FFFFFF"/>
+                                    <Setter TargetName="ThumbEllipse" Property="Stroke" Value="{DynamicResource Brush.White}"/>
                                     <Setter TargetName="ThumbEllipse" Property="Width" Value="13"/>
                                     <Setter TargetName="ThumbEllipse" Property="Height" Value="13"/>
                                 </Trigger>
@@ -541,8 +535,7 @@
                                     <Button Grid.Column="1"
                                             Content="Reset to Default Size"
                                             Command="{Binding ResetWindowSizeCommand}"
-                                            Style="{StaticResource Button.Rounded.Compact}"
-                                            Padding="10,2"/>
+                                            Style="{StaticResource Button.Rounded.Compact}"/>
                                 </Grid>
                                 <CheckBox Foreground="{DynamicResource Brush.Text.Primary}"
                                           Content="Remember window size and position"
@@ -803,7 +796,7 @@
                                         <TextBlock Text="{Binding Shortcuts.Count, StringFormat={}{0} / 6 active}"
                                                    Foreground="{DynamicResource Brush.Text.Muted}" FontSize="12" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                         <Button Content="Reset Defaults" Command="{Binding ResetShortcutsCommand}"
-                                                Style="{StaticResource Button.Rounded.Compact}" Padding="10,2"/>
+                                                Style="{StaticResource Button.Rounded.Compact}"/>
                                     </StackPanel>
                                 </Grid>
 
@@ -861,24 +854,18 @@
 
                                                     <!-- Action buttons (Up, Down, Delete) -->
                                                     <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Button Style="{StaticResource Button.Rounded.Compact}" Width="30"
-                                                                Margin="0,0,4,0" ToolTip="Move Up"
+                                                        <Button Style="{StaticResource Button.Rounded.Compact.Icon}"
+                                                                Content="&#xE74A;" ToolTip="Move Up"
                                                                 Command="{Binding DataContext.MoveShortcutUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                CommandParameter="{Binding}">
-                                                            <TextBlock Text="&#xE74A;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Text.Primary}"/>
-                                                        </Button>
-                                                        <Button Style="{StaticResource Button.Rounded.Compact}" Width="30"
-                                                                Margin="0,0,4,0" ToolTip="Move Down"
+                                                                CommandParameter="{Binding}"/>
+                                                        <Button Style="{StaticResource Button.Rounded.Compact.Icon}"
+                                                                Content="&#xE74B;" ToolTip="Move Down"
                                                                 Command="{Binding DataContext.MoveShortcutDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                CommandParameter="{Binding}">
-                                                            <TextBlock Text="&#xE74B;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Text.Primary}"/>
-                                                        </Button>
-                                                        <Button Style="{StaticResource Button.Rounded.Compact}" Width="30"
-                                                                ToolTip="Remove Shortcut"
+                                                                CommandParameter="{Binding}"/>
+                                                        <Button Style="{StaticResource Button.Rounded.Compact.Icon.Danger}"
+                                                                Content="{x:Static res:Glyphs.Dismiss}" ToolTip="Remove Shortcut" Margin="0"
                                                                 Command="{Binding DataContext.RemoveShortcutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                CommandParameter="{Binding}">
-                                                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Accent.Red.Light}"/>
-                                                        </Button>
+                                                                CommandParameter="{Binding}"/>
                                                     </StackPanel>
                                                 </Grid>
                                             </Border>
@@ -943,12 +930,13 @@
                                                           SelectedItem="{Binding NewShortcutColor, Mode=TwoWay}"
                                                           ItemTemplate="{StaticResource ColorPresetItemTemplate}"/>
                                             </StackPanel>
-                                            <Button Grid.Column="6" Content="+ Add Shortcut"
+                                            <Button Grid.Column="6" Content="Add Shortcut"
                                                     Command="{Binding AddCustomShortcutCommand}"
                                                     IsEnabled="{Binding CanAddShortcut}"
                                                     Style="{StaticResource Button.Rounded.Compact}"
-                                                    VerticalAlignment="Bottom"
-                                                    Padding="14,4"/>
+                                                    res:ButtonAssist.Glyph="{x:Static res:Glyphs.Add}"
+                                                    Margin="0"
+                                                    VerticalAlignment="Bottom"/>
                                         </Grid>
                                     </StackPanel>
                                 </Border>
@@ -1004,12 +992,9 @@
                                     <TextBlock Text="Log retention" Style="{StaticResource FieldLabel}"/>
                                     <ComboBox Grid.Column="2" Style="{DynamicResource Combo.Links.Dropdown}" ItemsSource="{Binding RetentionOptions}" SelectedItem="{Binding RetentionDays, Mode=TwoWay}" ItemTemplate="{StaticResource DaysItemTemplate}"/>
                                 </Grid>
-                                <Button Command="{Binding OpenLogsCommand}" Style="{StaticResource Button.Rounded.Compact}" HorizontalAlignment="Left">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Image Source="pack://application:,,,/img/fileicon.png" Width="18" Height="18" Margin="0,0,8,0"/>
-                                        <TextBlock Text="Open logs folder" Foreground="{DynamicResource Brush.Text.Primary}"/>
-                                    </StackPanel>
-                                </Button>
+                                <Button Command="{Binding OpenLogsCommand}" Style="{StaticResource Button.Rounded.Compact}" HorizontalAlignment="Left"
+                                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.Folder}"
+                                        Content="Open logs folder"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -1032,15 +1017,13 @@
 
                                 <StackPanel Orientation="Horizontal">
                                     <Button Command="{Binding ExportSettingsCommand}" Style="{StaticResource Button.Rounded.Compact}"
-                                            HorizontalAlignment="Left" Padding="16,4" Margin="0,0,8,0"
-                                            ToolTip="Save your applied settings to a JSON file.">
-                                        <TextBlock Text="Export settings…" Foreground="{DynamicResource Brush.Text.Primary}" FontSize="12"/>
-                                    </Button>
+                                            HorizontalAlignment="Left" Margin="0,0,8,0"
+                                            Content="Export settings…"
+                                            ToolTip="Save your applied settings to a JSON file."/>
                                     <Button Command="{Binding ImportSettingsCommand}" Style="{StaticResource Button.Rounded.Compact}"
-                                            HorizontalAlignment="Left" Padding="16,4"
-                                            ToolTip="Load settings from a previously exported file. Review, then click Apply to save.">
-                                        <TextBlock Text="Import settings…" Foreground="{DynamicResource Brush.Text.Primary}" FontSize="12"/>
-                                    </Button>
+                                            HorizontalAlignment="Left"
+                                            Content="Import settings…"
+                                            ToolTip="Load settings from a previously exported file. Review, then click Apply to save."/>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -1061,10 +1044,9 @@
                                 <TextBlock Text="Reset all settings, paths, and UI preferences to factory state." 
                                            Foreground="{DynamicResource Brush.Text.Primary}" Opacity="0.6" FontSize="11" Margin="0,0,0,12"/>
 
-                                <Button Command="{Binding ResetDefaultsCommand}" Style="{StaticResource Button.Rounded.Compact}"
-                                        HorizontalAlignment="Left" Padding="16,4">
-                                    <TextBlock Text="Reset to Factory Defaults" Foreground="White" FontSize="12"/>
-                                </Button>
+                                <Button Command="{Binding ResetDefaultsCommand}" Content="Reset to Factory Defaults"
+                                        Style="{StaticResource Button.Rounded.Compact.Danger}"
+                                        HorizontalAlignment="Left"/>
 
                                 <CheckBox Content="Enable Admin Panel"
                                           IsChecked="{Binding ShowAdminView, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -1132,33 +1114,30 @@
                                 <WrapPanel Orientation="Horizontal">
                                     <Button Command="{Binding TriggerTestInfoCommand}"
                                             Style="{StaticResource Button.Rounded.Compact}"
-                                            Padding="14,6" Margin="0,0,10,10">
-                                        <TextBlock Text="Trigger Test Info" Foreground="{DynamicResource Brush.Text.Primary}" FontSize="12"/>
-                                    </Button>
+                                            Margin="0,0,10,10"
+                                            Content="Trigger Test Info"/>
 
                                     <Button Command="{Binding TriggerTestWarningCommand}"
                                             Style="{StaticResource Button.Rounded.Compact}"
-                                            Padding="14,6" Margin="0,0,10,10">
-                                        <TextBlock Text="Trigger Test Warning" Foreground="{DynamicResource Brush.Text.Primary}" FontSize="12"/>
-                                    </Button>
+                                            Margin="0,0,10,10"
+                                            Content="Trigger Test Warning"/>
 
                                     <Button Command="{Binding TriggerTestStickyWarningCommand}"
                                             Style="{StaticResource Button.Rounded.Compact}"
-                                            Padding="14,6" Margin="0,0,10,10">
+                                            Margin="0,0,10,10">
                                         <TextBlock Text="Trigger Sticky Warning" Foreground="{DynamicResource Brush.Warning}" FontSize="12" FontWeight="SemiBold"/>
                                     </Button>
 
                                     <Button Command="{Binding TriggerTestStickyErrorCommand}"
                                             Style="{StaticResource Button.Rounded.Compact}"
-                                            Padding="14,6" Margin="0,0,10,10">
+                                            Margin="0,0,10,10">
                                         <TextBlock Text="Trigger Sticky Error" Foreground="{DynamicResource Brush.Accent.Red.Light}" FontSize="12" FontWeight="SemiBold"/>
                                     </Button>
 
                                     <Button Command="{Binding ClearStatusBarCommand}"
                                             Style="{StaticResource Button.Rounded.Compact}"
-                                            Padding="14,6" Margin="0,0,10,10">
-                                        <TextBlock Text="Clear Status Bar" Foreground="{DynamicResource Brush.Text.Muted}" FontSize="12"/>
-                                    </Button>
+                                            Margin="0,0,10,10"
+                                            Content="Clear Status Bar"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Grid>
@@ -1177,7 +1156,7 @@
                         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding HasUnsavedChanges}" Value="True">
-                                <Setter Property="Background" Value="#231E17"/>
+                                <Setter Property="Background" Value="{DynamicResource Brush.Footer.Unsaved.Bg}"/>
                                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warning}"/>
                             </DataTrigger>
                         </Style.Triggers>
@@ -1209,20 +1188,26 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Button Command="{Binding DiscardCommand}" Content="Discard" Style="{StaticResource Button.Rounded.Compact}"
-                                Margin="0,0,10,0" Padding="14,0" Visibility="{Binding HasUnsavedChanges, Converter={StaticResource BoolToVis}}"/>
-                        <Button x:Name="BtnApply" Command="{Binding ApplyCommand}"
-                                MinHeight="32" Height="36" MinWidth="92" Padding="14,6">
+                        <Button Command="{Binding DiscardCommand}" Content="Discard" Style="{StaticResource Button.Danger}"
+                                Height="32" MinWidth="0" Padding="14,0" Margin="0,0,10,0"
+                                Visibility="{Binding HasUnsavedChanges, Converter={StaticResource BoolToVis}}"/>
+                        <!-- Secondary at rest; becomes the primary action once there are unsaved changes -->
+                        <Button x:Name="BtnApply" Command="{Binding ApplyCommand}" Content="Apply"
+                                Height="32" MinWidth="92" Padding="14,0" Margin="0" FontWeight="SemiBold">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding HasUnsavedChanges}" Value="True">
-                                            <Setter Property="Background" Value="{DynamicResource ButtonGradient.Primary}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
+                                            <Setter Property="Background" Value="{DynamicResource Brush.Accent.Selected}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Selected}"/>
+                                            <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Accent.Selected.Hover}"/>
+                                            <Setter Property="res:ButtonAssist.HoverBorderBrush" Value="{DynamicResource Brush.Accent.Selected.Hover}"/>
+                                            <Setter Property="res:ButtonAssist.PressedBackground" Value="{DynamicResource Brush.Accent.Selected.Pressed}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Button.Style>
-                            <TextBlock Text="Apply" Foreground="{DynamicResource Brush.Text.OnAccent}" FontWeight="Bold"/>
                         </Button>
                     </StackPanel>
                 </Grid>

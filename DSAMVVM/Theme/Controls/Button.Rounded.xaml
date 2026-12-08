@@ -1,55 +1,91 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:res="clr-namespace:DSAMVVM.MVVM.View.Resources">
 
     <!-- tokens -->
-    <CornerRadius x:Key="Button.Rounded.CornerRadius">12</CornerRadius>
+    <CornerRadius x:Key="Button.Rounded.CornerRadius">6</CornerRadius>
     <CornerRadius x:Key="Button.Rounded.Small.CornerRadius">8</CornerRadius>
 
-    <!-- effects -->
+    <!-- effects (still used by the dialogs and nav menu) -->
     <DropShadowEffect x:Key="Fx.ActiveGlow"
                       BlurRadius="12" ShadowDepth="0"
-                      Opacity="0.35" Color="#A22C45"
+                      Opacity="0.35" Color="{DynamicResource Color.Glow.Accent}"
                       x:Shared="False"/>
 
-    <!-- large template -->
-    <ControlTemplate x:Key="Tpl.Button.Rounded.Large" TargetType="Button">
+    <!-- Keyboard-only focus ring (WPF shows FocusVisualStyle for keyboard focus only) -->
+    <Style x:Key="Focus.Rounded">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-2"
+                            CornerRadius="8"
+                            BorderThickness="1"
+                            BorderBrush="{DynamicResource Brush.Info}"
+                            SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        Flat button template. Variants (secondary / primary / danger) are pure
+        Style setters: rest colours via Background/BorderBrush/Foreground, and
+        interaction colours via the ButtonAssist attached properties.
+    -->
+    <ControlTemplate x:Key="Tpl.Button.Flat" TargetType="Button">
         <Border x:Name="Root"
                 SnapsToDevicePixels="True"
                 UseLayoutRounding="True"
-                CornerRadius="{TemplateBinding Tag}"
+                CornerRadius="{TemplateBinding res:ButtonAssist.CornerRadius}"
                 Background="{TemplateBinding Background}"
-                BorderBrush="Transparent" BorderThickness="0">
-            <ContentPresenter x:Name="ContentHost"
-                              Margin="{TemplateBinding Padding}"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center"
-                              RecognizesAccessKey="True"
-                              TextOptions.TextFormattingMode="Display"
-                              TextOptions.TextRenderingMode="ClearType"
-                              TextOptions.TextHintingMode="Fixed"
-                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}">
+            <StackPanel Margin="{TemplateBinding Padding}"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                <TextBlock x:Name="GlyphHost"
+                           Text="{TemplateBinding res:ButtonAssist.Glyph}"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="12"
+                           Margin="0,1,6,0"
+                           VerticalAlignment="Center"
+                           Foreground="{TemplateBinding Foreground}"/>
+                <ContentPresenter VerticalAlignment="Center"
+                                  RecognizesAccessKey="True"
+                                  TextOptions.TextFormattingMode="Display"
+                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
+            </StackPanel>
         </Border>
         <ControlTemplate.Triggers>
+            <Trigger Property="res:ButtonAssist.Glyph" Value="{x:Null}">
+                <Setter TargetName="GlyphHost" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="res:ButtonAssist.Glyph" Value="">
+                <Setter TargetName="GlyphHost" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Root" Property="Background" Value="{DynamicResource ButtonGradient.Neutral}"/>
-                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
+                <Setter TargetName="Root" Property="Background"
+                        Value="{Binding (res:ButtonAssist.HoverBackground), RelativeSource={RelativeSource TemplatedParent}}"/>
+                <Setter TargetName="Root" Property="BorderBrush"
+                        Value="{Binding (res:ButtonAssist.HoverBorderBrush), RelativeSource={RelativeSource TemplatedParent}}"/>
+                <Setter Property="Foreground"
+                        Value="{Binding (res:ButtonAssist.HoverForeground), RelativeSource={RelativeSource Self}}"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Root" Property="Background" Value="{DynamicResource ButtonGradient.Primary}"/>
-                <Setter TargetName="Root" Property="Effect" Value="{StaticResource Fx.ActiveGlow}"/>
-                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
+                <Setter TargetName="Root" Property="Background"
+                        Value="{Binding (res:ButtonAssist.PressedBackground), RelativeSource={RelativeSource TemplatedParent}}"/>
             </Trigger>
+            <!-- disabled: dimmed, never invisible -->
             <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="Root" Property="Background" Value="Transparent"/>
-                <Setter TargetName="Root" Property="Effect" Value="{x:Null}"/>
-                <Setter Property="Foreground" Value="Transparent"/>
-                <Setter TargetName="ContentHost" Property="Opacity" Value="0"/>
+                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
                 <Setter Property="Cursor" Value="Arrow"/>
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <!-- small template -->
+    <!-- small template (window chrome / dialog close; unchanged for now) -->
     <ControlTemplate x:Key="Tpl.Button.Rounded.Small" TargetType="Button">
         <Border x:Name="Root"
                 SnapsToDevicePixels="True"
@@ -87,21 +123,151 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <!-- large style -->
+    <!-- Secondary (default): dark surface + 1px border -->
     <Style x:Key="Button.Rounded" TargetType="Button">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
-        <Setter Property="Background" Value="{DynamicResource Brush.Gradient.Grey}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface.Hover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="12"/>
+        <!-- keep 10,4: several Admin buttons use fixed widths sized for this padding -->
         <Setter Property="Padding" Value="10,4"/>
         <Setter Property="MinHeight" Value="28"/>
         <Setter Property="MinWidth" Value="64"/>
         <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Tag" Value="{StaticResource Button.Rounded.CornerRadius}"/>
-        <Setter Property="Template" Value="{StaticResource Tpl.Button.Rounded.Large}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Rounded}"/>
+        <Setter Property="res:ButtonAssist.CornerRadius" Value="{StaticResource Button.Rounded.CornerRadius}"/>
+        <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Button.Secondary.Hover}"/>
+        <Setter Property="res:ButtonAssist.HoverBorderBrush" Value="{DynamicResource Brush.Border.Active}"/>
+        <Setter Property="res:ButtonAssist.HoverForeground" Value="{DynamicResource Brush.Text.OnAccent}"/>
+        <Setter Property="res:ButtonAssist.PressedBackground" Value="{DynamicResource Brush.Surface.Pressed}"/>
+        <Setter Property="Template" Value="{StaticResource Tpl.Button.Flat}"/>
+    </Style>
+
+    <!-- Primary: the one main action in a region (Apply, Save, Sign in) -->
+    <Style x:Key="Button.Primary" TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Selected}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Selected}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Accent.Selected.Hover}"/>
+        <Setter Property="res:ButtonAssist.HoverBorderBrush" Value="{DynamicResource Brush.Accent.Selected.Hover}"/>
+        <Setter Property="res:ButtonAssist.PressedBackground" Value="{DynamicResource Brush.Accent.Selected.Pressed}"/>
+    </Style>
+
+    <!-- Danger: destructive actions (Delete, Discard, Reset) -->
+    <Style x:Key="Button.Danger" TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Red.Light}"/>
+        <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Danger.Hover}"/>
+        <Setter Property="res:ButtonAssist.HoverBorderBrush" Value="{DynamicResource Brush.Danger.Border}"/>
+        <Setter Property="res:ButtonAssist.HoverForeground" Value="{DynamicResource Brush.Accent.Red.Light}"/>
+    </Style>
+
+    <!--
+        Compact (28px) variants for inline/toolbar actions. Shared by Home, About,
+        Links and Settings - do not redefine locally. Use with BasedOn for
+        trigger-only tweaks, or swap BasedOn to Button.Primary/Danger via
+        the .Primary/.Danger variants below.
+    -->
+    <Style x:Key="Button.Rounded.Compact" TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+
+    <Style x:Key="Button.Rounded.Compact.Danger" TargetType="Button" BasedOn="{StaticResource Button.Danger}">
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+
+    <!-- Square icon-only compact button (content = MDL2 glyph text) -->
+    <Style x:Key="Button.Rounded.Compact.Icon" TargetType="Button" BasedOn="{StaticResource Button.Rounded.Compact}">
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Margin" Value="0,0,4,0"/>
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+        <Setter Property="FontSize" Value="11"/>
+    </Style>
+
+    <Style x:Key="Button.Rounded.Compact.Icon.Danger" TargetType="Button" BasedOn="{StaticResource Button.Rounded.Compact.Icon}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Red.Light}"/>
+        <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Danger.Hover}"/>
+        <Setter Property="res:ButtonAssist.HoverBorderBrush" Value="{DynamicResource Brush.Danger.Border}"/>
+        <Setter Property="res:ButtonAssist.HoverForeground" Value="{DynamicResource Brush.Accent.Red.Light}"/>
+    </Style>
+
+    <!--
+        FlowDoc: quiet ghost buttons used in the history footers (Clear /
+        Collapse All / Expand All) plus the grouped A- / A / A+ font strip.
+        Same flat template as above; transparent at rest.
+    -->
+    <CornerRadius x:Key="FlowBtn.CornerRadius">6</CornerRadius>
+    <CornerRadius x:Key="FlowBtn.Small.CornerRadius">4</CornerRadius>
+
+    <Style x:Key="Button.FlowDoc" TargetType="Button">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="10,5"/>
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="Margin" Value="0,0,4,0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Rounded}"/>
+        <Setter Property="res:ButtonAssist.CornerRadius" Value="{StaticResource FlowBtn.CornerRadius}"/>
+        <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Ghost.Hover}"/>
+        <Setter Property="res:ButtonAssist.HoverBorderBrush" Value="Transparent"/>
+        <Setter Property="res:ButtonAssist.HoverForeground" Value="{DynamicResource Brush.Text.OnAccent}"/>
+        <Setter Property="res:ButtonAssist.PressedBackground" Value="{DynamicResource Brush.Ghost.Pressed}"/>
+        <Setter Property="Template" Value="{StaticResource Tpl.Button.Flat}"/>
+    </Style>
+
+    <!-- Destructive variant (e.g. Clear history): hover tints red -->
+    <Style x:Key="Button.FlowDoc.Danger" TargetType="Button" BasedOn="{StaticResource Button.FlowDoc}">
+        <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Danger.Ghost.Hover}"/>
+        <Setter Property="res:ButtonAssist.HoverForeground" Value="{DynamicResource Brush.Accent.Red.Light}"/>
+    </Style>
+
+    <!-- Cell inside a FontStrip.Track (A- / A / A+) -->
+    <Style x:Key="Button.FlowDoc.Small" TargetType="Button" BasedOn="{StaticResource Button.FlowDoc}">
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="MinHeight" Value="26"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="res:ButtonAssist.CornerRadius" Value="{StaticResource FlowBtn.Small.CornerRadius}"/>
+    </Style>
+
+    <!-- Container that groups FlowDoc.Small cells into one control -->
+    <Style x:Key="FontStrip.Track" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface.1}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="1"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
+
+    <!-- Thin vertical divider between strip cells -->
+    <Style x:Key="FontStrip.Divider" TargetType="Rectangle">
+        <Setter Property="Width" Value="1"/>
+        <Setter Property="Margin" Value="1,5"/>
+        <Setter Property="Fill" Value="{DynamicResource Brush.Border}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
     <!-- small style -->
@@ -122,39 +288,6 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Tag" Value="{StaticResource Button.Rounded.Small.CornerRadius}"/>
         <Setter Property="Template" Value="{StaticResource Tpl.Button.Rounded.Small}"/>
-    </Style>
-    <Style x:Key="Button.QuickSearch" TargetType="Button">
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="16,6"/>
-        <Setter Property="Margin" Value="6,0,0,0"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border Background="{TemplateBinding Background}" 
-                            BorderBrush="{TemplateBinding BorderBrush}" 
-                            BorderThickness="{TemplateBinding BorderThickness}" 
-                            CornerRadius="16">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource Brush.Surface.Hover}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
-                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Active}"/>
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource Brush.Surface.Pressed}"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
 
 </ResourceDictionary>

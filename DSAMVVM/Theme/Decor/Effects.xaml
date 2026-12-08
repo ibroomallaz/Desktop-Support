@@ -2,8 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Elevations -->
-    <DropShadowEffect x:Key="Elevation.1" BlurRadius="12" ShadowDepth="0" Opacity="0.22" Color="#000000" x:Shared="False"/>
-    <DropShadowEffect x:Key="Elevation.2" BlurRadius="18" ShadowDepth="0" Opacity="0.30" Color="#000000" x:Shared="False"/>
+    <DropShadowEffect x:Key="Elevation.1" BlurRadius="12" ShadowDepth="0" Opacity="0.22" Color="{DynamicResource Color.Shadow}" x:Shared="False"/>
+    <DropShadowEffect x:Key="Elevation.2" BlurRadius="18" ShadowDepth="0" Opacity="0.30" Color="{DynamicResource Color.Shadow}" x:Shared="False"/>
 
     <!-- Tunables -->
     <Duration x:Key="Fx.Fast">0:0:0.18</Duration>

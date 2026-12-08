@@ -21,7 +21,7 @@
             <!-- Modern Indeterminate ProgressBar Style -->
             <Style x:Key="ProgressBar.ModernSplash" TargetType="{x:Type ProgressBar}">
                 <Setter Property="Height" Value="4"/>
-                <Setter Property="Background" Value="#18FFFFFF"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.White.A18}"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Template">
                     <Setter.Value>
@@ -34,9 +34,9 @@
                                             Width="130">
                                         <Border.Background>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="#00B11226" Offset="0.0"/>
-                                                <GradientStop Color="#FFB11226" Offset="0.45"/>
-                                                <GradientStop Color="#FFE57373" Offset="1.0"/>
+                                                <GradientStop Color="{DynamicResource Color.Accent.Red.A00}" Offset="0.0"/>
+                                                <GradientStop Color="{DynamicResource Color.Accent.Red}" Offset="0.45"/>
+                                                <GradientStop Color="{DynamicResource Color.Accent.Red.Light}" Offset="1.0"/>
                                             </LinearGradientBrush>
                                         </Border.Background>
                                         <Border.RenderTransform>
@@ -75,7 +75,7 @@
             Padding="26,22,26,20"
             SnapsToDevicePixels="True">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.55" Color="#000000"/>
+            <DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.55" Color="{DynamicResource Color.Shadow}"/>
         </Border.Effect>
 
         <Grid>
@@ -92,8 +92,8 @@
                 <!-- App Icon in Frosted Container -->
                 <Border Width="56" Height="56"
                         CornerRadius="14"
-                        Background="#15FFFFFF"
-                        BorderBrush="#25FFFFFF"
+                        Background="{DynamicResource Brush.White.A15}"
+                        BorderBrush="{DynamicResource Brush.White.A25}"
                         BorderThickness="1"
                         VerticalAlignment="Center"
                         Margin="0,0,16,0">
@@ -113,8 +113,8 @@
                                    Foreground="{DynamicResource Brush.Text.Primary}"
                                    VerticalAlignment="Center"/>
                         <Border Margin="10,0,0,0"
-                                Background="#22B11226"
-                                BorderBrush="#44B11226"
+                                Background="{DynamicResource Brush.Accent.Red.A22}"
+                                BorderBrush="{DynamicResource Brush.Accent.Red.A44}"
                                 BorderThickness="1"
                                 CornerRadius="9"
                                 Padding="7,2"

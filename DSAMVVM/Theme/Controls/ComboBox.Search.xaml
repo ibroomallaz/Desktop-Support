@@ -76,8 +76,8 @@
                                          SelectionOpacity="0.4"
                                          Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                     <TextBox.Resources>
-                                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#8C1D40"/>
-                                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF"/>
+                                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{DynamicResource Color.Accent.Selected}"/>
+                                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{DynamicResource Color.White}"/>
                                     </TextBox.Resources>
                                 </TextBox>
                             </ScrollViewer>
@@ -139,7 +139,7 @@
                                         Margin="0,4,0,0"
                                         Width="{Binding PlacementTarget.ActualWidth, RelativeSource={RelativeSource AncestorType=Popup}}">
                                     <Border.Effect>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.35" Color="#000000"/>
+                                        <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.35" Color="{DynamicResource Color.Shadow}"/>
                                     </Border.Effect>
                                     <Grid>
                                         <ScrollViewer MaxHeight="260"

@@ -4,23 +4,23 @@
 
     <!-- brushes -->
     <LinearGradientBrush x:Key="Brush.Gradient.Pill" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#4D0000" Offset="0.00"/>
-        <GradientStop Color="#8C1D40" Offset="0.50"/>
-        <GradientStop Color="#A22C45" Offset="1.00"/>
+        <GradientStop Color="{DynamicResource Color.Nav.Pill.Start}" Offset="0.00"/>
+        <GradientStop Color="{DynamicResource Color.Accent.Selected}" Offset="0.50"/>
+        <GradientStop Color="{DynamicResource Color.Glow.Accent}" Offset="1.00"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="Brush.Gradient.Hover" StartPoint="0,0" EndPoint="1,0" Opacity="0.15">
-        <GradientStop Color="#B0C8FF" Offset="0.0"/>
-        <GradientStop Color="#A0B6FF" Offset="1.0"/>
+        <GradientStop Color="{DynamicResource Color.Nav.Hover.Start}" Offset="0.0"/>
+        <GradientStop Color="{DynamicResource Color.Nav.Hover.End}" Offset="1.0"/>
     </LinearGradientBrush>
 
     <!-- text colors -->
-    <SolidColorBrush x:Key="Brush.Text.Inactive" Color="#D5DAE1"/>
-    <SolidColorBrush x:Key="Brush.Text.Primary"  Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Brush.Text.Inactive" Color="{DynamicResource Color.Text.Inactive}"/>
+    <SolidColorBrush x:Key="Brush.Text.Primary"  Color="{DynamicResource Color.White}"/>
 
     <!-- timing/effects -->
     <Duration x:Key="Fx.Fast">0:0:0.18</Duration>
-    <DropShadowEffect x:Key="Fx.ActiveGlow" BlurRadius="12" ShadowDepth="0" Opacity="0.35" Color="#A22C45" x:Shared="False"/>
+    <DropShadowEffect x:Key="Fx.ActiveGlow" BlurRadius="12" ShadowDepth="0" Opacity="0.35" Color="{DynamicResource Color.Glow.Accent}" x:Shared="False"/>
 
     <!-- structure: pill bleed. Left = -(sidebar left padding). Right = 0 so semicircle is fully visible. -->
     <Thickness x:Key="Nav.Pill.Bleed">-12,0,0,0</Thickness>
@@ -323,7 +323,7 @@
                         </Trigger>
                         <!-- pressed -->
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#33FFFFFF"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.White.A33}"/>
                         </Trigger>
                         <!-- disabled -->
                         <Trigger Property="IsEnabled" Value="False">

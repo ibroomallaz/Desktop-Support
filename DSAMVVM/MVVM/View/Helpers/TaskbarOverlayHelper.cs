@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using DSAMVVM.MVVM.View.Resources;
 
 namespace DSAMVVM.MVVM.View.Helpers
 {
@@ -25,7 +26,7 @@ namespace DSAMVVM.MVVM.View.Helpers
                 lock (_lock)
                 {
                     return _offCampusBadge ??= CreateSolidDotBadge(
-                        dotColor: Color.FromRgb(0xF5, 0x9E, 0x0B)); // Vibrant Amber (#F59E0B)
+                        dotColor: ThemeColors.Color(ThemeColors.TaskbarOffCampus, Color.FromRgb(0xF5, 0x9E, 0x0B)));
                 }
             }
         }
@@ -41,7 +42,7 @@ namespace DSAMVVM.MVVM.View.Helpers
                 lock (_lock)
                 {
                     return _disconnectedBadge ??= CreateSolidDotBadge(
-                        dotColor: Color.FromRgb(0x6B, 0x72, 0x80)); // Neutral Slate Gray (#6B7280)
+                        dotColor: ThemeColors.Color(ThemeColors.TaskbarDisconnected, Color.FromRgb(0x6B, 0x72, 0x80)));
                 }
             }
         }
@@ -62,7 +63,8 @@ namespace DSAMVVM.MVVM.View.Helpers
                 dc.DrawEllipse(fillBrush, null, new Point(center, center), radius, radius);
 
                 // High-contrast outer stroke to ensure separation from the underlying app icon and taskbar theme
-                var borderPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 0, 0, 0)), 2.0);
+                var borderPen = new Pen(new SolidColorBrush(
+                    ThemeColors.Color(ThemeColors.TaskbarOutline, Color.FromArgb(200, 0, 0, 0))), 2.0);
                 borderPen.Freeze();
                 dc.DrawEllipse(null, borderPen, new Point(center, center), radius, radius);
             }

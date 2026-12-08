@@ -25,15 +25,6 @@
                 <Setter Property="SnapsToDevicePixels" Value="True"/>
             </Style>
 
-            <!-- Compact rounded button -->
-            <Style x:Key="Button.Rounded.Compact" TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
-                <Setter Property="Padding"   Value="10,3"/>
-                <Setter Property="MinHeight" Value="26"/>
-                <Setter Property="Height"    Value="26"/>
-                <Setter Property="FontSize"  Value="11"/>
-                <Setter Property="MinWidth"  Value="0"/>
-            </Style>
-
             <!-- Subtle icon button for copy / open -->
             <Style x:Key="SubtleIconButton" TargetType="Button">
                 <Setter Property="Background" Value="Transparent"/>
@@ -56,11 +47,11 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="ButtonChrome" Property="Background" Value="#25FFFFFF"/>
-                                    <Setter TargetName="ButtonChrome" Property="BorderBrush" Value="#35FFFFFF"/>
+                                    <Setter TargetName="ButtonChrome" Property="Background" Value="{DynamicResource Brush.White.A25}"/>
+                                    <Setter TargetName="ButtonChrome" Property="BorderBrush" Value="{DynamicResource Brush.White.A35}"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="ButtonChrome" Property="Background" Value="#40FFFFFF"/>
+                                    <Setter TargetName="ButtonChrome" Property="Background" Value="{DynamicResource Brush.White.A40}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -110,8 +101,8 @@
                         <Border Grid.Column="0"
                                 Width="24" Height="24"
                                 CornerRadius="5"
-                                Background="#153AA0FF"
-                                BorderBrush="#253AA0FF"
+                                Background="{DynamicResource Brush.Info.A15}"
+                                BorderBrush="{DynamicResource Brush.Info.A25}"
                                 BorderThickness="1"
                                 VerticalAlignment="Center"
                                 Margin="0,0,8,0">
@@ -195,8 +186,8 @@
                 <Border Grid.Column="0"
                         Width="32" Height="32"
                         CornerRadius="8"
-                        Background="#183AA0FF"
-                        BorderBrush="#353AA0FF"
+                        Background="{DynamicResource Brush.Info.A18}"
+                        BorderBrush="{DynamicResource Brush.Info.A35}"
                         BorderThickness="1"
                         VerticalAlignment="Center"
                         Margin="0,0,10,0">
@@ -223,6 +214,9 @@
                 <Button Grid.Column="2"
                         Command="{Binding ReloadLinksCommand}"
                         ToolTip="{x:Static res:Strings.Links_Tooltip_Reload}"
+                        Content="{x:Static res:Strings.Links_Button_Reload}"
+                        res:ButtonAssist.Glyph="{x:Static res:Glyphs.Sync}"
+                        Margin="0"
                         VerticalAlignment="Center">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource Button.Rounded.Compact}">
@@ -233,14 +227,6 @@
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE72C;"
-                                   FontFamily="Segoe MDL2 Assets"
-                                   FontSize="10.5"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,5,0"/>
-                        <TextBlock Text="{x:Static res:Strings.Links_Button_Reload}" FontSize="11" VerticalAlignment="Center"/>
-                    </StackPanel>
                 </Button>
             </Grid>
         </Border>
@@ -303,8 +289,8 @@
                                        Margin="8,0,0,0"/>
 
                             <Border Grid.Column="2"
-                                    Background="#18FFFFFF"
-                                    BorderBrush="#25FFFFFF"
+                                    Background="{DynamicResource Brush.White.A18}"
+                                    BorderBrush="{DynamicResource Brush.White.A25}"
                                     BorderThickness="1"
                                     CornerRadius="6"
                                     Padding="6,1"
@@ -385,8 +371,8 @@
 
                             <!-- Count badge -->
                             <Border Grid.Column="2"
-                                    Background="#18FFFFFF"
-                                    BorderBrush="#25FFFFFF"
+                                    Background="{DynamicResource Brush.White.A18}"
+                                    BorderBrush="{DynamicResource Brush.White.A25}"
                                     BorderThickness="1"
                                     CornerRadius="6"
                                     Padding="6,1"

@@ -47,5 +47,25 @@ namespace DSAMVVM.MVVM.View.Resources
 
         public static void SetHoverForeground(DependencyObject obj, Brush? value) => obj.SetValue(HoverForegroundProperty, value);
         public static Brush? GetHoverForeground(DependencyObject obj) => (Brush?)obj.GetValue(HoverForegroundProperty);
+
+        public static readonly DependencyProperty HoverBorderBrushProperty =
+            DependencyProperty.RegisterAttached(
+                "HoverBorderBrush",
+                typeof(Brush),
+                typeof(ButtonAssist),
+                new FrameworkPropertyMetadata(null));
+
+        public static void SetHoverBorderBrush(DependencyObject obj, Brush? value) => obj.SetValue(HoverBorderBrushProperty, value);
+        public static Brush? GetHoverBorderBrush(DependencyObject obj) => (Brush?)obj.GetValue(HoverBorderBrushProperty);
+
+        public static readonly DependencyProperty PressedBackgroundProperty =
+            DependencyProperty.RegisterAttached(
+                "PressedBackground",
+                typeof(Brush),
+                typeof(ButtonAssist),
+                new FrameworkPropertyMetadata(null));
+
+        public static void SetPressedBackground(DependencyObject obj, Brush? value) => obj.SetValue(PressedBackgroundProperty, value);
+        public static Brush? GetPressedBackground(DependencyObject obj) => (Brush?)obj.GetValue(PressedBackgroundProperty);
     }
 }

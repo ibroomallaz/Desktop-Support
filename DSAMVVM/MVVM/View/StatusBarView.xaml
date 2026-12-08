@@ -21,7 +21,7 @@
                 BorderThickness="1"
                 SnapsToDevicePixels="True">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.35" Color="#000000"/>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.35" Color="{DynamicResource Color.Shadow}"/>
             </Border.Effect>
 
             <Border.Style>

@@ -17,15 +17,6 @@
 
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-            <!-- Compact rounded button (matches SettingsView/LinksView local definition) -->
-            <Style x:Key="Button.Rounded.Compact" TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
-                <Setter Property="Padding"   Value="8,2"/>
-                <Setter Property="MinHeight" Value="24"/>
-                <Setter Property="Height"    Value="24"/>
-                <Setter Property="MinWidth"  Value="0"/>
-                <Setter Property="FontSize"  Value="11"/>
-            </Style>
-
             <!-- Card hover/press overlay button -->
             <Style x:Key="CardOverlayButton" TargetType="Button">
                 <Setter Property="Background" Value="Transparent"/>
@@ -39,11 +30,11 @@
                             <Border x:Name="Overlay" Background="{TemplateBinding Background}" Opacity="0" CornerRadius="10"/>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Overlay" Property="Background" Value="#25FFFFFF"/>
+                                    <Setter TargetName="Overlay" Property="Background" Value="{DynamicResource Brush.White.A25}"/>
                                     <Setter TargetName="Overlay" Property="Opacity" Value="0.40"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Overlay" Property="Background" Value="#40FFFFFF"/>
+                                    <Setter TargetName="Overlay" Property="Background" Value="{DynamicResource Brush.White.A40}"/>
                                     <Setter TargetName="Overlay" Property="Opacity" Value="0.50"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
@@ -118,10 +109,10 @@
                                     <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Brush.Pill.User.Border}"/>
                                 </DataTrigger>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Root" Property="BorderBrush" Value="#80FFFFFF"/>
+                                    <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Brush.White.A80}"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Root" Property="Background" Value="#30FFFFFF"/>
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.White.A30}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -169,8 +160,8 @@
                         Command="{Binding RefreshNetworkStatusCommand}"
                         ToolTip="{Binding NetworkStatusToolTip}">
                     <Border CornerRadius="12"
-                            Background="#18FFFFFF"
-                            BorderBrush="#30FFFFFF"
+                            Background="{DynamicResource Brush.White.A18}"
+                            BorderBrush="{DynamicResource Brush.White.A30}"
                             BorderThickness="1"
                             Padding="11,5">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -262,7 +253,7 @@
                                     <TextBlock Text="{x:Static res:Glyphs.Entra}"
                                                FontFamily="Segoe MDL2 Assets"
                                                FontSize="15"
-                                               Foreground="#5BC3FF"
+                                               Foreground="{DynamicResource Brush.Info.Light}"
                                                VerticalAlignment="Center"
                                                Margin="0,0,6,0"/>
                                     <Ellipse Width="6" Height="6" Fill="{Binding EntraStatusDotColor}" Margin="0,0,5,0" VerticalAlignment="Center"/>
@@ -281,7 +272,7 @@
                             </Button>
 
                             <!-- Vertical Divider -->
-                            <Rectangle Grid.Column="1" Fill="#25FFFFFF" Height="22" VerticalAlignment="Center" Margin="6,0"/>
+                            <Rectangle Grid.Column="1" Fill="{DynamicResource Brush.White.A25}" Height="22" VerticalAlignment="Center" Margin="6,0"/>
 
                             <!-- Right: Active Directory DC Status -->
                             <Grid Grid.Column="2" VerticalAlignment="Center">
@@ -294,7 +285,7 @@
                                     <TextBlock Text="{x:Static res:Glyphs.Server}"
                                                FontFamily="Segoe MDL2 Assets"
                                                FontSize="14"
-                                               Foreground="#5BC3FF"
+                                               Foreground="{DynamicResource Brush.Info.Light}"
                                                VerticalAlignment="Center"
                                                Margin="0,0,6,0"/>
                                     <Ellipse Width="6" Height="6" Fill="{Binding DcStatusDotColor}" Margin="0,0,5,0" VerticalAlignment="Center"/>
@@ -476,7 +467,7 @@
                                     <!-- Icon plate (smaller in compact mode) -->
                                     <Border Grid.Column="0" Grid.RowSpan="3"
                                             CornerRadius="8"
-                                            Background="#18FFFFFF">
+                                            Background="{DynamicResource Brush.White.A18}">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Width" Value="28"/>
@@ -604,7 +595,6 @@
                                         <!-- Roomy: text button -->
                                         <Button Command="{Binding TipActionCommand}"
                                                 Margin="0,0,8,0"
-                                                Padding="10,2"
                                                 Content="Show me">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource Button.Rounded.Compact}">
@@ -805,7 +795,7 @@
                                                     Width="30"
                                                     Height="30"
                                                     CornerRadius="7"
-                                                    Background="#20FFFFFF"
+                                                    Background="{DynamicResource Brush.White.A20}"
                                                     VerticalAlignment="Center"
                                                     HorizontalAlignment="Left">
                                                 <TextBlock Text="{Binding Icon}"
@@ -864,7 +854,7 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Button.Style>
-                                                <Border Width="18" Height="18" CornerRadius="9" Background="#40000000" BorderBrush="#50FFFFFF" BorderThickness="1">
+                                                <Border Width="18" Height="18" CornerRadius="9" Background="{DynamicResource Brush.Black.A40}" BorderBrush="{DynamicResource Brush.White.A50}" BorderThickness="1">
                                                     <TextBlock Text="{x:Static res:Glyphs.Dismiss}"
                                                                FontFamily="Segoe MDL2 Assets"
                                                                FontSize="9"
@@ -901,7 +891,7 @@
                             <Border CornerRadius="8"
                                     BorderBrush="{DynamicResource Brush.Border.Active}"
                                     BorderThickness="1"
-                                    Background="#10FFFFFF"
+                                    Background="{DynamicResource Brush.White.A10}"
                                     Padding="10,0">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Static res:Glyphs.Add}"
@@ -967,7 +957,7 @@
 
                             <Border Grid.Column="1"
                                     CornerRadius="6"
-                                    Background="#20B11226"
+                                    Background="{DynamicResource Brush.Accent.Red.A20}"
                                     BorderBrush="{DynamicResource Brush.Accent.Red.Light}"
                                     BorderThickness="1"
                                     Padding="7,2">
@@ -982,8 +972,8 @@
                         <Border Grid.Row="1"
                                 MinHeight="210"
                                 CornerRadius="12"
-                                Background="#0B111A"
-                                BorderBrush="#253549"
+                                Background="{DynamicResource Brush.Mascot.Frame.Bg}"
+                                BorderBrush="{DynamicResource Brush.Mascot.Frame.Border}"
                                 BorderThickness="1"
                                 ClipToBounds="True"
                                 Margin="0,0,0,8">
@@ -992,9 +982,9 @@
                                 <Rectangle>
                                     <Rectangle.Fill>
                                         <RadialGradientBrush Center="0.5,0.45" RadiusX="0.65" RadiusY="0.65">
-                                            <GradientStop Color="#1A283E" Offset="0.0"/>
-                                            <GradientStop Color="#101826" Offset="0.55"/>
-                                            <GradientStop Color="#090E17" Offset="1.0"/>
+                                            <GradientStop Color="{DynamicResource Color.Mascot.Aura.Inner}" Offset="0.0"/>
+                                            <GradientStop Color="{DynamicResource Color.Mascot.Aura.Mid}" Offset="0.55"/>
+                                            <GradientStop Color="{DynamicResource Color.Mascot.Aura.Outer}" Offset="1.0"/>
                                         </RadialGradientBrush>
                                     </Rectangle.Fill>
                                 </Rectangle>
@@ -1030,32 +1020,32 @@
                                     </Viewbox.Style>
                                     <Canvas Width="100" Height="100">
                                         <!-- Cat Ears -->
-                                        <Path Data="M 28,45 L 18,16 L 43,30 Z" Fill="#5A6D8C"/>
-                                        <Path Data="M 30,42 L 23,22 L 40,31 Z" Fill="#FFAEC0" Opacity="0.6"/>
-                                        <Path Data="M 72,45 L 82,16 L 57,30 Z" Fill="#5A6D8C"/>
-                                        <Path Data="M 70,42 L 77,22 L 60,31 Z" Fill="#FFAEC0" Opacity="0.6"/>
+                                        <Path Data="M 28,45 L 18,16 L 43,30 Z" Fill="{DynamicResource Brush.Mascot.Ears}"/>
+                                        <Path Data="M 30,42 L 23,22 L 40,31 Z" Fill="{DynamicResource Brush.Mascot.Pink}" Opacity="0.6"/>
+                                        <Path Data="M 72,45 L 82,16 L 57,30 Z" Fill="{DynamicResource Brush.Mascot.Ears}"/>
+                                        <Path Data="M 70,42 L 77,22 L 60,31 Z" Fill="{DynamicResource Brush.Mascot.Pink}" Opacity="0.6"/>
                                         <!-- Head -->
-                                        <Ellipse Canvas.Left="18" Canvas.Top="28" Width="64" Height="54" Fill="#6E84A7"/>
+                                        <Ellipse Canvas.Left="18" Canvas.Top="28" Width="64" Height="54" Fill="{DynamicResource Brush.Mascot.Head}"/>
                                         <!-- Chubby Cheeks -->
-                                        <Ellipse Canvas.Left="20" Canvas.Top="52" Width="20" Height="16" Fill="#FFAEC0" Opacity="0.25"/>
-                                        <Ellipse Canvas.Left="60" Canvas.Top="52" Width="20" Height="16" Fill="#FFAEC0" Opacity="0.25"/>
+                                        <Ellipse Canvas.Left="20" Canvas.Top="52" Width="20" Height="16" Fill="{DynamicResource Brush.Mascot.Pink}" Opacity="0.25"/>
+                                        <Ellipse Canvas.Left="60" Canvas.Top="52" Width="20" Height="16" Fill="{DynamicResource Brush.Mascot.Pink}" Opacity="0.25"/>
                                         <!-- Eyes -->
-                                        <Ellipse Canvas.Left="34" Canvas.Top="46" Width="8" Height="12" Fill="#0E1624"/>
-                                        <Ellipse Canvas.Left="36" Canvas.Top="48" Width="3" Height="4" Fill="#FFFFFF"/>
-                                        <Ellipse Canvas.Left="58" Canvas.Top="46" Width="8" Height="12" Fill="#0E1624"/>
-                                        <Ellipse Canvas.Left="60" Canvas.Top="48" Width="3" Height="4" Fill="#FFFFFF"/>
+                                        <Ellipse Canvas.Left="34" Canvas.Top="46" Width="8" Height="12" Fill="{DynamicResource Brush.Mascot.Features}"/>
+                                        <Ellipse Canvas.Left="36" Canvas.Top="48" Width="3" Height="4" Fill="{DynamicResource Brush.White}"/>
+                                        <Ellipse Canvas.Left="58" Canvas.Top="46" Width="8" Height="12" Fill="{DynamicResource Brush.Mascot.Features}"/>
+                                        <Ellipse Canvas.Left="60" Canvas.Top="48" Width="3" Height="4" Fill="{DynamicResource Brush.White}"/>
                                         <!-- Nose & Snout -->
-                                        <Path Data="M 47,59 L 53,59 L 50,63 Z" Fill="#FFAEC0"/>
-                                        <Path Data="M 50,63 Q 46,67 41,65" Stroke="#0E1624" StrokeThickness="1.6"/>
-                                        <Path Data="M 50,63 Q 54,67 59,65" Stroke="#0E1624" StrokeThickness="1.6"/>
+                                        <Path Data="M 47,59 L 53,59 L 50,63 Z" Fill="{DynamicResource Brush.Mascot.Pink}"/>
+                                        <Path Data="M 50,63 Q 46,67 41,65" Stroke="{DynamicResource Brush.Mascot.Features}" StrokeThickness="1.6"/>
+                                        <Path Data="M 50,63 Q 54,67 59,65" Stroke="{DynamicResource Brush.Mascot.Features}" StrokeThickness="1.6"/>
                                         <!-- Whiskers -->
-                                        <Line X1="16" Y1="56" X2="36" Y2="59" Stroke="#C2D1E0" StrokeThickness="1.4"/>
-                                        <Line X1="15" Y1="63" X2="36" Y2="62" Stroke="#C2D1E0" StrokeThickness="1.4"/>
-                                        <Line X1="84" Y1="56" X2="64" Y2="59" Stroke="#C2D1E0" StrokeThickness="1.4"/>
-                                        <Line X1="85" Y1="63" X2="64" Y2="62" Stroke="#C2D1E0" StrokeThickness="1.4"/>
+                                        <Line X1="16" Y1="56" X2="36" Y2="59" Stroke="{DynamicResource Brush.Mascot.Whiskers}" StrokeThickness="1.4"/>
+                                        <Line X1="15" Y1="63" X2="36" Y2="62" Stroke="{DynamicResource Brush.Mascot.Whiskers}" StrokeThickness="1.4"/>
+                                        <Line X1="84" Y1="56" X2="64" Y2="59" Stroke="{DynamicResource Brush.Mascot.Whiskers}" StrokeThickness="1.4"/>
+                                        <Line X1="85" Y1="63" X2="64" Y2="62" Stroke="{DynamicResource Brush.Mascot.Whiskers}" StrokeThickness="1.4"/>
                                         <!-- Red Collar with Gold Bell -->
-                                        <Path Data="M 33,78 Q 50,86 67,78" Stroke="#C5355E" StrokeThickness="4" StrokeEndLineCap="Round" StrokeStartLineCap="Round"/>
-                                        <Ellipse Canvas.Left="46" Canvas.Top="79" Width="8" Height="8" Fill="#FFD15C"/>
+                                        <Path Data="M 33,78 Q 50,86 67,78" Stroke="{DynamicResource Brush.Mascot.Collar}" StrokeThickness="4" StrokeEndLineCap="Round" StrokeStartLineCap="Round"/>
+                                        <Ellipse Canvas.Left="46" Canvas.Top="79" Width="8" Height="8" Fill="{DynamicResource Brush.Mascot.Bell}"/>
                                     </Canvas>
                                 </Viewbox>
 
@@ -1064,8 +1054,8 @@
                                         VerticalAlignment="Top"
                                         Margin="8"
                                         CornerRadius="14"
-                                        Background="#660B111A"
-                                        BorderBrush="#40FFFFFF"
+                                        Background="{DynamicResource Brush.Mascot.Glass.Bg}"
+                                        BorderBrush="{DynamicResource Brush.White.A40}"
                                         BorderThickness="1"
                                         Padding="2">
                                     <StackPanel Orientation="Horizontal">
@@ -1095,8 +1085,8 @@
                                         VerticalAlignment="Bottom"
                                         Margin="8"
                                         CornerRadius="6"
-                                        Background="#B30B111A"
-                                        BorderBrush="#35FFFFFF"
+                                        Background="{DynamicResource Brush.Mascot.Caption.Bg}"
+                                        BorderBrush="{DynamicResource Brush.White.A35}"
                                         BorderThickness="1"
                                         Padding="8,3">
                                     <TextBlock Text="{Binding CurrentPet.BreedOrSpecies}"
@@ -1124,8 +1114,8 @@
                         <!-- Blurb Callout -->
                         <Border Grid.Row="3"
                                 CornerRadius="7"
-                                Background="#12FFFFFF"
-                                BorderBrush="#1FFFFFFF"
+                                Background="{DynamicResource Brush.White.A12}"
+                                BorderBrush="{DynamicResource Brush.White.A1F}"
                                 BorderThickness="1"
                                 Padding="8,5"
                                 Margin="0,2,0,6">

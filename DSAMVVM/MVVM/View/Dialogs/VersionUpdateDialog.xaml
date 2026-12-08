@@ -92,7 +92,7 @@
             <Style x:Key="Button.Dialog.Primary" TargetType="Button" BasedOn="{StaticResource Button.Dialog.Secondary}">
                 <Setter Property="Background" Value="{DynamicResource ButtonGradient.Primary}"/>
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
-                <Setter Property="BorderBrush" Value="#66B34A63"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Primary.Border}"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">

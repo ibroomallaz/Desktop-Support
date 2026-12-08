@@ -14,7 +14,7 @@
     <SolidColorBrush x:Key="Combo.Border.Active" Color="{StaticResource Color.Border.Active}"/>
     <SolidColorBrush x:Key="Combo.Fg"            Color="{StaticResource Color.Text.Primary}"/>
     <SolidColorBrush x:Key="Combo.FgMuted"       Color="{StaticResource Color.Text.Muted}"/>
-    <SolidColorBrush x:Key="Combo.Glyph.Active"  Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="Combo.Glyph.Active"  Color="{DynamicResource Color.White}"/>
 
     <!-- sizing -->
     <sys:Double x:Key="Combo.GlyphThickness">1.25</sys:Double>
@@ -85,10 +85,10 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource Combo.BgHover}"/>
-                            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.White}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.White}"/>
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource Combo.BgPressed}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
@@ -187,7 +187,7 @@
                                  Visibility="Collapsed">
                             <TextBox.Resources>
                                 <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{StaticResource Color.Surface.Hover}"/>
-                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFFFF"/>
+                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{DynamicResource Color.White}"/>
                             </TextBox.Resources>
                         </TextBox>
 

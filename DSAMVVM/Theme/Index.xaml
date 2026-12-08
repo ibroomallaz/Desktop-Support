@@ -4,6 +4,7 @@
         <!-- Colors  -->
         <ResourceDictionary Source="/Theme/Colors/Colors.UA.xaml"/>
         <ResourceDictionary Source="/Theme/Colors/Shortcuts.Palette.xaml"/>
+        <ResourceDictionary Source="/Theme/Colors/Mascot.Palette.xaml"/>
         <ResourceDictionary Source="/Theme/Decor/Gradient.UA.xaml"/>
         <!-- Effects etc-->
         <ResourceDictionary Source="/Theme/Decor/Effects.xaml"/>
@@ -12,8 +13,6 @@
         <!-- Controls -->
         <ResourceDictionary Source="/Theme/Controls/Radio.Menu.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/Button.Rounded.xaml"/>
-        <ResourceDictionary Source="/Theme/Controls/Button.FlowDoc.xaml"/>
-        <ResourceDictionary Source="/Theme/Controls/Radio.GroupView.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/Segmented.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/ComboBox.Search.xaml"/>
         <ResourceDictionary Source="/Theme/Controls/ContextMenu.xaml"/>

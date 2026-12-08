@@ -75,14 +75,14 @@ namespace DSAMVVM.MVVM.ViewModel
             NetworkConnectionType.OffCampus => Glyphs.NetworkOffCampus,
             _ => Glyphs.NetworkDisconnected
         };
-        public string NetworkStatusDotColor => _networkState.ConnectionType switch
+        public Brush NetworkStatusDotColor => ThemeColors.Brush(_networkState.ConnectionType switch
         {
-            NetworkConnectionType.CampusWired => "#3CD070",
-            NetworkConnectionType.CampusWiFi => "#3CD070",
-            NetworkConnectionType.Vpn => "#5BC3FF",
-            NetworkConnectionType.OffCampus => "#FFB84D",
-            _ => "#FF5252"
-        };
+            NetworkConnectionType.CampusWired => ThemeColors.StatusSuccess,
+            NetworkConnectionType.CampusWiFi => ThemeColors.StatusSuccess,
+            NetworkConnectionType.Vpn => ThemeColors.InfoLight,
+            NetworkConnectionType.OffCampus => ThemeColors.Warning,
+            _ => ThemeColors.StatusError
+        });
         public string NetworkStatusToolTip => _networkState.ToolTipText;
 
         public ICommand RefreshNetworkStatusCommand { get; }
@@ -95,7 +95,7 @@ namespace DSAMVVM.MVVM.ViewModel
                 ? _authService.CurrentAccountUpn
                 : $"{Environment.UserName.ToLowerInvariant()}@arizona.edu";
 
-        public string EntraStatusDotColor => IsEntraSignedIn ? "#3CD070" : "#FFA000";
+        public Brush EntraStatusDotColor => ThemeColors.Brush(IsEntraSignedIn ? ThemeColors.StatusSuccess : ThemeColors.StatusPending);
 
         public string EntraStatusToolTip => IsEntraSignedIn
             ? $"Signed in to Microsoft Entra ID\nAccount: {EntraAccountName}\nClick to view Entra tools"
@@ -108,7 +108,10 @@ namespace DSAMVVM.MVVM.ViewModel
 
         public string DcStatusToolTip => _adState.ToolTipText;
 
-        public string DcStatusDotColor => IsTestingDc ? "#FFA000" : _adState.IsReachable ? "#3CD070" : "#FF5252";
+        public Brush DcStatusDotColor => ThemeColors.Brush(
+            IsTestingDc ? ThemeColors.StatusPending
+            : _adState.IsReachable ? ThemeColors.StatusSuccess
+            : ThemeColors.StatusError);
 
         private bool _isTestingDc;
         public bool IsTestingDc

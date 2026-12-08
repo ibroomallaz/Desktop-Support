@@ -164,8 +164,8 @@
                                     <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Border.Active}"/>
                                 </Trigger>
                                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                    <Setter TargetName="Chrome" Property="Background" Value="#122438"/>
-                                    <Setter TargetName="Chrome" Property="BorderBrush" Value="#2A6298"/>
+                                    <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Badge.Info.Bg}"/>
+                                    <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Badge.Info.Border.Strong}"/>
                                 </DataTrigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -260,10 +260,10 @@
                     <Ellipse Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
-                                <Setter Property="Fill" Value="#FFA000"/>
+                                <Setter Property="Fill" Value="{DynamicResource Brush.Status.Pending}"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsAuthenticated}" Value="True">
-                                        <Setter Property="Fill" Value="#3CD070"/>
+                                        <Setter Property="Fill" Value="{DynamicResource Brush.Status.Success.Icon}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -330,7 +330,7 @@
                         Margin="0,16,0,0"
                         HorizontalAlignment="Center">
                     <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
+                        <Style TargetType="Button" BasedOn="{StaticResource Button.Primary}">
                             <Setter Property="Visibility" Value="Visible"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsAuthenticated}" Value="True">
@@ -428,14 +428,14 @@
                                                Margin="0,0,10,0"/>
 
                                     <!-- OS Badge -->
-                                    <Border Grid.Column="2" CornerRadius="4" Background="#122438" BorderBrush="#1D3D5E" BorderThickness="1" Padding="5,1" Margin="0,0,6,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding OperatingSystem}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#6EC3FF" TextWrapping="NoWrap"/>
+                                    <Border Grid.Column="2" CornerRadius="4" Background="{DynamicResource Brush.Badge.Info.Bg}" BorderBrush="{DynamicResource Brush.Badge.Info.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,6,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding OperatingSystem}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Info.Fg}" TextWrapping="NoWrap"/>
                                     </Border>
 
                                     <!-- Status Badges Cluster -->
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
                                         <!-- Not Found Badge -->
-                                        <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -446,11 +446,11 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="Not Found" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="Not Found" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
 
                                         <!-- Division Pill -->
-                                        <Border CornerRadius="4" Background="#281738" BorderBrush="#6C3BAA" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Purple.Bg}" BorderBrush="{DynamicResource Brush.Badge.Purple.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -461,11 +461,11 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#E9D5FF" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Purple.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
 
                                         <!-- Join Type Badge -->
-                                        <Border CornerRadius="4" Background="#1C2433" BorderBrush="#374663" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Indigo.Bg}" BorderBrush="{DynamicResource Brush.Badge.Indigo.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Visible"/>
@@ -476,11 +476,11 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#A5B4FC" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Indigo.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
 
                                         <!-- Disabled Badge -->
-                                        <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -491,7 +491,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
                                     </StackPanel>
 
@@ -532,7 +532,7 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="#5CDA89">
+                                            <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Success.Text}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -659,7 +659,7 @@
                                                                     </Style>
                                                                 </TextBlock.Style>
                                                             </TextBlock>
-                                                            <TextBlock Text=" ✓ Copied" FontSize="11" FontWeight="Bold" Foreground="#5CDA89" VerticalAlignment="Center">
+                                                            <TextBlock Text=" ✓ Copied" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.Success.Text}" VerticalAlignment="Center">
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock">
                                                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -689,16 +689,16 @@
                                                                          <ControlTemplate TargetType="Button">
                                                                              <Border x:Name="DivPillBorder"
                                                                                      CornerRadius="4"
-                                                                                     Background="#281738"
-                                                                                     BorderBrush="#6C3BAA"
+                                                                                     Background="{DynamicResource Brush.Badge.Purple.Bg}"
+                                                                                     BorderBrush="{DynamicResource Brush.Badge.Purple.Border}"
                                                                                      BorderThickness="1"
                                                                                      Padding="6,2">
                                                                                  <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                              </Border>
                                                                              <ControlTemplate.Triggers>
                                                                                  <Trigger Property="IsMouseOver" Value="True">
-                                                                                     <Setter TargetName="DivPillBorder" Property="Background" Value="#361E4D"/>
-                                                                                     <Setter TargetName="DivPillBorder" Property="BorderBrush" Value="#8E54DB"/>
+                                                                                     <Setter TargetName="DivPillBorder" Property="Background" Value="{DynamicResource Brush.Badge.Purple.Hover.Bg}"/>
+                                                                                     <Setter TargetName="DivPillBorder" Property="BorderBrush" Value="{DynamicResource Brush.Badge.Purple.Hover.Border}"/>
                                                                                  </Trigger>
                                                                              </ControlTemplate.Triggers>
                                                                          </ControlTemplate>
@@ -711,11 +711,11 @@
                                                                  </Style.Triggers>
                                                              </Style>
                                                          </Button.Style>
-                                                         <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#E9D5FF" TextWrapping="NoWrap"/>
+                                                         <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Purple.Fg}" TextWrapping="NoWrap"/>
                                                      </Button>
 
                                                      <!-- OS Badge -->
-                                                     <Border CornerRadius="4" Background="#122438" BorderBrush="#1D3D5E" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
+                                                     <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Info.Bg}" BorderBrush="{DynamicResource Brush.Badge.Info.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
                                                          <Border.Style>
                                                              <Style TargetType="Border">
                                                                  <Style.Triggers>
@@ -725,11 +725,11 @@
                                                                  </Style.Triggers>
                                                              </Style>
                                                          </Border.Style>
-                                                         <TextBlock Text="{Binding OperatingSystem}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#6EC3FF" TextWrapping="NoWrap"/>
+                                                         <TextBlock Text="{Binding OperatingSystem}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Info.Fg}" TextWrapping="NoWrap"/>
                                                      </Border>
 
                                                      <!-- Join Type Badge -->
-                                                     <Border CornerRadius="4" Background="#1C2433" BorderBrush="#374663" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
+                                                     <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Indigo.Bg}" BorderBrush="{DynamicResource Brush.Badge.Indigo.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
                                                          <Border.Style>
                                                              <Style TargetType="Border">
                                                                  <Style.Triggers>
@@ -739,11 +739,11 @@
                                                                  </Style.Triggers>
                                                              </Style>
                                                          </Border.Style>
-                                                         <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#A5B4FC" TextWrapping="NoWrap"/>
+                                                         <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Indigo.Fg}" TextWrapping="NoWrap"/>
                                                      </Border>
 
                                                     <!-- Managed Badge -->
-                                                    <Border CornerRadius="4" Background="#102E1B" BorderBrush="#257A42" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Success.Bg}" BorderBrush="{DynamicResource Brush.Badge.Success.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -754,11 +754,11 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="Managed" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#5CDA89" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="Managed" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Success.Text}" TextWrapping="NoWrap"/>
                                                     </Border>
 
                                                     <!-- Disabled Badge -->
-                                                    <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -769,7 +769,7 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                                     </Border>
 
                                                     <!-- View in AD Quick Action -->
@@ -797,7 +797,7 @@
 
                                             <!-- Right Header Actions -->
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border CornerRadius="4" Background="#382810" BorderBrush="#5C421A" BorderThickness="1" Padding="5,1" Margin="0,0,6,0">
+                                                <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Warning.Bg}" BorderBrush="{DynamicResource Brush.Badge.Warning.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,6,0">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -808,7 +808,7 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                    <TextBlock Text="{Binding RelativeAgeText, StringFormat='searched {0}'}" FontSize="10" Foreground="#FFC069" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding RelativeAgeText, StringFormat='searched {0}'}" FontSize="10" Foreground="{DynamicResource Brush.Badge.Warning.Fg}" VerticalAlignment="Center"/>
                                                 </Border>
 
                                                 <TextBlock Text="{Binding TimeFormatted}"
@@ -844,7 +844,7 @@
                                                                 </Style>
                                                             </TextBlock.Style>
                                                         </TextBlock>
-                                                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#5CDA89">
+                                                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Success.Text}">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
                                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -886,8 +886,8 @@
 
                                         <!-- 1. Multi-Record Device Switcher (collapsible, collapsed by default when > 1 Entra record matched) -->
                                         <Border Grid.Row="1"
-                                                Background="#141C27"
-                                                BorderBrush="#27364A"
+                                                Background="{DynamicResource Brush.Switcher.Bg}"
+                                                BorderBrush="{DynamicResource Brush.Switcher.Border}"
                                                 BorderThickness="1"
                                                 CornerRadius="6"
                                                 Padding="10,6"
@@ -926,7 +926,7 @@
                                                         <TextBlock Grid.Column="0"
                                                                    FontFamily="Segoe MDL2 Assets"
                                                                    FontSize="10"
-                                                                   Foreground="#8BB9E8"
+                                                                   Foreground="{DynamicResource Brush.Switcher.Fg}"
                                                                    VerticalAlignment="Center"
                                                                    Margin="0,0,7,0">
                                                             <TextBlock.Style>
@@ -943,7 +943,7 @@
 
                                                         <TextBlock Grid.Column="1"
                                                                    FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                   Foreground="#8BB9E8"
+                                                                   Foreground="{DynamicResource Brush.Switcher.Fg}"
                                                                    FontWeight="SemiBold"
                                                                    VerticalAlignment="Center">
                                                             <Run Text="{Binding MatchedDeviceCount, Mode=OneWay}"/>
@@ -1014,8 +1014,8 @@
 
                                         <!-- 3A. Error Box (Not Found / Graph Error) -->
                                         <Border Grid.Row="3"
-                                                Background="#251214"
-                                                BorderBrush="#4B171A"
+                                                Background="{DynamicResource Brush.Panel.Danger.Bg}"
+                                                BorderBrush="{DynamicResource Brush.Panel.Danger.Border}"
                                                 BorderThickness="1"
                                                 CornerRadius="6"
                                                 Padding="10,8">
@@ -1032,7 +1032,7 @@
                                             <StackPanel>
                                                 <TextBlock Text="Entra Device Not Found or Query Failed"
                                                            FontWeight="Bold"
-                                                           Foreground="#FF7B88"
+                                                           Foreground="{DynamicResource Brush.Badge.Danger.Fg}"
                                                            FontSize="12"
                                                            Margin="0,0,0,2"/>
                                                 <TextBlock Text="{Binding ErrorMessage}"
@@ -1127,7 +1127,7 @@
                                                     <!-- Join Type -->
                                                     <DockPanel Margin="0,0,0,4">
                                                         <TextBlock Text="Join Type: " FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}" DockPanel.Dock="Left"/>
-                                                        <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="{Binding DataContext.Typography.BodySize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#D8B4FE" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="{Binding DataContext.Typography.BodySize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Purple.Fg.Muted}" TextWrapping="Wrap"/>
                                                     </DockPanel>
 
                                                     <!-- On-Prem Sync -->
@@ -1165,11 +1165,11 @@
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
                                                                     <Setter Property="Text" Value="Enabled"/>
-                                                                    <Setter Property="Foreground" Value="#5CDA89"/>
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Success.Text}"/>
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding IsDisabled}" Value="True">
                                                                             <Setter Property="Text" Value="Disabled"/>
-                                                                            <Setter Property="Foreground" Value="#FF7B88"/>
+                                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Badge.Danger.Fg}"/>
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
@@ -1372,8 +1372,8 @@
                                                 </Grid>
 
                                                 <!-- Group Lookup Error Banner -->
-                                                <Border Background="#251214"
-                                                        BorderBrush="#4B171A"
+                                                <Border Background="{DynamicResource Brush.Panel.Danger.Bg}"
+                                                        BorderBrush="{DynamicResource Brush.Panel.Danger.Border}"
                                                         BorderThickness="1"
                                                         CornerRadius="5"
                                                         Padding="8,6"
@@ -1388,7 +1388,7 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                    <TextBlock Text="{Binding GroupLookupError}" Foreground="#FF7B88" FontSize="11" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding GroupLookupError}" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" FontSize="11" TextWrapping="Wrap"/>
                                                 </Border>
 
                                                 <!-- Collapsible Groups Body -->
@@ -1536,10 +1536,10 @@
                                                                     <Border CornerRadius="3" Padding="4,0" Margin="6,0,0,0" VerticalAlignment="Center">
                                                                         <Border.Style>
                                                                             <Style TargetType="Border">
-                                                                                <Setter Property="Background" Value="#1E242D"/>
+                                                                                <Setter Property="Background" Value="{DynamicResource Brush.Tag.Neutral.Bg}"/>
                                                                                 <Style.Triggers>
                                                                                     <DataTrigger Binding="{Binding IsDirect}" Value="True">
-                                                                                        <Setter Property="Background" Value="#122438"/>
+                                                                                        <Setter Property="Background" Value="{DynamicResource Brush.Badge.Info.Bg}"/>
                                                                                     </DataTrigger>
                                                                                 </Style.Triggers>
                                                                             </Style>
@@ -1552,7 +1552,7 @@
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding IsDirect}" Value="True">
                                                                                             <Setter Property="Text" Value="Direct"/>
-                                                                                            <Setter Property="Foreground" Value="#6EC3FF"/>
+                                                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Badge.Info.Fg}"/>
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>
                                                                                 </Style>
@@ -1561,7 +1561,7 @@
                                                                     </Border>
 
                                                                     <!-- Dynamic Tag -->
-                                                                    <Border CornerRadius="3" Background="#281738" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
+                                                                    <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Purple.Bg}" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
                                                                         <Border.Style>
                                                                             <Style TargetType="Border">
                                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -1572,7 +1572,7 @@
                                                                                 </Style.Triggers>
                                                                             </Style>
                                                                         </Border.Style>
-                                                                        <TextBlock Text="Dynamic" FontSize="9.5" FontWeight="SemiBold" Foreground="#D8B4FE"/>
+                                                                        <TextBlock Text="Dynamic" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Purple.Fg.Muted}"/>
                                                                     </Border>
 
                                                                     <!-- AD Synced (clickable to view in AD GroupView) or Cloud Tag -->
@@ -1590,12 +1590,12 @@
                                                                                 </Style.Triggers>
                                                                             </Style>
                                                                         </Button.Style>
-                                                                        <Border CornerRadius="3" Background="#0E282A" Padding="4,0">
-                                                                            <TextBlock Text="AD Synced" FontSize="9.5" FontWeight="SemiBold" Foreground="#5EEAD4"/>
+                                                                        <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Teal.Bg}" Padding="4,0">
+                                                                            <TextBlock Text="AD Synced" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Teal.Fg}"/>
                                                                         </Border>
                                                                     </Button>
 
-                                                                    <Border CornerRadius="3" Background="#1A222D" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
+                                                                    <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Neutral.Bg}" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
                                                                         <Border.Style>
                                                                             <Style TargetType="Border">
                                                                                 <Setter Property="Visibility" Value="Visible"/>
@@ -1686,7 +1686,7 @@
                                                Text="{x:Static res:Glyphs.User}"
                                                FontFamily="Segoe MDL2 Assets"
                                                FontSize="{Binding DataContext.Typography.IconSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                               Foreground="#6EC3FF"
+                                               Foreground="{DynamicResource Brush.Badge.Info.Fg}"
                                                VerticalAlignment="Center"
                                                Margin="0,0,8,0"/>
 
@@ -1717,8 +1717,8 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type cards:EntraUserDivisionPill}">
-                                                <Border CornerRadius="4" Background="#281738" BorderBrush="#6C3BAA" BorderThickness="1" Padding="5,1" Margin="0,0,4,0" ToolTip="{Binding TooltipText}">
-                                                    <TextBlock Text="{Binding Code, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#E9D5FF" TextWrapping="NoWrap"/>
+                                                <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Purple.Bg}" BorderBrush="{DynamicResource Brush.Badge.Purple.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0" ToolTip="{Binding TooltipText}">
+                                                    <TextBlock Text="{Binding Code, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Purple.Fg}" TextWrapping="NoWrap"/>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -1726,7 +1726,7 @@
 
                                     <!-- Status Badges Cluster -->
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
-                                        <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -1737,14 +1737,14 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="Not Found" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="Not Found" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
 
                                         <Border CornerRadius="4" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="#1A222D"/>
-                                                    <Setter Property="BorderBrush" Value="#324054"/>
+                                                    <Setter Property="Background" Value="{DynamicResource Brush.Badge.Neutral.Bg}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Badge.Neutral.Border}"/>
                                                     <Setter Property="BorderThickness" Value="1"/>
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                     <Style.Triggers>
@@ -1752,16 +1752,16 @@
                                                             <Setter Property="Visibility" Value="Collapsed"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsOnPremSynced}" Value="True">
-                                                            <Setter Property="Background" Value="#0E282A"/>
-                                                            <Setter Property="BorderBrush" Value="#1E5B60"/>
+                                                            <Setter Property="Background" Value="{DynamicResource Brush.Badge.Teal.Bg}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Badge.Teal.Border.Strong}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{Binding SyncBadgeText}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#5EEAD4" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="{Binding SyncBadgeText}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Teal.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
 
-                                        <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
+                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -1772,7 +1772,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                            <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
                                     </StackPanel>
 
@@ -1810,7 +1810,7 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="#5CDA89">
+                                            <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Success.Text}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -1872,7 +1872,7 @@
 
                                     <!-- Left Accent Stripe (Blue for User cards) -->
                                     <Border Grid.Column="0"
-                                            Background="#38BDF8"
+                                            Background="{DynamicResource Brush.Stripe.User}"
                                             CornerRadius="10,0,0,10"/>
 
                                     <Grid Grid.Column="1" Margin="14,10">
@@ -1902,7 +1902,7 @@
                                                 <TextBlock Text="{x:Static res:Glyphs.User}"
                                                            FontFamily="Segoe MDL2 Assets"
                                                            FontSize="{Binding DataContext.Typography.IconSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                           Foreground="#6EC3FF"
+                                                           Foreground="{DynamicResource Brush.Badge.Info.Fg}"
                                                            HorizontalAlignment="Center"
                                                            VerticalAlignment="Center"/>
                                             </Border>
@@ -1931,7 +1931,7 @@
                                                                     </Style>
                                                                 </TextBlock.Style>
                                                             </TextBlock>
-                                                            <TextBlock Text=" ✓ Copied UPN" FontSize="11" FontWeight="Bold" Foreground="#5CDA89" VerticalAlignment="Center">
+                                                            <TextBlock Text=" ✓ Copied UPN" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.Success.Text}" VerticalAlignment="Center">
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock">
                                                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -1979,16 +1979,16 @@
                                                                                     <ControlTemplate TargetType="Button">
                                                                                         <Border x:Name="DivPillBorder"
                                                                                                 CornerRadius="4"
-                                                                                                Background="#281738"
-                                                                                                BorderBrush="#6C3BAA"
+                                                                                                Background="{DynamicResource Brush.Badge.Purple.Bg}"
+                                                                                                BorderBrush="{DynamicResource Brush.Badge.Purple.Border}"
                                                                                                 BorderThickness="1"
                                                                                                 Padding="6,2">
                                                                                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                                         </Border>
                                                                                         <ControlTemplate.Triggers>
                                                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                                                <Setter TargetName="DivPillBorder" Property="Background" Value="#361E4D"/>
-                                                                                                <Setter TargetName="DivPillBorder" Property="BorderBrush" Value="#8E54DB"/>
+                                                                                                <Setter TargetName="DivPillBorder" Property="Background" Value="{DynamicResource Brush.Badge.Purple.Hover.Bg}"/>
+                                                                                                <Setter TargetName="DivPillBorder" Property="BorderBrush" Value="{DynamicResource Brush.Badge.Purple.Hover.Border}"/>
                                                                                             </Trigger>
                                                                                         </ControlTemplate.Triggers>
                                                                                     </ControlTemplate>
@@ -1996,7 +1996,7 @@
                                                                             </Setter>
                                                                         </Style>
                                                                     </Button.Style>
-                                                                    <TextBlock Text="{Binding Code, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#E9D5FF" TextWrapping="NoWrap"/>
+                                                                    <TextBlock Text="{Binding Code, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Purple.Fg}" TextWrapping="NoWrap"/>
                                                                 </Button>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
@@ -2006,25 +2006,25 @@
                                                     <Border CornerRadius="4" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
-                                                                <Setter Property="Background" Value="#1A222D"/>
-                                                                <Setter Property="BorderBrush" Value="#324054"/>
+                                                                <Setter Property="Background" Value="{DynamicResource Brush.Badge.Neutral.Bg}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Badge.Neutral.Border}"/>
                                                                 <Setter Property="BorderThickness" Value="1"/>
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding IsFound}" Value="False">
                                                                         <Setter Property="Visibility" Value="Collapsed"/>
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding IsOnPremSynced}" Value="True">
-                                                                        <Setter Property="Background" Value="#0E282A"/>
-                                                                        <Setter Property="BorderBrush" Value="#1E5B60"/>
+                                                                        <Setter Property="Background" Value="{DynamicResource Brush.Badge.Teal.Bg}"/>
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Badge.Teal.Border.Strong}"/>
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="{Binding SyncBadgeText}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#5EEAD4" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="{Binding SyncBadgeText}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Teal.Fg}" TextWrapping="NoWrap"/>
                                                     </Border>
 
                                                     <!-- Enabled / Disabled Badge -->
-                                                    <Border CornerRadius="4" Background="#102E1B" BorderBrush="#257A42" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Success.Bg}" BorderBrush="{DynamicResource Brush.Badge.Success.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -2035,10 +2035,10 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="Enabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="#5CDA89" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="Enabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Success.Text}" TextWrapping="NoWrap"/>
                                                     </Border>
 
-                                                    <Border CornerRadius="4" Background="#3A1418" BorderBrush="#63232A" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Danger.Bg}" BorderBrush="{DynamicResource Brush.Badge.Danger.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -2049,7 +2049,7 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="#FF7B88" TextWrapping="NoWrap"/>
+                                                        <TextBlock Text="Disabled" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" TextWrapping="NoWrap"/>
                                                     </Border>
 
                                                     <!-- View in AD Quick Action -->
@@ -2089,7 +2089,7 @@
 
                                             <!-- Right Header Actions -->
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border CornerRadius="4" Background="#382810" BorderBrush="#5C421A" BorderThickness="1" Padding="5,1" Margin="0,0,6,0">
+                                                <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Warning.Bg}" BorderBrush="{DynamicResource Brush.Badge.Warning.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,6,0">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -2100,7 +2100,7 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                    <TextBlock Text="{Binding RelativeAgeText, StringFormat='searched {0}'}" FontSize="10" Foreground="#FFC069" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding RelativeAgeText, StringFormat='searched {0}'}" FontSize="10" Foreground="{DynamicResource Brush.Badge.Warning.Fg}" VerticalAlignment="Center"/>
                                                 </Border>
 
                                                 <TextBlock Text="{Binding TimeFormatted}"
@@ -2136,7 +2136,7 @@
                                                                 </Style>
                                                             </TextBlock.Style>
                                                         </TextBlock>
-                                                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#5CDA89">
+                                                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Success.Text}">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
                                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -2178,8 +2178,8 @@
 
                                         <!-- 1. Multi-Record User Switcher (collapsible, collapsed by default) -->
                                         <Border Grid.Row="1"
-                                                Background="#141C27"
-                                                BorderBrush="#27364A"
+                                                Background="{DynamicResource Brush.Switcher.Bg}"
+                                                BorderBrush="{DynamicResource Brush.Switcher.Border}"
                                                 BorderThickness="1"
                                                 CornerRadius="6"
                                                 Padding="10,6"
@@ -2215,7 +2215,7 @@
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
 
-                                                        <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="#8BB9E8" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                        <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Brush.Switcher.Fg}" VerticalAlignment="Center" Margin="0,0,7,0">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
                                                                     <Setter Property="Text" Value="&#xE70D;"/>
@@ -2228,7 +2228,7 @@
                                                             </TextBlock.Style>
                                                         </TextBlock>
 
-                                                        <TextBlock Grid.Column="1" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="#8BB9E8" FontWeight="SemiBold" VerticalAlignment="Center">
+                                                        <TextBlock Grid.Column="1" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Switcher.Fg}" FontWeight="SemiBold" VerticalAlignment="Center">
                                                             <Run Text="{Binding MatchedUserCount, Mode=OneWay}"/>
                                                             <Run Text=" Entra user records matched"/>
                                                         </TextBlock>
@@ -2286,8 +2286,8 @@
 
                                         <!-- 3A. Error Box -->
                                         <Border Grid.Row="3"
-                                                Background="#251214"
-                                                BorderBrush="#4B171A"
+                                                Background="{DynamicResource Brush.Panel.Danger.Bg}"
+                                                BorderBrush="{DynamicResource Brush.Panel.Danger.Border}"
                                                 BorderThickness="1"
                                                 CornerRadius="6"
                                                 Padding="10,8">
@@ -2302,7 +2302,7 @@
                                                 </Style>
                                             </Border.Style>
                                             <StackPanel>
-                                                <TextBlock Text="Entra User Not Found or Query Failed" FontWeight="Bold" Foreground="#FF7B88" FontSize="12" Margin="0,0,0,2"/>
+                                                <TextBlock Text="Entra User Not Found or Query Failed" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" FontSize="12" Margin="0,0,0,2"/>
                                                 <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Brush.Text.Muted}" FontSize="11" TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </Border>
@@ -2649,7 +2649,7 @@
                                                         </Button>
                                                     </Grid>
 
-                                                    <Border Background="#251214" BorderBrush="#4B171A" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,6,0,0">
+                                                    <Border Background="{DynamicResource Brush.Panel.Danger.Bg}" BorderBrush="{DynamicResource Brush.Panel.Danger.Border}" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,6,0,0">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -2660,7 +2660,7 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="{Binding LicenseLookupError}" Foreground="#FF7B88" FontSize="11" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding LicenseLookupError}" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" FontSize="11" TextWrapping="Wrap"/>
                                                     </Border>
 
                                                     <StackPanel Margin="0,6,0,0">
@@ -2806,8 +2806,8 @@
                                                                                 </ItemsControl.ItemsPanel>
                                                                                 <ItemsControl.ItemTemplate>
                                                                                     <DataTemplate>
-                                                                                        <Border CornerRadius="3" Background="#102E1B" Padding="5,1" Margin="0,0,4,4">
-                                                                                            <TextBlock Text="{Binding}" FontSize="10" Foreground="#5CDA89"/>
+                                                                                        <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Success.Bg}" Padding="5,1" Margin="0,0,4,4">
+                                                                                            <TextBlock Text="{Binding}" FontSize="10" Foreground="{DynamicResource Brush.Success.Text}"/>
                                                                                         </Border>
                                                                                     </DataTemplate>
                                                                                 </ItemsControl.ItemTemplate>
@@ -2964,7 +2964,7 @@
                                                             </Style>
                                                         </StackPanel.Style>
 
-                                                        <TextBlock Text="{Binding OwnedDevicesLookupError, StringFormat='Owned Devices Error: {0}'}" Foreground="#FF7B88" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4">
+                                                        <TextBlock Text="{Binding OwnedDevicesLookupError, StringFormat='Owned Devices Error: {0}'}" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
                                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -2977,7 +2977,7 @@
                                                             </TextBlock.Style>
                                                         </TextBlock>
 
-                                                        <TextBlock Text="{Binding RegisteredDevicesLookupError, StringFormat='Registered Devices Error: {0}'}" Foreground="#FF7B88" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4">
+                                                        <TextBlock Text="{Binding RegisteredDevicesLookupError, StringFormat='Registered Devices Error: {0}'}" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
                                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -3133,15 +3133,15 @@
                                                                                             CommandParameter="{Binding}"
                                                                                             ToolTip="Open device in Entra Device Search">
                                                                                         <StackPanel Orientation="Horizontal">
-                                                                                            <TextBlock Text="{x:Static res:Glyphs.Computer}" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#6EC3FF" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                                                            <TextBlock Text="{x:Static res:Glyphs.Computer}" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Badge.Info.Fg}" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                                                             <TextBlock Text="{Binding DisplayName}" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold"/>
                                                                                         </StackPanel>
                                                                                     </Button>
-                                                                                    <Border CornerRadius="3" Background="#122438" Padding="4,0" Margin="6,0,0,0">
-                                                                                        <TextBlock Text="{Binding OperatingSystem}" FontSize="9.5" Foreground="#6EC3FF"/>
+                                                                                    <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Info.Bg}" Padding="4,0" Margin="6,0,0,0">
+                                                                                        <TextBlock Text="{Binding OperatingSystem}" FontSize="9.5" Foreground="{DynamicResource Brush.Badge.Info.Fg}"/>
                                                                                     </Border>
-                                                                                    <Border CornerRadius="3" Background="#1C2433" Padding="4,0" Margin="4,0,0,0">
-                                                                                        <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="9.5" Foreground="#A5B4FC"/>
+                                                                                    <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Indigo.Bg}" Padding="4,0" Margin="4,0,0,0">
+                                                                                        <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="9.5" Foreground="{DynamicResource Brush.Badge.Indigo.Fg}"/>
                                                                                     </Border>
                                                                                     <Button Style="{StaticResource InlineLinkButton}"
                                                                                             Command="{Binding ElementName=RootUserCard, Path=DataContext.CopyTextCommand}"
@@ -3227,15 +3227,15 @@
                                                                                             CommandParameter="{Binding}"
                                                                                             ToolTip="Open device in Entra Device Search">
                                                                                         <StackPanel Orientation="Horizontal">
-                                                                                            <TextBlock Text="{x:Static res:Glyphs.Computer}" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#6EC3FF" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                                                            <TextBlock Text="{x:Static res:Glyphs.Computer}" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource Brush.Badge.Info.Fg}" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                                                             <TextBlock Text="{Binding DisplayName}" FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold"/>
                                                                                         </StackPanel>
                                                                                     </Button>
-                                                                                    <Border CornerRadius="3" Background="#122438" Padding="4,0" Margin="6,0,0,0">
-                                                                                        <TextBlock Text="{Binding OperatingSystem}" FontSize="9.5" Foreground="#6EC3FF"/>
+                                                                                    <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Info.Bg}" Padding="4,0" Margin="6,0,0,0">
+                                                                                        <TextBlock Text="{Binding OperatingSystem}" FontSize="9.5" Foreground="{DynamicResource Brush.Badge.Info.Fg}"/>
                                                                                     </Border>
-                                                                                    <Border CornerRadius="3" Background="#1C2433" Padding="4,0" Margin="4,0,0,0">
-                                                                                        <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="9.5" Foreground="#A5B4FC"/>
+                                                                                    <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Indigo.Bg}" Padding="4,0" Margin="4,0,0,0">
+                                                                                        <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="9.5" Foreground="{DynamicResource Brush.Badge.Indigo.Fg}"/>
                                                                                     </Border>
                                                                                     <Button Style="{StaticResource InlineLinkButton}"
                                                                                             Command="{Binding ElementName=RootUserCard, Path=DataContext.CopyTextCommand}"
@@ -3360,7 +3360,7 @@
                                                         </Button>
                                                     </Grid>
 
-                                                    <Border Background="#251214" BorderBrush="#4B171A" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,8,0,0">
+                                                    <Border Background="{DynamicResource Brush.Panel.Danger.Bg}" BorderBrush="{DynamicResource Brush.Panel.Danger.Border}" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,8,0,0">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -3371,7 +3371,7 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="{Binding GroupLookupError}" Foreground="#FF7B88" FontSize="11" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding GroupLookupError}" Foreground="{DynamicResource Brush.Badge.Danger.Fg}" FontSize="11" TextWrapping="Wrap"/>
                                                     </Border>
 
                                                     <StackPanel Margin="0,8,0,0">
@@ -3473,10 +3473,10 @@
                                                                             <Border CornerRadius="3" Padding="4,0" Margin="6,0,0,0" VerticalAlignment="Center">
                                                                                 <Border.Style>
                                                                                     <Style TargetType="Border">
-                                                                                        <Setter Property="Background" Value="#1E242D"/>
+                                                                                        <Setter Property="Background" Value="{DynamicResource Brush.Tag.Neutral.Bg}"/>
                                                                                         <Style.Triggers>
                                                                                             <DataTrigger Binding="{Binding IsDirect}" Value="True">
-                                                                                                <Setter Property="Background" Value="#122438"/>
+                                                                                                <Setter Property="Background" Value="{DynamicResource Brush.Badge.Info.Bg}"/>
                                                                                             </DataTrigger>
                                                                                         </Style.Triggers>
                                                                                     </Style>
@@ -3489,7 +3489,7 @@
                                                                                             <Style.Triggers>
                                                                                                 <DataTrigger Binding="{Binding IsDirect}" Value="True">
                                                                                                     <Setter Property="Text" Value="Direct"/>
-                                                                                                    <Setter Property="Foreground" Value="#6EC3FF"/>
+                                                                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Badge.Info.Fg}"/>
                                                                                                 </DataTrigger>
                                                                                             </Style.Triggers>
                                                                                         </Style>
@@ -3497,7 +3497,7 @@
                                                                                 </TextBlock>
                                                                             </Border>
 
-                                                                            <Border CornerRadius="3" Background="#281738" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
+                                                                            <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Purple.Bg}" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
                                                                                 <Border.Style>
                                                                                     <Style TargetType="Border">
                                                                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -3508,7 +3508,7 @@
                                                                                         </Style.Triggers>
                                                                                     </Style>
                                                                                 </Border.Style>
-                                                                                <TextBlock Text="Dynamic" FontSize="9.5" FontWeight="SemiBold" Foreground="#D8B4FE"/>
+                                                                                <TextBlock Text="Dynamic" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Purple.Fg.Muted}"/>
                                                                             </Border>
 
                                                                             <Button Command="{Binding ElementName=RootUserCard, Path=DataContext.LookupGroupInAdCommand}"
@@ -3525,12 +3525,12 @@
                                                                                         </Style.Triggers>
                                                                                     </Style>
                                                                                 </Button.Style>
-                                                                                <Border CornerRadius="3" Background="#0E282A" Padding="4,0">
-                                                                                    <TextBlock Text="AD Synced" FontSize="9.5" FontWeight="SemiBold" Foreground="#5EEAD4"/>
+                                                                                <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Teal.Bg}" Padding="4,0">
+                                                                                    <TextBlock Text="AD Synced" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Teal.Fg}"/>
                                                                                 </Border>
                                                                             </Button>
 
-                                                                            <Border CornerRadius="3" Background="#1A222D" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
+                                                                            <Border CornerRadius="3" Background="{DynamicResource Brush.Badge.Neutral.Bg}" Padding="4,0" Margin="4,0,0,0" VerticalAlignment="Center">
                                                                                 <Border.Style>
                                                                                     <Style TargetType="Border">
                                                                                         <Setter Property="Visibility" Value="Visible"/>
