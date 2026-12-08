@@ -344,7 +344,7 @@
                                     </TextBlock>
                                 </Grid>
 
-                                <CheckBox x:Name="UsePerViewCheck" Foreground="{DynamicResource Brush.Text.Primary}"
+                                <CheckBox x:Name="UsePerViewCheck"
                                           Content="Enable per-tab search size (override default)" Margin="0,0,0,8"
                                           IsChecked="{Binding UsePerViewOverride, Mode=TwoWay}"/>
 
@@ -504,7 +504,6 @@
                             <StackPanel Grid.Column="1" Margin="16">
                                 <TextBlock Text="Sidebar Navigation" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,12"/>
                                 <CheckBox x:Name="CollapseSidebarByDefaultCheck"
-                                          Foreground="{DynamicResource Brush.Text.Primary}"
                                           Content="Sidebar collapsed by default"
                                           Margin="0,0,0,6"
                                           IsChecked="{Binding CollapseSidebarByDefault, Mode=TwoWay}"/>
@@ -537,7 +536,7 @@
                                             Command="{Binding ResetWindowSizeCommand}"
                                             Style="{StaticResource Button.Rounded.Compact}"/>
                                 </Grid>
-                                <CheckBox Foreground="{DynamicResource Brush.Text.Primary}"
+                                <CheckBox
                                           Content="Remember window size and position"
                                           Margin="0,0,0,6"
                                           IsChecked="{Binding RememberWindowPlacement, Mode=TwoWay}"/>
@@ -560,10 +559,10 @@
                             <Border Grid.Column="0" Background="{DynamicResource CardGradient.Accent}" CornerRadius="12,0,0,12"/>
                             <StackPanel Grid.Column="1" Margin="16">
                                 <TextBlock Text="System Tray" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,12"/>
-                                <CheckBox x:Name="EnableTrayCheck" Foreground="{DynamicResource Brush.Text.Primary}" Content="Enable System Tray Icon" Margin="0,0,0,8" IsChecked="{Binding EnableTrayIcon, Mode=TwoWay}"/>
+                                <CheckBox x:Name="EnableTrayCheck" Content="Enable System Tray Icon" Margin="0,0,0,8" IsChecked="{Binding EnableTrayIcon, Mode=TwoWay}"/>
                                 <StackPanel Visibility="{Binding ElementName=EnableTrayCheck, Path=IsChecked, Converter={StaticResource BoolToVis}}" Margin="0,4,0,0">
-                                    <CheckBox Foreground="{DynamicResource Brush.Text.Primary}" Content="Minimize window to Tray" Margin="24,0,0,8" IsChecked="{Binding MinimizeToTray, Mode=TwoWay}"/>
-                                    <CheckBox Foreground="{DynamicResource Brush.Text.Primary}" Content="Close button (X) minimizes to Tray" Margin="24,0,0,0" IsChecked="{Binding CloseToTray, Mode=TwoWay}"/>
+                                    <CheckBox Content="Minimize window to Tray" Margin="24,0,0,8" IsChecked="{Binding MinimizeToTray, Mode=TwoWay}"/>
+                                    <CheckBox Content="Close button (X) minimizes to Tray" Margin="24,0,0,0" IsChecked="{Binding CloseToTray, Mode=TwoWay}"/>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -579,13 +578,13 @@
                             <Border Grid.Column="0" Background="{DynamicResource CardGradient.Accent}" CornerRadius="12,0,0,12"/>
                             <StackPanel Grid.Column="1" Margin="16">
                                 <TextBlock Text="{x:Static res:Strings.Settings_Mascot_CardTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,12"/>
-                                <CheckBox x:Name="EnableServiceMeowCheck" Foreground="{DynamicResource Brush.Text.Primary}"
+                                <CheckBox x:Name="EnableServiceMeowCheck"
                                           Content="{x:Static res:Strings.Settings_Mascot_EnableCheckbox}" Margin="0,0,0,8"
                                           IsChecked="{Binding EnableServiceMeow, Mode=TwoWay}"/>
                                 <TextBlock Text="{x:Static res:Strings.Settings_Mascot_Description}"
                                            Foreground="{DynamicResource Brush.Text.Muted}" FontSize="11" Margin="24,0,0,0" TextWrapping="Wrap"/>
 
-                                <CheckBox Foreground="{DynamicResource Brush.Text.Primary}"
+                                <CheckBox
                                           Content="Show tips on Home"
                                           Margin="0,14,0,8"
                                           IsChecked="{Binding ShowHomeTips, Mode=TwoWay}"/>
@@ -611,7 +610,7 @@
                             <StackPanel Grid.Column="1" Margin="16">
                                 <TextBlock Text="{x:Static res:Strings.Settings_QuickSearch_CardTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,12"/>
 
-                                <CheckBox x:Name="EnableQuickSearchCheck" Foreground="{DynamicResource Brush.Text.Primary}" 
+                                <CheckBox x:Name="EnableQuickSearchCheck" 
                                           Content="{x:Static res:Strings.Settings_QuickSearch_EnableCheckbox}" Margin="0,0,0,12" 
                                           IsChecked="{Binding EnableQuickSearch, Mode=TwoWay}"/>
 
@@ -674,7 +673,7 @@
                             <StackPanel Grid.Column="1" Margin="16">
                                 <TextBlock Text="Data Management" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,12"/>
                                 <TextBlock Text="Department Data" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,8"/>
-                                <CheckBox Content="Override Default Location" IsChecked="{Binding UseCustomDept}" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,12"/>
+                                <CheckBox Content="Override Default Location" IsChecked="{Binding UseCustomDept}" Margin="0,0,0,12"/>
                                 <Grid Margin="0,0,0,16" Visibility="{Binding UseCustomDept, Converter={StaticResource BoolToVis}}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="80"/>
@@ -705,7 +704,7 @@
                                     </Button>
                                 </Grid>
                                 <TextBlock Text="Links Data" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,8"/>
-                                <CheckBox Content="Override Default Location" IsChecked="{Binding UseCustomLinks}" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,12"/>
+                                <CheckBox Content="Override Default Location" IsChecked="{Binding UseCustomLinks}" Margin="0,0,0,12"/>
                                 <Grid Visibility="{Binding UseCustomLinks, Converter={StaticResource BoolToVis}}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="80"/>
@@ -959,7 +958,7 @@
                             <Border Grid.Column="0" Background="{DynamicResource CardGradient.Accent}" CornerRadius="12,0,0,12"/>
                             <StackPanel Grid.Column="1" Margin="16">
                                 <TextBlock Text="Application Updates" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,12"/>
-                                <CheckBox Foreground="{DynamicResource Brush.Text.Primary}" Content="Opt-in to Pre-Release Channels" IsChecked="{Binding EnablePreReleaseChannel, Mode=TwoWay}" ToolTip="Download preview builds for testing."/>
+                                <CheckBox Content="Opt-in to Pre-Release Channels" IsChecked="{Binding EnablePreReleaseChannel, Mode=TwoWay}" ToolTip="Download preview builds for testing."/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -1051,7 +1050,6 @@
                                 <CheckBox Content="Enable Admin Panel"
                                           IsChecked="{Binding ShowAdminView, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                           Visibility="{Binding HasUnlockedAdmin, Converter={StaticResource BoolToVis}}"
-                                          Foreground="{DynamicResource Brush.Text.Primary}"
                                           Margin="0,20,0,0"/>
                             </StackPanel>
                         </Grid>
@@ -1077,11 +1075,11 @@
 
                                 <!-- JSON Admin -->
                                 <TextBlock Text="JSON Administration" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,8"/>
-                                <CheckBox Foreground="{DynamicResource Brush.Text.Primary}"
+                                <CheckBox
                                           Content="Enable JSON Admin"
                                           IsChecked="{Binding HasUnlockedAdmin, Mode=TwoWay}"
                                           Margin="0,0,0,8"/>
-                                <CheckBox Foreground="{DynamicResource Brush.Text.Primary}"
+                                <CheckBox
                                           Content="Show Admin in Navigation Bar"
                                           IsChecked="{Binding ShowAdminView, Mode=TwoWay}"
                                           IsEnabled="{Binding HasUnlockedAdmin}"
@@ -1089,7 +1087,7 @@
 
                                 <!-- Update Channel Override -->
                                 <TextBlock Text="Update Source Overrides" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" Margin="0,0,0,8"/>
-                                <CheckBox Foreground="{DynamicResource Brush.Text.Primary}"
+                                <CheckBox
                                           Content="Use Internal Testing Sources"
                                           IsChecked="{Binding UseInternalTestingSources, Mode=TwoWay}"
                                           ToolTip="Switches update source feeds to internal test feeds."/>
