@@ -2413,6 +2413,16 @@
                 </Grid>
             </Border>
 
+            <!-- In-flight search indicator: overlays the 8px gap under the search box so layout never shifts;
+                 hit-test off so it never steals clicks -->
+            <ProgressBar Grid.Row="1"
+                         Style="{StaticResource ProgressBar.Search}"
+                         IsIndeterminate="{Binding IsSearching, Mode=OneWay}"
+                         VerticalAlignment="Bottom"
+                         Margin="8,0,8,3"
+                         IsHitTestVisible="False"
+                         Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}"/>
+
             <!-- Row 2: Source Switcher (AD | Entra) + Target Selection Buttons -->
             <Grid Grid.Row="2" Margin="0,0,0,4">
                 <Grid.ColumnDefinitions>
