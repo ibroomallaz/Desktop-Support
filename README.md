@@ -6,7 +6,7 @@
 [![Installer](https://img.shields.io/badge/Installer-WiX%20Toolset%20SDK-orange)](https://wixtoolset.org/)
 [![Organization](https://img.shields.io/badge/Institution-University%20of%20Arizona-0C234B)](https://www.arizona.edu/)
 
-**Desktop Support App (DSA)** is a Windows utility designed specifically for **University of Arizona (UITS Desktop Support)** technicians and IT staff. It unifies quick information lookup, department escalation routing, curated IT links, in-app bug reporting via Microsoft Graph, and team utilities into a single, resilient desktop client.
+**Desktop Support App (DSA)** is a Windows utility designed specifically for **University of Arizona (UITS Desktop Support)** technicians and IT staff. It unifies on-premises AD and Microsoft Entra ID lookups, department escalation routing, curated IT links, in-app bug reporting via Microsoft Graph, and team utilities into a single, resilient desktop client.
 
 ---
 
@@ -34,7 +34,13 @@
   2. **AD Group Members (`members`):** Enumerates all members of a security or distribution group (with ranged retrieval for large groups).
   3. **Department (`dept`):** Looks up a 4-digit department number to display assigned IT support team, manager contact, notes, and file repository path.
   4. **Division (`div`):** Looks up a 4-character division code to find the supporting IT team and its supported divisions.
-- **Formatted Card Export:** Copy clean, standardized text summaries of User, Computer, or Group result cards to the clipboard for support tickets in one click.
+- **Formatted Card Export:** Copy clean, standardized text summaries of User, Computer, Group, or Entra result cards to the clipboard for support tickets in one click.
+
+### ☁️ Microsoft Entra ID Lookups (Microsoft Graph)
+- **Device Search:** Search by device name (prefix) or object/device GUID to view join type (Hybrid Entra Joined, Entra Joined, Entra Registered), OS & version, manufacturer/model, MDM authority (Intune / Exchange), ownership, enabled state, last sign-in, registered owners, and direct vs. inherited group membership.
+- **Computer Type & Division at a Glance:** Device type (Standard, Shared, Classroom, Kiosk, Lab, Loaner, Monitor) and the 4-character division code are derived from `<DIV>-Wrkst-Intune-<Type>` group membership and shown as badges, with the division linking straight to Division Support.
+- **User Search:** Search by UPN, email, name, or NetID (falls back to `onPremisesSamAccountName`) to view job/department details, on-prem sync state, password last changed, extension attributes, license assignments with service plans, owned/registered devices, and group membership.
+- **Delegated Permissions:** Signs in with WAM SSO and requests `Device.Read.All`, `User.Read.All`, and `GroupMember.Read.All`; searches validate the token silently and prompt to sign in only when needed.
 
 ### 💬 In-App Bug Reports & Requests (Microsoft Graph API)
 - **Direct Teams Channel Dispatch:** Technicians can report bugs, submit feedback, or request features directly within the app without leaving their workflow.
@@ -42,7 +48,13 @@
 
 ### ⚡ Global QuickSearch Overlay
 - **Double-Tap Modifier Trigger:** Double-tap a configurable modifier key (default: double-tap `Left Ctrl` within a configurable millisecond threshold) anywhere in Windows to invoke a floating search overlay powered by low-level hooks (`SharpHook`).
-- **Automatic Selection Capture & Inline Results:** Simulates `Ctrl+C` (`EventSimulator`) to capture currently highlighted text from any window, pre-populates the overlay search bar, and lets you target **User**, **Computer**, or **Group** (`1–4` mode menu) to render the full result card directly inside the floating overlay.
+- **Automatic Selection Capture & Inline Results:** Simulates `Ctrl+C` (`EventSimulator`) to capture currently highlighted text from any window, pre-populates the overlay search bar, and renders the full result card directly inside the floating overlay with a progress indicator while searching.
+- **AD or Entra Sources:** Pick the target with the keyboard — `Enter` (User), `Shift+Enter` (Computer), `Ctrl+Enter` (Group, then `1–4` mode menu) for AD; hold `Alt` (or toggle with `Ctrl+E`) to switch to Entra User (`Alt+Enter`) and Entra Device (`Alt+Shift+Enter`). Entra sign-in can be completed inline from the overlay.
+
+### ⚙️ Settings Search, Home Tips & Window Memory
+- **Settings Search:** While on Settings, the main search bar finds any settings card by name or keyword and scrolls to it. The same aliases power deep links (`app://settings/<alias>`, `--mode settings --section <alias>`).
+- **Home Tips:** A rotating "Did you know?" card on Home surfaces features relevant to your current settings, with a **Show me** button that jumps to the matching setting.
+- **Window Placement Memory:** Remembers size, position, and maximized state across launches (clamped to the nearest monitor's work area). **Reset Window Position** in the tray, jump list, or `--reset-window` brings the window back to the primary monitor.
 
 ### 🌐 Network & Domain Awareness
 - **Real-Time Network Detection:** Detects whether the workstation is connected via Cisco Secure Client VPN, Campus Wired (`arizona.edu`), Campus Wi-Fi (`UAWiFi`), or Off-Campus (including restricted networks like `eduroam` and `UAGuest`).
@@ -60,7 +72,7 @@
 
 ### 🎨 Modern Windows Design
 - **UArizona Branding:** Clean, high-contrast interface designed using official University of Arizona Navy (`#0C234B`) and Cardinal Red (`#AB0520`).
-- **System Integration:** Windows 11 backdrop effects (Mica / Acrylic), Windows Jump Lists, and optional system tray minimization.
+- **System Integration:** Windows 11 backdrop effects (Mica / Acrylic), Windows Jump Lists and tray menu shortcuts for User, Computer, Group, and Entra search, and optional system tray minimization.
 
 ---
 
@@ -74,7 +86,7 @@ Desktop Support App is built on modern .NET desktop standards:
 | **UI Framework** | **WPF (XAML)** | Hardware-accelerated presentation layer with strict MVVM. |
 | **Dependency Injection** | `Microsoft.Extensions.DependencyInjection` | Centralized IoC container configured in `ServiceRegistration.cs`. |
 | **Directory Services** | `System.DirectoryServices` / `AccountManagement` | High-speed LDAP `DirectorySearcher` queries against `bluecat.arizona.edu`. |
-| **Authentication & Graph** | `Microsoft.Identity.Client`, `Microsoft.Graph` | MSAL + WAM Broker SSO; Graph API for submitting bug reports and requests to Teams channels. |
+| **Authentication & Graph** | `Microsoft.Identity.Client`, `Microsoft.Graph` | MSAL + WAM Broker SSO; Graph API for Entra ID user/device lookups and for submitting bug reports and requests to Teams channels. |
 | **Global Hooks** | `SharpHook` | Low-level keyboard hook & event simulator for double-tap QuickSearch overlay. |
 | **Tray Integration** | `H.NotifyIcon.Wpf` | System tray notification icon and context menu. |
 | **JSON Serialization** | `Newtonsoft.Json` | Resilient JSON cache reading, writing, and schema versioning. |

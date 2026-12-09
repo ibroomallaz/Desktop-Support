@@ -11,6 +11,7 @@ This document covers operational workflows for maintaining, extending, and relea
 4. [Extending the Application](#4-extending-the-application)
    - [Adding a New View & ViewModel](#adding-a-new-view--viewmodel)
    - [Adding a CLI Command-Line Switch](#adding-a-cli-command-line-switch)
+   - [Adding a Settings Card](#adding-a-settings-card)
    - [Bumping a JSON Schema Version](#bumping-a-json-schema-version)
 
 ---
@@ -134,6 +135,12 @@ When departments, support teams, quick links, or ServiceMeow entries need to be 
    - In [`MainViewModel.cs`](../DSAMVVM/MVVM/ViewModel/MainViewModel.cs), add the navigation command, add a `NavItem` to `NavItems` / `PrimaryNavItems` / `FooterNavItems`, and handle the `AppView` switch case.
 6. **Add DataTemplate Mapping:**
    - In [`App.xaml`](../DSAMVVM/App.xaml), add a `<DataTemplate>` mapping `NewFeatureViewModel` to `NewFeatureView`.
+7. **Optional Entry Points:**
+   - Add a navigation glyph constant to [`Glyphs.cs`](../DSAMVVM/MVVM/View/Resources/Glyphs.cs).
+   - Add a tray menu item in [`TrayIcon.xaml`](../DSAMVVM/MVVM/View/Resources/TrayIcon.xaml) and/or a `JumpTask` in `App.ConfigureJumpList` (with `Strings.resx` title/description), plus a `--mode` case in `MainViewModel.ProcessArgs`.
+
+> [!NOTE]
+> A `Func<TViewModel>` factory is optional. `EntraViewModel` is registered as a plain transient and resolved directly by `MainViewModel`.
 
 ### Adding a CLI Command-Line Switch
 To enable direct routing from Windows Taskbar JumpLists or external shortcuts:
@@ -141,6 +148,14 @@ To enable direct routing from Windows Taskbar JumpLists or external shortcuts:
 2. Read the argument with `GetArgValue(args, "--your-flag")`.
 3. Handle the view switch or parameter update.
 4. If adding to the Windows Taskbar JumpList, add a `JumpTask` in [`App.ConfigureJumpList`](../DSAMVVM/App.xaml.cs#L425).
+5. To target a specific Settings card from `--section`, add the token to that card's `DeepLinkAliases` in [`SettingsSearchCatalog`](../DSAMVVM/Core/Services/Search/SettingsSearchCatalog.cs) rather than hard-coding it in `ResolveSettingsTarget` (card aliases are matched before category tokens).
+
+### Adding a Settings Card
+1. Add the card to [`SettingsView.xaml`](../DSAMVVM/MVVM/View/SettingsView.xaml) with a unique `x:Name` (e.g. `CardNewFeature`).
+2. Add one or more `SettingsSearchEntry` items to [`SettingsSearchCatalog`](../DSAMVVM/Core/Services/Search/SettingsSearchCatalog.cs) with `Category`, `Anchor` = the card's `x:Name`, search `Keywords`, and optional `DeepLinkAliases` (for `--section` and `app://settings/<alias>`). Set `RequiresDevMode` / `RequiresAdminUnlock` for gated cards.
+3. Run the app and open Settings. Check the log for a `SettingsSearch` warning, which means an anchor is missing.
+4. *(Optional)* Add a [`HomeTip`](../DSAMVVM/Core/Models/HomeTip.cs) to [`HomeTipsCatalog`](../DSAMVVM/Core/Services/UI/HomeTipsCatalog.cs) whose `SettingsAnchor` is one of the new `DeepLinkAliases`, with an `IsRelevant` predicate if the tip only applies when the feature is off.
+5. If the card persists new fields in `settings.json`, follow [Bumping a JSON Schema Version](#bumping-a-json-schema-version).
 
 ### Bumping a JSON Schema Version
 When introducing breaking changes to a JSON feed or `settings.json`:

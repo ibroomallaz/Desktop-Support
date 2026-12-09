@@ -256,3 +256,22 @@ public interface IJsonMeta
 | **`Logging`** | [`LoggingSettings`](../DSAMVVM/MVVM/Model/Config/LoggingSettings.cs) | Minimum log level, file retention count, and debug logging toggles. |
 | **`Updates`** | [`UpdateSettings`](../DSAMVVM/MVVM/Model/Config/UpdateSettings.cs) | Pre-release opt-in preferences and update check intervals. |
 | **`QuickSearch`** | [`QuickSearchSettings`](../DSAMVVM/MVVM/Model/Config/QuickSearchSettings.cs) | Global double-tap modifier key (`ModifierKeyCode`, default `VcLeftControl`), tap threshold (`DoubleTapThresholdMs`, default `350`ms, clamped `100`–`1000`ms), and `Enabled` state. |
+
+> [!NOTE]
+> The current settings schema is **`g_SettingsSchema = 5`**. Version 5 added `Ui.Tips` and `Ui.Window` (below). `Ui` also holds `ViewFontSizes` (per-view font overrides), `HasUnlockedAdmin`, `ShowAdminView`, `EnableDevSettings`, and `CollapseSidebarByDefault`. In `settings.json` the Home shortcuts section is serialized as `Ui.Shortcuts`.
+
+### `Ui.Tips` ([`HomeTipsSettings`](../DSAMVVM/MVVM/Model/Config/UI/HomeTipsSettings.cs))
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Enabled` | `bool` | `true` | Shows the rotating tips card on Home (Settings → Appearance → **Show tips on Home**). |
+| `RotationSeconds` | `int` | `12` | Seconds between automatic tip changes, clamped `5`–`120` by `Normalize()`. Not exposed in the Settings UI. |
+
+### `Ui.Window` ([`WindowPlacementSettings`](../DSAMVVM/MVVM/Model/Config/UI/WindowPlacementSettings.cs))
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `RememberPlacement` | `bool` | `true` | Restore the last size/position on launch. When `false` the window opens at the default size (920×600 DIP, minimum 760×560), but placement is still captured. |
+| `NormalLeft` / `NormalTop` / `NormalRight` / `NormalBottom` | `int?` | `null` | Restored (non-maximized) window rectangle in physical pixels, Windows workspace coordinates (`WINDOWPLACEMENT.rcNormalPosition`). `null` or an inverted rectangle means "use defaults". |
+| `IsMaximized` | `bool` | `false` | Whether the window was maximized when last closed. |
+
+> [!NOTE]
+> `Ui.Window` is machine-specific: it is left out of settings export, and import keeps the local value.

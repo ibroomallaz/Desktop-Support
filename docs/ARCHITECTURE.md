@@ -39,7 +39,7 @@ Desktop Support App is a high-performance Windows desktop application built with
 flowchart TD
     subgraph UI["Presentation Layer - WPF MVVM"]
         MainWindow["MainWindow / Shell"]
-        Views["Views: User, Computer, Group, Links, Settings, Admin, About"]
+        Views["Views: Home, User, Computer, Group, Entra, Links, Settings, Admin, About"]
         Overlays["Overlays: QuickSearchOverlayView, FeedbackWindow, Splash"]
         VMs["ViewModels: MainViewModel, HomeViewModel, etc."]
         Tray["TaskbarIcon Tray and JumpList"]
@@ -47,8 +47,8 @@ flowchart TD
 
     subgraph CoreServices["Core and Service Layer"]
         ADServices["Active Directory Services: IADService, ADDetectionService"]
-        GraphServices["Microsoft Graph and Auth: IAuthenticationService, TeamsRoutingService, GraphTeamsService"]
-        SearchHub["Search Services: ISearchService, IQuickSearchService"]
+        GraphServices["Microsoft Graph and Auth: IAuthenticationService, IEntraService, TeamsRoutingService, GraphTeamsService"]
+        SearchHub["Search Services: ISearchService, IQuickSearchService, ISettingsSearchService"]
         NetworkHub["Network and Environment: INetworkDetectionService, IApplicationStateService"]
         Integrations["Integrations and Catalogs: IDepartmentService, IServiceMeowService, ILinksService"]
         UpdateServices["Update Pipeline: IVersionCheckHandler, IUpdaterService, VersionUpdateScheduler"]
@@ -57,7 +57,7 @@ flowchart TD
 
     subgraph External["External Infrastructure and Network"]
         AD["University On-Premises AD - LDAP bluecat.arizona.edu"]
-        GraphAPI["Microsoft Graph API - Teams Channel Messages"]
+        GraphAPI["Microsoft Graph API - Entra users/devices and Teams Channel Messages"]
         MSAuth["Microsoft Identity / MSAL - WAM Broker SSO"]
         BoxCDN["Remote Box CDN - Departments, Links, ServiceMeow, Version JSONs"]
         LocalFS["Local Filesystem - LocalAppData/UArizona/DesktopSupportApp"]
@@ -105,15 +105,15 @@ Desktop-Support/
 │   ├── ServiceRegistration.cs   # Dependency injection container registrations (Core & MVVM)
 │   ├── Core/                    # Domain logic, interfaces, platform utilities, and logging
 │   │   ├── Enums/               # AppView, NetworkConnectionType, SearchTarget, UpdateStatus
-│   │   ├── Formatters/          # Clipboard card formatters for User, Computer, and Group objects
+│   │   ├── Formatters/          # Clipboard card formatters for User, Computer, Group, and Entra objects
 │   │   ├── Interfaces/          # Service contracts divided by functional domain
 │   │   ├── IO/                  # JsonFileCache, RemoteWithBackUpLoader
 │   │   ├── Logging/             # FileLogger, Log abstraction
-│   │   ├── Models/              # Core DTOs, FeedbackPayload, Status items
-│   │   ├── Services/            # Service implementations (AD, Graph/Teams, Search, UI, Updates)
-│   │   └── Utilities/           # ObservableObject, RelayCommand, UiNotify, VersionChecker
+│   │   ├── Models/              # Core DTOs, FeedbackPayload, Status items, HomeTip, SettingsSearchEntry
+│   │   ├── Services/            # Service implementations (AD, Graph/Teams/Entra, Search, UI, Updates)
+│   │   └── Utilities/           # ObservableObject, RelayCommand, AsyncRelayCommand, UiNotify, VersionChecker
 │   ├── MVVM/                    # MVVM presentation layer
-│   │   ├── Model/               # Globals, configuration schemas (UI, Search, Shortcuts, etc.)
+│   │   ├── Model/               # Globals, configuration schemas (UI, Search, Shortcuts, etc.), Entra DTOs (Model/Entra/)
 │   │   ├── Services/            # UI status bus and version check handlers
 │   │   ├── View/                # XAML UserControls (Views, Dialogs, Overlays, Helpers, Resources)
 │   │   └── ViewModel/           # ViewModels for all navigation targets, dialogs, and cards
@@ -173,6 +173,7 @@ DSA intentionally keeps its external dependency footprint lean, relying on offic
 Rather than using a third-party MVVM toolkit, DSA uses two lightweight primitives in [`DSAMVVM/Core/Utilities/`](../DSAMVVM/Core/Utilities/):
 - **[`ObservableObject`](../DSAMVVM/Core/Utilities/ObservableObject.cs):** Base class implementing `INotifyPropertyChanged` with `Set<T>(ref field, value)` and `[CallerMemberName]` support.
 - **[`RelayCommand`](../DSAMVVM/Core/Utilities/RelayCommand.cs):** `ICommand` implementation hooking into `CommandManager.RequerySuggested` for `execute` and `canExecute` delegates.
+- **[`AsyncRelayCommand`](../DSAMVVM/Core/Utilities/AsyncRelayCommand.cs):** `ICommand` for `async` handlers; exceptions are caught and logged rather than escaping through `async void`.
 
 ### ViewModel-First Navigation (`App.xaml` DataTemplates)
 [`MainWindow.xaml`](../DSAMVVM/MainWindow.xaml) hosts a `<ContentControl Content="{Binding CurrentView}" />` governed by [`MainViewModel`](../DSAMVVM/MVVM/ViewModel/MainViewModel.cs). Switching `SelectedView` ([`AppView`](../DSAMVVM/Core/Enums/AppView.cs) enum) updates `CurrentView`, which WPF resolves automatically via implicit `<DataTemplate DataType="{x:Type viewModel:...}">` mappings declared in [`App.xaml`](../DSAMVVM/App.xaml#L17-L44).
@@ -182,12 +183,21 @@ Configured in [`ServiceRegistration.cs`](../DSAMVVM/ServiceRegistration.cs):
 - **Singleton ViewModels:** Retain state throughout the app lifecycle (`MainViewModel`, `HomeViewModel`, `StatusBarViewModel`, `AboutViewModel`, `AdminViewModel`).
 - **Transient ViewModels via Factories:** Resolved lazily via `Func<TViewModel>` delegates (`UserViewModel`, `ComputerViewModel`, `GroupViewModel`, `LinksViewModel`, `QuickSearchOverlayViewModel`, and `EntraViewModel` *(internal auth/Graph diagnostic test harness)*).
 - **Card / History Item ViewModels (`MVVM/ViewModel/Cards/`):** Search results are wrapped in [`UserHistoryItemViewModel`](../DSAMVVM/MVVM/ViewModel/Cards/UserHistoryItemViewModel.cs), [`ComputerHistoryItemViewModel`](../DSAMVVM/MVVM/ViewModel/Cards/ComputerHistoryItemViewModel.cs), and [`GroupHistoryItemViewModel`](../DSAMVVM/MVVM/ViewModel/Cards/GroupHistoryItemViewModel.cs) inside each view's `History` collection.
+- **Entra Card ViewModels:** Entra results use [`EntraHistoryItemViewModel`](../DSAMVVM/MVVM/ViewModel/Cards/EntraHistoryItemViewModel.cs) (devices) and [`EntraUserHistoryItemViewModel`](../DSAMVVM/MVVM/ViewModel/Cards/EntraUserHistoryItemViewModel.cs) (users), both deriving from [`EntraCardItemBase`](../DSAMVVM/MVVM/ViewModel/Cards/EntraCardItemBase.cs) (query, timestamp, relative age, 5-minute staleness flag, expand/remove commands). History is capped at `Globals.g_MaxFeedCap` (50).
 - **Shared Search Contract ([`ISearchableViewModel`](../DSAMVVM/Core/Interfaces/Search/ISearchableViewModel.cs)):** Allows `MainViewModel` to forward queries from the top search bar to the active view via `OnSearchUpdated(SearchContextDTO, ...)`.
 
 ### Global Event & Status Bus
 Decoupled UI notifications and status bar items are propagated via:
 - [`StatusBus`](../DSAMVVM/MVVM/Services/Status/StatusBus.cs): Thread-safe observable collection of active status indicators (network status, update notifications, background sync operations).
 - [`UiNotify`](../DSAMVVM/Core/Utilities/UINotify.cs): Static messaging hub providing unified APIs (`UiNotify.Info`, `UiNotify.Warn`, `UiNotify.Error`, `UiNotify.Success`) to publish status bar messages from anywhere in the codebase.
+
+### Settings Search & Home Tips
+- **Settings Search:** When `SelectedView == AppView.Settings`, `MainViewModel.IsSettingsSearchMode` switches the main search bar to settings search. [`SettingsSearchService`](../DSAMVVM/Core/Services/Search/SettingsSearchService.cs) ranks entries from the static [`SettingsSearchCatalog`](../DSAMVVM/Core/Services/Search/SettingsSearchCatalog.cs) (every search term must match; dev-mode and admin-only entries are hidden unless enabled). Selecting a suggestion calls `SettingsViewModel.SelectCategoryAndAnchor(category, anchor)`, which switches category, scrolls to the card, and highlights it.
+- **Catalog Entries ([`SettingsSearchEntry`](../DSAMVVM/Core/Models/SettingsSearchEntry.cs)):** `Label`, `CardTitle`, `Category`, `Anchor` (the card's `x:Name` in `SettingsView.xaml`), `Keywords`, `ParentHint`, `RequiresDevMode`, `RequiresAdminUnlock`, and `DeepLinkAliases` (used by `--section` and `app://settings/<alias>`). On load, [`SettingsView.xaml.cs`](../DSAMVVM/MVVM/View/SettingsView.xaml.cs) logs a `SettingsSearch` warning for any catalog `Anchor` that does not exist in the view.
+- **Home Tips:** [`HomeTipsCatalog`](../DSAMVVM/Core/Services/UI/HomeTipsCatalog.cs) holds the [`HomeTip`](../DSAMVVM/Core/Models/HomeTip.cs) records (`Title`, `Body`, `Glyph`, optional `SettingsAnchor`, optional `IsRelevant` predicate). `HomeTipsCatalog.ForSettings(settings)` filters out tips that don't apply to the current settings and fills placeholders such as `{QuickSearchKey}`. `HomeViewModel` rotates the tips on a timer (paused on hover), and **Show me** opens `app://settings/<SettingsAnchor>`.
+
+> [!IMPORTANT]
+> **Keep the catalogs in sync:** A catalog `Anchor` must match a card `x:Name` in `SettingsView.xaml`, and a tip's `SettingsAnchor` must be one of the catalog's `DeepLinkAliases`. Otherwise search results and **Show me** buttons go nowhere.
 
 ---
 
@@ -221,6 +231,8 @@ public static class ServiceRegistration
 | [`ISearchService`](../DSAMVVM/Core/Interfaces/Search/ISearchService.cs) | [`SearchService`](../DSAMVVM/Core/Services/Search/SearchService.cs) | Singleton | Aggregates and dispatches search queries to relevant target providers. |
 | [`IQuickSearchService`](../DSAMVVM/Core/Interfaces/Search/IQuickSearchService.cs) | [`QuickSearchService`](../DSAMVVM/Core/Services/Search/QuickSearchService.cs) | Singleton | Global keyboard hook listening for QuickSearch hotkey triggers. |
 | [`IUpdaterService`](../DSAMVVM/Core/Interfaces/Updates/IUpdaterService.cs) | [`UpdaterService`](../DSAMVVM/Core/Services/Updates/UpdaterService.cs) | Singleton | Downloads MSI/bootstrapper installers, checks required .NET runtime, launches quiet install via PowerShell watchdog, and cleans up old temp files. |
+| [`IEntraService`](../DSAMVVM/Core/Interfaces/Graph/IEntraService.cs) | [`EntraService`](../DSAMVVM/Core/Services/Graph/EntraService.cs) | Singleton | Microsoft Graph `/users` and `/devices` lookups for the Entra view and QuickSearch (see [Microsoft Entra ID Lookups](#microsoft-entra-id-lookups-graph)). |
+| [`ISettingsSearchService`](../DSAMVVM/Core/Interfaces/Search/ISettingsSearchService.cs) | [`SettingsSearchService`](../DSAMVVM/Core/Services/Search/SettingsSearchService.cs) | Singleton | Ranked search over the settings card catalog and resolution of settings deep-link aliases. |
 
 ---
 
@@ -242,6 +254,13 @@ The argument parser in [`MainViewModel.ProcessArgs`](../DSAMVVM/MVVM/ViewModel/M
 | `--group-mode` / `--groupmode` | `mim`, `members`, `dept`, `div` | Configures the group search mode (User MIM, Group Members, Department, or Division). |
 | `--section` / `--tab` / `--card` | Categories: `appearance` (`ui`), `data-links` (`links`), `quicksearch` (`search`), `system` (`maintenance`)<br/>Cards: `shortcuts`, `links-mode`, `data`, `tray`, `history`, `font`, `quicksearch`, `updates`, `logs`, `reset` | Navigates to a specific Settings category or scrolls to a specific card anchor via `ResolveSettingsTarget`. |
 | `-updated` | *(flag)* | Relaunch indicator used after an automated update; triggers About view and a success notification. |
+| `--entra-mode` / `--entramode` | `device`, `user` | Used with `--mode entra` to select Entra Device or Entra User search (aliases: `devices`, `computer`, `users`, `person`). |
+| `--reset-window` | *(flag)* | Ignores saved window placement at launch and opens at the default size on the primary monitor; when forwarded to a running instance, moves the window back to the primary monitor. Used by the Jump List and tray **Reset Window Position** entries. |
+
+> [!NOTE]
+> **Settings & Entra Deep-Link Resolution:**
+> - `--section` / `--tab` / `--card` values are resolved by `ResolveSettingsTarget`, which first matches card-level aliases from [`SettingsSearchCatalog`](../DSAMVVM/Core/Services/Search/SettingsSearchCatalog.cs) (`SettingsSearchEntry.DeepLinkAliases`, e.g. `tips`, `window`, `mascot`, `backup`, `import`, `statustests`) and only then falls back to the category tokens listed above. Because of this ordering, `--section quicksearch` opens the QuickSearch card rather than just the category.
+> - The same aliases drive in-app deep links: `app://settings/<alias>` (used by Home tips) and `app://entra/user` / `app://entra/device` (resolved by `ResolveEntraTarget`).
 
 > [!NOTE]
 > **PowerShell vs. `dotnet run` Invocation:**
@@ -260,6 +279,17 @@ DSA incorporates a system-wide QuickSearch feature powered by **SharpHook** (`Ta
 3. **Simulated `Ctrl+C` Selection Capture:** When a valid double-tap is detected, `ExecuteCapture()` backs up the current Windows clipboard text, uses `SharpHook.Simulation.EventSimulator` to release active modifiers and synthesize a `Ctrl+C` keystroke to copy whatever text is highlighted in the foreground application (browser, ticket, chat), and restores the original clipboard contents afterward.
 4. **Inline Overlay Presentation:** The service raises `OnQuickSearchTriggered(string capturedText)`, causing [`App.xaml.cs`](../DSAMVVM/App.xaml.cs#L173) to present [`QuickSearchOverlayView`](../DSAMVVM/MVVM/View/Overlays/QuickSearchOverlayView.xaml) backed by [`QuickSearchOverlayViewModel`](../DSAMVVM/MVVM/ViewModel/Overlays/QuickSearchOverlayViewModel.cs) (which sanitizes and pre-populates captured text up to 30 characters).
 5. **Targeted Inline Lookup & Deep-Linking:** From the overlay, the technician selects **User**, **Computer**, or **Group** (which opens a `1–4` sub-menu for User MIM, AD Group Members, Department Support, or Division Support) to execute the lookup and render the result card (`UserHistoryItemViewModel`, `ComputerHistoryItemViewModel`, or `GroupHistoryItemViewModel`) directly inside the overlay popup, with one-click deep-linking (`OpenInMainAppCommand`) into the main application window.
+6. **AD / Entra Sources, Keyboard Targets & Inline Sign-In:** The overlay supports two sources: on-premises **AD** and **Entra** (Graph). Holding `Alt` temporarily shows the Entra targets and keycaps; `Ctrl+E` toggles the selected source. Key bindings are handled in [`QuickSearchOverlayView.xaml.cs`](../DSAMVVM/MVVM/View/Overlays/QuickSearchOverlayView.xaml.cs) (`OnPreviewKeyDown`):
+
+   | Keys | AD source | Entra source |
+   | :--- | :--- | :--- |
+   | `Enter` | User | Entra User |
+   | `Shift+Enter` | Computer | Entra Device |
+   | `Ctrl+Enter` | Group (then `1`–`4` mode menu) | — |
+   | `Alt+Enter` / `Alt+Shift+Enter` | Entra User / Entra Device (from either source) | |
+   | `Esc` | Close overlay | Close overlay |
+
+   Before an Entra query, the overlay calls `ValidateAuthenticationAsync(EntraService.RequiredDeviceScopes)` silently; if consent or sign-in is needed, it shows an inline prompt (`RequiresEntraAuth`, `SignInAndRetryEntraCommand`) instead of failing. An indeterminate `ProgressBar.Search` bar (bound to `IsSearching`) shows while a lookup runs. The same bar is also shown under the main window search box.
 
 ---
 
@@ -287,6 +317,16 @@ DSA incorporates a system-wide QuickSearch feature powered by **SharpHook** (`Ta
   3. **Campus Wi-Fi (`NetworkConnectionType.CampusWiFi`):** Wireless adapter whose connected SSID (queried via `netsh wlan show interfaces`) is `UAWiFi`. Connections to `eduroam` or `UAGuest` are classified as **Off-Campus** with a warning that Cisco VPN is required for internal access.
   4. **Off-Campus (`NetworkConnectionType.OffCampus`):** Any other physical adapter with a valid non-loopback, non-APIPA IPv4 address.
   5. **Disconnected / APIPA (`NetworkConnectionType.Disconnected`):** No active adapters, or a physical adapter stuck on a `169.254.x.x` self-assigned address (DHCP failure).
+
+### Microsoft Entra ID Lookups (Graph)
+The **Entra** view ([`EntraViewModel`](../DSAMVVM/MVVM/ViewModel/EntraViewModel.cs), `EntraSearchMode.Device` / `User`) and the QuickSearch Entra targets query Microsoft Entra ID through [`EntraService`](../DSAMVVM/Core/Services/Graph/EntraService.cs) ([`IEntraService`](../DSAMVVM/Core/Interfaces/Graph/IEntraService.cs)). [`SearchService`](../DSAMVVM/Core/Services/Search/SearchService.cs) routes `SearchTarget.Entra` to `SearchUsersAsync` or `SearchDevicesAsync` based on the search mode.
+
+- **Delegated Scopes:** `EntraService.RequiredDeviceScopes` = `Device.Read.All`, `User.Read.All`, `GroupMember.Read.All` (requested together with `User.Read` at sign-in). Searches first call `IAuthenticationService.ValidateAuthenticationAsync` silently and prompt for interactive WAM sign-in only when required.
+- **Device Search (`GET /devices`, `$top=25`):** A GUID matches `id` or `deviceId`; any other input uses `startswith(displayName, ...)`. Each result is enriched with `registeredOwners` and with `memberOf` + `transitiveMemberOf` groups (flagged direct vs. inherited, dynamic, and on-prem synced). `trustType` is displayed as Hybrid Entra Joined / Entra Joined / Entra Registered, and `mdmAppId` as Microsoft Intune or Exchange/O365 Mobile.
+- **Computer Type & Division:** [`EntraHistoryItemViewModel`](../DSAMVVM/MVVM/ViewModel/Cards/EntraHistoryItemViewModel.cs) parses `<DIV>-Wrkst-Intune-<Type>` group names to derive the 4-character division code (preferring `-Wrkst-Intune-All`) and the known computer types (`Standard`, `Shared`, `Classroom`, `Kiosk`, `Lab`, `Loaner`, `Monitor`), shown as badges on the Entra and QuickSearch cards and included in the clipboard summary.
+- **User Search (`GET /users`, `$top=25`):** A GUID matches `id`; input containing `@` matches `userPrincipalName` / `mail` (exact or prefix); otherwise it matches `mailNickname` exactly or `userPrincipalName`, `mail`, `displayName`, `givenName`, or `surname` by prefix. If nothing is found, it retries with `onPremisesSamAccountName eq '<NetID>'` using the `ConsistencyLevel: eventual` advanced query header. The top 10 results are enriched with `licenseDetails` (enabled/disabled service plans), owned and registered devices, and direct + transitive groups.
+- **Models & Clipboard:** DTOs live in [`MVVM/Model/Entra/`](../DSAMVVM/MVVM/Model/Entra/) (`EntraDeviceInfo`, `EntraUserInfo`, and related records); [`EntraCardClipboardHelper`](../DSAMVVM/Core/Formatters/EntraCardClipboardHelper.cs) builds the ticket-ready text summaries.
+- **Out of Scope:** The service reads directory objects only. It does not query Intune `managedDevices`, compliance state, BitLocker recovery keys, LAPS passwords, or sign-in logs.
 
 ### Microsoft Graph & Teams In-App Feedback Pipeline
 The application utilizes Microsoft Graph API to enable support technicians to submit bug reports, diagnostic logs, and feature requests directly into internal Microsoft Teams channels without needing external forms:
@@ -352,6 +392,9 @@ Separate from the shared organizational feeds above, per-technician preferences 
 - **Home Screen Shortcuts ([`HomeShortcutsSettings`](../DSAMVVM/MVVM/Model/Config/UI/HomeShortcutsSettings.cs)):** Users can customize, reorder, recolor, add, or remove personal shortcut tiles on the `HomeView` dashboard.
 - **Pinned & Custom Links ([`LinksSettings`](../DSAMVVM/MVVM/Model/Config/UI/LinksSettings.cs)):** Users can filter team links and maintain personal preferences within `LinksView`.
 - **QuickSearch & UI Preferences:** Global hotkey bindings ([`QuickSearchSettings`](../DSAMVVM/MVVM/Model/Config/QuickSearchSettings.cs)), base font scaling ([`FontSettings`](../DSAMVVM/MVVM/Model/Config/UI/FontSettings.cs)), search history retention ([`SearchSettings`](../DSAMVVM/MVVM/Model/Config/UI/SearchSettings.cs)), and system tray behavior ([`TraySettings`](../DSAMVVM/MVVM/Model/Config/UI/TraySettings.cs)).
+- **Home Tips ([`HomeTipsSettings`](../DSAMVVM/MVVM/Model/Config/UI/HomeTipsSettings.cs), `Ui.Tips`):** Enables the rotating Home tips card and sets its rotation interval.
+- **Window Placement ([`WindowPlacementSettings`](../DSAMVVM/MVVM/Model/Config/UI/WindowPlacementSettings.cs), `Ui.Window`):** Persists the restored window rectangle and maximized state, restored by [`WindowPlacementHelper`](../DSAMVVM/MVVM/View/Helpers/WindowPlacementHelper.cs) via Win32 `GetWindowPlacement` / `SetWindowPlacement` and clamped to the nearest monitor's work area. Window placement is left out of settings export, and import keeps the local placement.
+- **Settings Export / Import:** `ISettingsService.ExportAsync` / `ImportAsync` back up and restore `settings.json`; import reports whether the file came from a newer schema (`SettingsImportResult.IsNewerSchema`).
 - **Schema Migration Backup:** If `settings.json` has an older schema version on startup, `SettingsService` backs up the previous file into `settings-legacy\` and clamps/applies defaults via `AppSettings.ApplyDefaultsAndClamp()`.
 
 ---
@@ -412,11 +455,24 @@ Styles and resources are defined modularly in [`DSAMVVM/Theme/`](../DSAMVVM/Them
 - `Colors/Colors.UA.xaml`: Core color brushes.
 - `Controls/`: Control templates for cards, rounded buttons, custom search boxes, scrollbars, and tooltips.
 - `Decor/`: Gradient brushes, window drop shadows, and visual effects.
+- `Colors/Mascot.Palette.xaml`: `Color.Mascot.*` colors for the Home mascot illustration and photo frame.
+- `Controls/Segmented.xaml`: `Segmented.Track` and `Radio.Segment` segmented-control styles used for mode pickers in the Entra, Group, and Admin views.
+- `Controls/CheckBox.xaml`: Implicit app-wide CheckBox style (rounded box, accent fill/tick, indeterminate dash).
+- `Controls/ProgressBar.xaml`: `ProgressBar.Search`, the slim indeterminate sweep used under the main search box and in QuickSearch.
+
+### Code-Side Resources & Layout Helpers
+- [`ButtonAssist`](../DSAMVVM/MVVM/View/Resources/ButtonAssist.cs): Attached properties (`Glyph`, `CornerRadius`, `HoverBackground`, `HoverForeground`, `HoverBorderBrush`, `PressedBackground`) consumed by the button styles in `Controls/Button.Rounded.xaml`.
+- [`ThemeColors`](../DSAMVVM/MVVM/View/Resources/ThemeColors.cs): Brush and color resource keys plus resolvers so C# code references theme tokens instead of hex literals. [`EmailPalette`](../DSAMVVM/Core/Utilities/EmailPalette.cs) is the equivalent for outgoing HTML (CSS hex constants).
+- [`Glyphs`](../DSAMVVM/MVVM/View/Resources/Glyphs.cs): Central Segoe MDL2 glyph constants used by navigation, tray, and cards.
+- [`ResponsiveTileGrid`](../DSAMVVM/MVVM/View/Helpers/ResponsiveTileGrid.cs): Equal-size tile panel whose column count follows the available width (preferring even rows) within `MinTileWidth` / `MaxTileWidth`.
+- [`SpareSpacePanel`](../DSAMVVM/MVVM/View/Helpers/SpareSpacePanel.cs): Two-child vertical panel where the main child is measured first and the optional child (e.g. the Home tip) only gets spare height.
+- [`FitOrHideHost`](../DSAMVVM/MVVM/View/Helpers/FitOrHideHost.cs): Decorator that shows its child only when at least `MinFitHeight` is available and sets `IsRoomy` above `RoomyHeight`.
 
 ### Modern Windows Integration
 - [`WindowBackdropHelper`](../DSAMVVM/MVVM/View/Helpers/WindowBackdropHelper.cs): Applies modern Windows 11 system backdrop effects (Mica / Acrylic) using the DWM API (`DwmSetWindowAttribute`).
 - [`TaskbarOverlayHelper`](../DSAMVVM/MVVM/View/Helpers/TaskbarOverlayHelper.cs): Controls taskbar badge overlays and progress bars.
 - Dynamic typography scaling: [`CardTypography`](../DSAMVVM/MVVM/Model/Config/UI/CardTypography.cs) scales text elements dynamically when the user adjusts base font sizing in Settings.
+- [`WindowPlacementHelper`](../DSAMVVM/MVVM/View/Helpers/WindowPlacementHelper.cs): Restores and captures the main window placement (`Ui.Window`). **Reset Window Position** from the tray, Jump List, or `--reset-window` moves the window to the primary monitor; resets from Settings or the Maximize menu use the window's current monitor (or the primary monitor if the window is off-screen).
 
 ---
 
