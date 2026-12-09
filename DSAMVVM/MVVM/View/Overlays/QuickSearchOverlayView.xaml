@@ -148,6 +148,10 @@
                                 <Trigger Property="IsPressed" Value="True">
                                     <Setter TargetName="Border" Property="Opacity" Value="0.75"/>
                                 </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Border" Property="Opacity" Value="0.4"/>
+                                    <Setter Property="Cursor" Value="Arrow"/>
+                                </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
@@ -179,12 +183,12 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource ButtonGradient.Neutral}"/>
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.Button.Secondary.Hover}"/>
                                     <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Brush.Border.Active}"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource ButtonGradient.Primary}"/>
-                                    <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Brush.Button.Primary.Border}"/>
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.Surface.Pressed}"/>
+                                    <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Brush.Border.Active}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
