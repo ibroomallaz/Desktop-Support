@@ -20,7 +20,7 @@ public sealed record ADStateInfo
         var tooltip = $"Domain Controller: {host}\n" +
                       (string.IsNullOrWhiteSpace(ip) ? "" : $"IP Address: {ip}\n") +
                       $"Latency: {latencyDisplay}\n" +
-                      $"LDAP Port (389): Open\n" +
+                      "LDAP Port (389): Open\n" +
                       (ldapResponding ? "Directory Bind: Verified" : "Directory Bind: Standby");
 
         return new ADStateInfo

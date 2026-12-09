@@ -20,7 +20,7 @@ namespace DSAMVVM.MVVM.View.Renderers.Status
         public static void SetItem(DependencyObject obj, StatusItem value) => obj.SetValue(ItemProperty, value);
         public static StatusItem GetItem(DependencyObject obj) => (StatusItem)obj.GetValue(ItemProperty);
 
-        static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not TextBlock tb) return;
             tb.Inlines.Clear();

@@ -130,7 +130,7 @@ namespace DSAMVVM.MVVM.ViewModel
         public bool IsQuickSearchSelected => SelectedCategory.Category == SettingsCategory.QuickSearch;
         public bool IsDataAndLinksSelected => SelectedCategory.Category == SettingsCategory.DataAndLinks;
         public bool IsSystemAndMaintenanceSelected => SelectedCategory.Category == SettingsCategory.SystemAndMaintenance;
-        public bool IsDeveloperSelected => SelectedCategory?.Category == SettingsCategory.Developer;
+        public bool IsDeveloperSelected => SelectedCategory.Category == SettingsCategory.Developer;
 
         public void SelectCategory(SettingsCategory category)
         {
@@ -518,9 +518,7 @@ namespace DSAMVVM.MVVM.ViewModel
                 if (!Set(ref _rememberWindowPlacement, value)) return;
 
                 var settings = App.Settings;
-                settings.Ui.Window ??= new WindowPlacementSettings();
                 settings.Ui.Window.RememberPlacement = value;
-                _settings.Ui.Window ??= new WindowPlacementSettings();
                 _settings.Ui.Window.RememberPlacement = value;
                 _settingsSvc.RequestSave(settings, Globals.g_SettingsPath);
             }
@@ -836,11 +834,11 @@ namespace DSAMVVM.MVVM.ViewModel
             CloseToTray = _settings.Ui.Tray.CloseToTray;
             _collapseSidebarByDefault = _settings.Ui.CollapseSidebarByDefault;
             OnPropertyChanged(nameof(CollapseSidebarByDefault));
-            _rememberWindowPlacement = _settings.Ui.Window?.RememberPlacement ?? true;
+            _rememberWindowPlacement = _settings.Ui.Window.RememberPlacement;
             OnPropertyChanged(nameof(RememberWindowPlacement));
 
             EnableServiceMeow = _settings.Ui.ServiceMeow.Enabled;
-            ShowHomeTips = _settings.Ui.Tips?.Enabled ?? true;
+            ShowHomeTips = _settings.Ui.Tips.Enabled;
             EnablePreReleaseChannel = _settings.Updates.EnablePreReleaseChannel;
 
             EnableQuickSearch = _settings.QuickSearch.Enabled;
@@ -1131,7 +1129,6 @@ namespace DSAMVVM.MVVM.ViewModel
                 _settings.Ui.Tray.MinimizeToTray = MinimizeToTray;
                 _settings.Ui.Tray.CloseToTray = CloseToTray;
                 _settings.Ui.ServiceMeow.Enabled = EnableServiceMeow;
-                _settings.Ui.Tips ??= new HomeTipsSettings();
                 _settings.Ui.Tips.Enabled = ShowHomeTips;
                 _settings.Updates.EnablePreReleaseChannel = EnablePreReleaseChannel;
 
@@ -1283,19 +1280,6 @@ namespace DSAMVVM.MVVM.ViewModel
             HistorySizeOptions.Add(value);
             HistorySizeOptions.Sort();
             OnPropertyChanged(nameof(HistorySizeOptions));
-        }
-
-        private static void TryFlushPendingSaves(ISettingsService svc)
-        {
-            try
-            {
-                var methodInfo = svc.GetType().GetMethod("FlushPendingSaves", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-                methodInfo?.Invoke(svc, null);
-            }
-            catch
-            {
-                // ignored
-            }
         }
 
         private static string ResolveLogDirCompat(ISettingsService svc, AppSettings s)

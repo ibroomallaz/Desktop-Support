@@ -41,7 +41,12 @@ namespace DSAMVVM.Core.Services.Infrastructure
         public NetworkDetectionService()
         {
             // Debounce reactive network events by 600ms to allow DHCP / adapter negotiation to settle
-            _debounceTimer = new Timer(o => o = RefreshAsync(), null, Timeout.Infinite, Timeout.Infinite);
+            // Timer callbacks already run on the thread pool, so refresh synchronously and never let exceptions escape.
+            _debounceTimer = new Timer(_ =>
+            {
+                try { Refresh(); }
+                catch (Exception ex) { Log.Warn("NetworkService", $"Debounced network refresh failed: {ex.Message}"); }
+            }, null, Timeout.Infinite, Timeout.Infinite);
 
             try
             {

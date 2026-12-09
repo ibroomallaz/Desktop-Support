@@ -332,12 +332,12 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             ToggleExpandCommand = new RelayCommand(_ => IsExpanded = !IsExpanded);
             CopyNetIdCommand = new RelayCommand(_ => CopyNetId());
             CopySummaryCommand = new RelayCommand(_ => CopySummary());
-            CheckAdobeCommand = new RelayCommand(async _ => await CheckAdobeAsync());
+            CheckAdobeCommand = new AsyncRelayCommand(_ => CheckAdobeAsync());
             OpenFileRepoCommand = new RelayCommand(_ => OpenFileRepo());
             ToggleRawLicenseCommand = new RelayCommand(_ => ShowRawLicense = !ShowRawLicense);
-            ToggleMimGroupsCommand = new RelayCommand(async _ => await ToggleMimGroupsAsync());
+            ToggleMimGroupsCommand = new AsyncRelayCommand(_ => ToggleMimGroupsAsync());
             ToggleTeamDetailsCommand = new RelayCommand(_ => ShowTeamDetails = !ShowTeamDetails);
-            RefreshCommand = new RelayCommand(async _ => await RefreshAsync());
+            RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
             NavigateTeamCommand = new RelayCommand(_ =>
             {
                 var deptNum = User?.DepartmentNumber?.Trim();
@@ -367,6 +367,9 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             {
                 var dept = await _deptService.GetDepartmentAsync(User.DepartmentNumber);
                 DepartmentNotes = dept?.Notes;
+                ManagerName = dept?.ManagerName;
+                ManagerNetID = dept?.ManagerNetId;
+                SupportPhone = dept?.SupportPhoneNumber;
                 FileRepoPath = await _deptService.GetFileRepoPathAsync(User.DepartmentNumber);
 
                 var teamName = await _deptService.GetTeamAsync(User.DepartmentNumber);

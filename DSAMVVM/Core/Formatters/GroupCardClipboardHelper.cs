@@ -43,7 +43,7 @@ namespace DSAMVVM.Core.Formatters
                     AppendDivisionSupportDetails(builder, vm);
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException();
+                    throw new ArgumentOutOfRangeException(nameof(vm), vm.Mode, "Unsupported group search mode.");
             }
 
             return builder;

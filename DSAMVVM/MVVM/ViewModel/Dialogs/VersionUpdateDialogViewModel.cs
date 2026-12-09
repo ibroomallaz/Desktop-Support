@@ -89,20 +89,20 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
             // Map manual link if one exists
             ChangeLogUrl = updateInfo.Location?.Trim() ?? string.Empty;
 
-            InstallUpdateCommand = new RelayCommand(_ => HasDownload, _ => ExecuteInstall());
+            InstallUpdateCommand = new AsyncRelayCommand(_ => ExecuteInstallAsync(), _ => HasDownload);
             OpenReleaseNotesCommand = new RelayCommand(
-                _ => NotesButtonEnabled,
                 _ =>
                 {
                     if (!string.IsNullOrWhiteSpace(ChangeLogUrl))
                         OpenUrl(ChangeLogUrl);
                     else if (HasNotesText)
                         RequestFocusNotes?.Invoke();
-                });
-            CloseCommand = new RelayCommand(_ => true, _ => RequestClose?.Invoke());
+                },
+                _ => NotesButtonEnabled);
+            CloseCommand = new RelayCommand(_ => RequestClose?.Invoke());
         }
 
-        private async void ExecuteInstall()
+        private async Task ExecuteInstallAsync()
         {
             //passing the full object
             IsDownloading = true;
@@ -137,20 +137,6 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        private sealed class RelayCommand(Predicate<object?> can, Action<object?> run) : ICommand
-        {
-            private readonly Predicate<object?> _can = can;
-            private readonly Action<object?> _run = run;
-
-            public bool CanExecute(object? p) => _can(p);
-            public void Execute(object? p) => _run(p);
-            public event EventHandler? CanExecuteChanged
-            {
-                add => CommandManager.RequerySuggested += value;
-                remove => CommandManager.RequerySuggested -= value;
-            }
         }
     }
 }

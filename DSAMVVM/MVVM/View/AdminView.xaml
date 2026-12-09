@@ -560,7 +560,6 @@
                                     Width="130" 
                                     Height="28" 
                                     FontSize="11"
-                                    FontWeight="SemiBold"
                                     Style="{DynamicResource Button.Primary}"/>
                         </Grid>
                     </Border>
@@ -693,7 +692,6 @@
                                         Width="95" 
                                         Height="28" 
                                         FontSize="11"
-                                        FontWeight="SemiBold"
                                         Style="{DynamicResource Button.Primary}"/>
                             </StackPanel>
                         </Grid>

@@ -45,7 +45,7 @@ namespace DSAMVVM.Core.Services.Infrastructure
                 {
                     var json = await File.ReadAllTextAsync(path, ct).ConfigureAwait(false);
                     settings = JsonConvert.DeserializeObject<AppSettings>(json) ?? new AppSettings();
-                    Log.Info(Tag, $"LoadAsync: loaded settings ({json?.Length ?? 0} bytes).");
+                    Log.Info(Tag, $"LoadAsync: loaded settings ({json.Length} bytes).");
                 }
                 catch (Exception ex)
                 {

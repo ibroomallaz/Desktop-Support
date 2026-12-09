@@ -1,3 +1,4 @@
+using DSAMVVM.Core.Logging;
 using DSAMVVM.MVVM.Model.Config;
 using SharpHook;
 using SharpHook.Data;
@@ -115,7 +116,15 @@ namespace DSAMVVM.Core.Services.Search
                 }
                 finally
                 {
-                    QuickSearchTriggered?.Invoke(this, capturedText);
+                    try
+                    {
+                        QuickSearchTriggered?.Invoke(this, capturedText);
+                    }
+                    catch (Exception ex)
+                    {
+                        // async void lambda: an escaping exception would crash the process
+                        Log.Error("QuickSearch", $"Failed to open quick search overlay: {ex.Message}", ex);
+                    }
                 }
             }));
         }

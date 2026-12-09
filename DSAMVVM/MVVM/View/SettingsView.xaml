@@ -1016,7 +1016,7 @@
 
                                 <StackPanel Orientation="Horizontal">
                                     <Button Command="{Binding ExportSettingsCommand}" Style="{StaticResource Button.Rounded.Compact}"
-                                            HorizontalAlignment="Left" Margin="0,0,8,0"
+                                            Margin="0,0,8,0"
                                             Content="Export settings…"
                                             ToolTip="Save your applied settings to a JSON file."/>
                                     <Button Command="{Binding ImportSettingsCommand}" Style="{StaticResource Button.Rounded.Compact}"

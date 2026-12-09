@@ -18,7 +18,6 @@ namespace DSAMVVM.MVVM.ViewModel
         private readonly IADService _ad;
         private readonly ISettingsService _settingsSvc;
         private readonly IOutputTextSettingsProvider _notifier;
-        private readonly IDeepLinkRoutingService _linkRouter;
 
         private const string ViewKey = "ComputerView";
 
@@ -62,13 +61,11 @@ namespace DSAMVVM.MVVM.ViewModel
         public ComputerViewModel(
             IADService adService,
             ISettingsService settingsSvc,
-            IOutputTextSettingsProvider notifier,
-            IDeepLinkRoutingService linkRouter)
+            IOutputTextSettingsProvider notifier)
         {
             _ad = adService ?? throw new ArgumentNullException(nameof(adService));
             _settingsSvc = settingsSvc ?? throw new ArgumentNullException(nameof(settingsSvc));
             _notifier = notifier ?? throw new ArgumentNullException(nameof(notifier));
-            _linkRouter = linkRouter ?? throw new ArgumentNullException(nameof(linkRouter));
 
             ClearCommand = new RelayCommand(_ => ClearLog());
             ClearLogCommand = new RelayCommand(_ => ClearLog());
@@ -149,8 +146,7 @@ namespace DSAMVVM.MVVM.ViewModel
                 var entry = new ComputerHistoryItemViewModel(
                     context.Query,
                     comp,
-                    _ad,
-                    _linkRouter)
+                    _ad)
                 {
                     IsExpanded = true
                 };
@@ -175,8 +171,7 @@ namespace DSAMVVM.MVVM.ViewModel
                 var failEntry = new ComputerHistoryItemViewModel(
                     context.Query,
                     new ADComputerInfo { Name = context.Query, Exists = false, ErrorMessage = ex.Message },
-                    _ad,
-                    _linkRouter)
+                    _ad)
                 {
                     IsExpanded = true
                 };

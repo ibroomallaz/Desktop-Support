@@ -75,7 +75,7 @@ namespace DSAMVVM.MVVM.Services.Updates
             await ShowRequiredBlockingAsync(GetPreferredOwner(), minReq, msg, updatePayload);
         }
 
-        public async Task CheckAsync() => await CheckWithResultAsync(false);
+        public async Task CheckAsync() => await CheckWithResultAsync();
 
         public async Task CheckAsync(bool showUpToDatePopup) => await CheckWithResultAsync(showUpToDatePopup);
 
@@ -145,7 +145,7 @@ namespace DSAMVVM.MVVM.Services.Updates
 
             lock (_fetchLock)
             {
-                if (_cached != null && (DateTime.UtcNow - _lastFetchUtc) < _cacheWindow)
+                if (_cached != null && DateTime.UtcNow - _lastFetchUtc < _cacheWindow)
                 {
                     Log.Debug(Cat, "fetch.cache.hit");
                     return _cached;

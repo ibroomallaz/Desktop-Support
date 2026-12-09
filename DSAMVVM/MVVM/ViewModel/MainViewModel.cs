@@ -390,7 +390,7 @@ namespace DSAMVVM.MVVM.ViewModel
             AppView.User => "Search Users...",
             AppView.Computer => "Search Computers...",
             AppView.Group => "Search Groups...",
-            AppView.Entra => EntraVM?.IsUserMode == true ? "Search Entra Users..." : "Search Entra Devices...",
+            AppView.Entra => EntraVM.IsUserMode ? "Search Entra Users..." : "Search Entra Devices...",
             AppView.Admin => "Search Admin...",
             _ => "Select view to search..."
         };
@@ -586,8 +586,8 @@ namespace DSAMVVM.MVVM.ViewModel
             {
                 RestoreWindow();
 
-                string normView = (targetView).Trim();
-                string normQuery = (targetQuery).Trim();
+                string normView = targetView.Trim();
+                string normQuery = targetQuery.Trim();
                 string? viewSubTarget = null;
 
                 // If path delimiters or query string was included in targetView
@@ -622,7 +622,6 @@ namespace DSAMVVM.MVVM.ViewModel
                     "about" or "aboutview" => AppView.About,
                     "settings" or "settingsview" => AppView.Settings,
                     "admin" or "adminview" => AppView.Admin,
-                    "home" or "homeview" => AppView.Home,
                     _ => AppView.Home
                 };
 

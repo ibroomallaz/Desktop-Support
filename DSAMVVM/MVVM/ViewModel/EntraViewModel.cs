@@ -164,7 +164,7 @@ namespace DSAMVVM.MVVM.ViewModel
 
             _authService.AuthenticationStateChanged += OnAuthenticationStateChanged;
 
-            AuthToggleCommand = new RelayCommand(async _ => await ExecuteAuthToggleAsync());
+            AuthToggleCommand = new AsyncRelayCommand(_ => ExecuteAuthToggleAsync());
             ClearCommand = new RelayCommand(_ => ClearLog());
             ClearLogCommand = new RelayCommand(_ => ClearLog());
             CollapseAllCommand = new RelayCommand(_ => CollapseAll());

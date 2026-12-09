@@ -12,6 +12,7 @@ namespace DSAMVVM.Core.Services.Graph
     public class TeamsRoutingService
     {
         private static readonly HttpClient HttpClient = new();
+        private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
         private readonly Dictionary<string, string> _channels = new(StringComparer.OrdinalIgnoreCase);
         public string TeamId { get; private set; } = string.Empty;
 
@@ -67,10 +68,7 @@ namespace DSAMVVM.Core.Services.Graph
                 Log.Info("TeamsRouting", "Fetching dynamic Teams routing configuration from remote storage.");
 
                 string json = await HttpClient.GetStringAsync(url).ConfigureAwait(false);
-                var config = JsonSerializer.Deserialize<TeamsRoutingConfig>(json, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
+                var config = JsonSerializer.Deserialize<TeamsRoutingConfig>(json, JsonOptions);
 
                 if (config != null)
                 {

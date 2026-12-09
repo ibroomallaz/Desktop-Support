@@ -179,7 +179,7 @@ namespace DSAMVVM.MVVM.ViewModel.Overlays
             SelectAdSourceCommand = new RelayCommand(_ => IsEntraSelected = false);
             SelectEntraSourceCommand = new RelayCommand(_ => IsEntraSelected = true);
             ToggleSourceCommand = new RelayCommand(_ => IsEntraSelected = !IsEntraSelected);
-            SignInAndRetryEntraCommand = new RelayCommand(async _ => await SignInAndRetryEntraAsync());
+            SignInAndRetryEntraCommand = new AsyncRelayCommand(_ => SignInAndRetryEntraAsync());
 
             ClearSearchCommand = new RelayCommand(_ =>
             {
@@ -372,7 +372,7 @@ namespace DSAMVVM.MVVM.ViewModel.Overlays
                     var comp = rawData as ADComputerInfo;
                     if (comp is { Exists: true })
                     {
-                        var vm = new ComputerHistoryItemViewModel(query, comp, _adService, _linkRouter);
+                        var vm = new ComputerHistoryItemViewModel(query, comp, _adService);
                         ResultCard = vm;
                     }
                     else

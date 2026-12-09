@@ -120,7 +120,6 @@ namespace DSAMVVM.Core.Services.Infrastructure
         public void Dispose()
         {
             Dispose(true);
-            GC.SuppressFinalize(this);
         }
 
         private void Dispose(bool disposing)

@@ -65,7 +65,7 @@ namespace DSAMVVM.Core.Services.UI
             new("Opens where you left it",
                 "The app remembers its size and position. You can turn this off in Settings.",
                 Glyphs.ChromeRestore, "window",
-                s => s.Ui.Window?.RememberPlacement ?? true),
+                s => s.Ui.Window.RememberPlacement),
             new("More room for results",
                 "Collapse the sidebar with the menu button, or have it start collapsed every time.",
                 Glyphs.GlobalNav, "sidebar"),

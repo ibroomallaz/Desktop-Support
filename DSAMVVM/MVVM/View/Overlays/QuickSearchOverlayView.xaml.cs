@@ -1,4 +1,5 @@
 using DSAMVVM.Core.Enums;
+using DSAMVVM.Core.Logging;
 using DSAMVVM.MVVM.View.Helpers;
 using DSAMVVM.MVVM.ViewModel;
 using DSAMVVM.MVVM.ViewModel.Overlays;
@@ -12,6 +13,8 @@ namespace DSAMVVM.MVVM.View.Overlays
 {
     public partial class QuickSearchOverlayView
     {
+        private const string LogTag = "QuickSearchOverlay";
+
         private readonly QuickSearchOverlayViewModel _viewModel;
         private bool _isClosing;
 
@@ -24,12 +27,12 @@ namespace DSAMVVM.MVVM.View.Overlays
             DataContext = _viewModel;
 
             // Capture all hyperlink clicks in this independent window
-            this.AddHandler(Hyperlink.RequestNavigateEvent, new RequestNavigateEventHandler(OnHyperlinkClicked));
+            AddHandler(Hyperlink.RequestNavigateEvent, new RequestNavigateEventHandler(OnHyperlinkClicked));
 
             // Wire up window actions from the ViewModel
             _viewModel.CloseAction = () =>
             {
-                if (!_isClosing) this.Close();
+                if (!_isClosing) Close();
             };
 
             _viewModel.ReactivateAction = () =>
@@ -43,21 +46,21 @@ namespace DSAMVVM.MVVM.View.Overlays
             // Let the ViewModel sanitize and load the text
             _viewModel.LoadCapturedText(capturedText);
 
-            Loaded += (s, e) =>
+            Loaded += (_, _) =>
             {
                 SearchBox.Focus();
                 SearchBox.CaretIndex = SearchBox.Text.Length;
             };
 
             // Safeguard for window closing
-            this.Closing += (s, e) => _isClosing = true;
+            Closing += (_, _) => _isClosing = true;
 
-            this.Deactivated += (s, e) =>
+            Deactivated += (_, _) =>
             {
                 _viewModel.IsAltHeld = false;
                 if (!_isClosing && !_viewModel.SuppressDeactivateClose)
                 {
-                    this.Close();
+                    Close();
                 }
             };
         }
@@ -70,11 +73,11 @@ namespace DSAMVVM.MVVM.View.Overlays
             string url = e.Uri.OriginalString;
 
             // 1. Send the URL to the router
-            await _viewModel.RouteLinkClickAsync(url);
+            await RunSafeAsync(() => _viewModel.RouteLinkClickAsync(url));
 
             // 2. Wait 50ms for the Main Window to steal focus, then close ourselves
             await Task.Delay(50);
-            if (!_isClosing) this.Close();
+            if (!_isClosing) Close();
         }
 
         // Enables window dragging
@@ -82,13 +85,13 @@ namespace DSAMVVM.MVVM.View.Overlays
         {
             if (e.ChangedButton == MouseButton.Left)
             {
-                this.DragMove();
+                DragMove();
             }
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            Close();
         }
 
         // --- KEYBOARD SHORTCUT ROUTING ---
@@ -194,12 +197,25 @@ namespace DSAMVVM.MVVM.View.Overlays
         private Task TriggerSearchAsync(AppView view)
         {
             var anchor = view == AppView.Group ? BtnGroupTarget : null;
-            return _viewModel.ExecuteInlineSearchAsync(view, anchor);
+            return RunSafeAsync(() => _viewModel.ExecuteInlineSearchAsync(view, anchor));
         }
 
         private Task TriggerEntraSearchAsync(EntraViewModel.EntraSearchMode mode)
         {
-            return _viewModel.ExecuteInlineSearchAsync(AppView.Entra, null, mode);
+            return RunSafeAsync(() => _viewModel.ExecuteInlineSearchAsync(AppView.Entra, null, mode));
+        }
+
+        // Called from async void handlers: exceptions must not escape or they crash the process.
+        private static async Task RunSafeAsync(Func<Task> action)
+        {
+            try
+            {
+                await action();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(LogTag, $"Quick search action failed: {ex.Message}", ex);
+            }
         }
     }
 }

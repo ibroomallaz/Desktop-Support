@@ -541,7 +541,7 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
                 }
             });
             CopySummaryCommand = new RelayCommand(_ => CopySummary());
-            RefreshCommand = new RelayCommand(async _ => await RefreshAsync());
+            RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
             LookupInAdCommand = new RelayCommand(_ =>
             {
                 if (!string.IsNullOrWhiteSpace(NetId))

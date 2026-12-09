@@ -23,7 +23,7 @@ namespace DSAMVVM
             SourceInitialized += (_, _) =>
             {
                 // HWND exists but the window isn't visible yet: restore the saved placement, then chrome.
-                WindowPlacementHelper.Restore(this, App.Settings?.Ui?.Window);
+                WindowPlacementHelper.Restore(this, App.Settings.Ui.Window);
                 ApplyWindowStateChrome();
             };
             SizeChanged += (_, _) => (DataContext as MainViewModel)?.UpdateWindowWidth(ActualWidth);
@@ -36,8 +36,6 @@ namespace DSAMVVM
         private void CaptureWindowPlacement(bool requestSave)
         {
             var settings = App.Settings;
-            if (settings?.Ui is null) return;
-
             WindowPlacementHelper.Capture(this, settings.Ui.Window);
 
             if (requestSave)
@@ -65,7 +63,7 @@ namespace DSAMVVM
                 // Resize border + padded border (SM_CXPADDEDBORDER) ≈ how far a maximized frameless window overhangs.
                 var b = SystemParameters.WindowResizeBorderThickness;
                 double pad = SystemParameters.WindowNonClientFrameThickness.Left - b.Left;
-                if (pad is < 0 or Double.NaN) pad = 0;
+                if (pad is < 0 or double.NaN) pad = 0;
                 RootBorder.Margin = new Thickness(b.Left + pad, b.Top + pad, b.Right + pad, b.Bottom + pad);
                 RootBorder.CornerRadius = new CornerRadius(0);
                 SidebarBorder.CornerRadius = (CornerRadius)FindResource("AppCorner.Sidebar.Maximized");
@@ -202,7 +200,7 @@ namespace DSAMVVM
             }
             else
             {
-                this.WindowState = WindowState.Minimized;
+                WindowState = WindowState.Minimized;
             }
         }
 
@@ -215,7 +213,7 @@ namespace DSAMVVM
             }
             else
             {
-                this.Close();
+                Close();
             }
         }
 

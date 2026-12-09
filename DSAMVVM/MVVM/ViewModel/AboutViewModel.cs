@@ -289,7 +289,7 @@ namespace DSAMVVM.MVVM.ViewModel
                     }
                     finally
                     {
-                        NetApiBufferFree(pBuffer);
+                        _ = NetApiBufferFree(pBuffer);
                     }
                 }
 

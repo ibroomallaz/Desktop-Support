@@ -23,7 +23,6 @@ namespace DSAMVVM.MVVM.ViewModel
         private readonly IDeepLinkRoutingService _linkRouter;
 
         private const string ViewKey = "GroupView";
-        private string? _currentSearchQuery;
 
         // Modern Card Feed History
         public ObservableCollection<GroupHistoryItemViewModel> History { get; } = [];
@@ -113,10 +112,10 @@ namespace DSAMVVM.MVVM.ViewModel
 
         // --- Standard UI State ---
         private string? _error;
-        public string? Error { get => _error; private set { _error = value; OnPropertyChanged(nameof(Error)); } }
+        public string? Error { get => _error; private set { _error = value; OnPropertyChanged(); } }
 
         private bool _isLoading;
-        public bool IsLoading { get => _isLoading; private set { _isLoading = value; OnPropertyChanged(nameof(IsLoading)); } }
+        public bool IsLoading { get => _isLoading; private set { _isLoading = value; OnPropertyChanged(); } }
 
         private double _effectiveFontSize = UiLimits.DefaultFontSize;
         public double EffectiveFontSize
@@ -126,7 +125,7 @@ namespace DSAMVVM.MVVM.ViewModel
             {
                 if (!(Math.Abs(_effectiveFontSize - value) > 0.01)) return;
                 _effectiveFontSize = value;
-                OnPropertyChanged(nameof(EffectiveFontSize));
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(Typography));
             }
         }
@@ -202,7 +201,6 @@ namespace DSAMVVM.MVVM.ViewModel
         public async Task OnSearchUpdated(SearchContextDTO context, ISearchService searchService, SearchTarget target)
         {
             Error = null;
-            _currentSearchQuery = context.Query;
 
             if (string.IsNullOrWhiteSpace(context.Query))
             {

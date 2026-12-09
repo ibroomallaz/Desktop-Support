@@ -125,6 +125,7 @@
 
                             <!-- Dropdown popup -->
                             <Popup x:Name="PART_Popup"
+                                   Grid.Column="0"
                                    Placement="Bottom"
                                    IsOpen="{TemplateBinding IsDropDownOpen}"
                                    AllowsTransparency="True"

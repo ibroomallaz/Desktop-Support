@@ -9,7 +9,7 @@ namespace DSAMVVM.Core.Utilities;
 
 public static class IdentityUtility
 {
-    static string? _cached;
+    private static string? _cached;
 
     // P/Invoke to tap into native Windows Security API (Catches Entra ID Display Names)
     [DllImport("secur32.dll", CharSet = CharSet.Unicode)]

@@ -1,8 +1,8 @@
+using DSAMVVM.Core.Enums;
+using System.Windows.Input;
+
 namespace DSAMVVM.Core.Models
 {
-    using DSAMVVM.Core.Enums;
-    using System.Windows.Input;
-
     /// <summary>
     /// Navigation item model binding navigation view categories to sidebar menu glyphs and commands.
     /// </summary>

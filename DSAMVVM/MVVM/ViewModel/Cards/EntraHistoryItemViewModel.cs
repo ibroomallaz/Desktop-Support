@@ -304,7 +304,7 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
                 }
             });
             CopySummaryCommand = new RelayCommand(_ => CopySummary());
-            RefreshCommand = new RelayCommand(async _ => await RefreshAsync());
+            RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
             LookupInAdCommand = new RelayCommand(_ =>
             {
                 if (!string.IsNullOrWhiteSpace(DeviceName))
@@ -574,7 +574,7 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
 
             foreach (var group in groups)
             {
-                string name = group.DisplayName?.Trim() ?? string.Empty;
+                string name = group.DisplayName.Trim();
                 int idx = name.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
                 if (idx < 0) continue;
 

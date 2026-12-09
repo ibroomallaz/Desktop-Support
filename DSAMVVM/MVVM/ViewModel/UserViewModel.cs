@@ -34,7 +34,7 @@ namespace DSAMVVM.MVVM.ViewModel
             {
                 if (!(Math.Abs(_effectiveFontSize - value) > 0.01)) return;
                 _effectiveFontSize = value;
-                OnPropertyChanged(nameof(EffectiveFontSize));
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(Typography));
             }
         }
@@ -45,21 +45,21 @@ namespace DSAMVVM.MVVM.ViewModel
         public string? Error
         {
             get => _error;
-            private set { _error = value; OnPropertyChanged(nameof(Error)); }
+            private set { _error = value; OnPropertyChanged(); }
         }
 
         private bool _isLoading;
         public bool IsLoading
         {
             get => _isLoading;
-            private set { _isLoading = value; OnPropertyChanged(nameof(IsLoading)); }
+            private set { _isLoading = value; OnPropertyChanged(); }
         }
 
         private bool _isRefreshing;
         public bool IsRefreshing
         {
             get => _isRefreshing;
-            private set { _isRefreshing = value; OnPropertyChanged(nameof(IsRefreshing)); }
+            private set { _isRefreshing = value; OnPropertyChanged(); }
         }
 
         // Commands for modern UI
@@ -86,7 +86,7 @@ namespace DSAMVVM.MVVM.ViewModel
             _linkRouter = linkRouter ?? throw new ArgumentNullException(nameof(linkRouter));
 
             ClearCommand = new RelayCommand(_ => ClearLog());
-            RefreshDeptCommand = new RelayCommand(async _ => await RefreshDepartmentDataAsync());
+            RefreshDeptCommand = new AsyncRelayCommand(_ => RefreshDepartmentDataAsync());
             CollapseAllCommand = new RelayCommand(_ => CollapseAll());
             ExpandAllCommand = new RelayCommand(_ => ExpandAll());
             RemoveHistoryItemCommand = new RelayCommand(param =>

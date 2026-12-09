@@ -12,13 +12,12 @@ namespace DSAMVVM.Core.Services.Integrations
     /// <summary>
     /// Orchestrates administrative CRUD workflows, schema staging, and JSON updates for departments, links, and ServiceMeow data.
     /// </summary>
-    public class AdminService(IDepartmentService deptService, ILinksService linksService, IServiceMeowService? meowService = null) : IAdminService
+    public class AdminService(IDepartmentService deptService, ILinksService linksService) : IAdminService
     {
         private const string Tag = "AdminService";
 
         private readonly IDepartmentService _deptService = deptService ?? throw new ArgumentNullException(nameof(deptService));
         private readonly ILinksService _linksService = linksService ?? throw new ArgumentNullException(nameof(linksService));
-        private readonly IServiceMeowService? _meowService = meowService;
 
         // --- Paths ---
 

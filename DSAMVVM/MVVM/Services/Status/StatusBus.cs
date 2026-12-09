@@ -17,10 +17,8 @@ namespace DSAMVVM.MVVM.Services.Status
         public bool StickyPinsRotation { get; set; } = true;  // stickies pin immediately
         public bool RequeueInterruptedNonSticky { get; set; } = true; // put interrupted item back at front
 
-        // non-sticky FIFO and keyed lookup
+        // non-sticky FIFO
         private readonly List<StatusItem> _queue = [];
-        private readonly Dictionary<string, StatusItem> _byKey =
-            new(StringComparer.OrdinalIgnoreCase);
 
         private readonly DispatcherTimer _timer;
 
@@ -44,8 +42,6 @@ namespace DSAMVVM.MVVM.Services.Status
                     // Stitches the text from all formatting spans into a single plain-text string
                     _appStateService.RecentError = string.Join("", item.Spans.Select(s => s.Text));
                 }
-                if (!string.IsNullOrEmpty(item.Key))
-                    _byKey[item.Key] = item;
 
                 // Resolution: non-sticky with same key as a pinned sticky replaces it now
                 if (Current is { Sticky: true } && !item.Sticky &&
@@ -53,7 +49,6 @@ namespace DSAMVVM.MVVM.Services.Status
                     string.Equals(Current.Key, item.Key, StringComparison.OrdinalIgnoreCase))
                 {
                     StopTimer();
-                    if (!string.IsNullOrEmpty(Current.Key)) _byKey.Remove(Current.Key); // drop old sticky key
                     SetCurrent(item);          // show success/info now
                     StartTimerIfNeeded();      // then continue single-pass queue after dwell
                     return;
@@ -117,8 +112,6 @@ namespace DSAMVVM.MVVM.Services.Status
 
             void OnUi()
             {
-                _byKey.Remove(key);
-
                 // If removing what's on screen, clear it and continue queue
                 if (Current != null && string.Equals(Current.Key, key, StringComparison.OrdinalIgnoreCase))
                 {
@@ -152,7 +145,6 @@ namespace DSAMVVM.MVVM.Services.Status
             {
                 StopTimer();
                 _queue.Clear();
-                _byKey.Clear();
                 SetCurrent(null);
             }
         }

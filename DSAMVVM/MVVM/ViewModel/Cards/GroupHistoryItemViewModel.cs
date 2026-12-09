@@ -246,7 +246,7 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             }
         }
         public bool HasDeptTeam => !string.IsNullOrWhiteSpace(DeptTeamName);
-        public string DeptTeamDisplayName => UserHistoryItemViewModel.FormatMiddleTruncate(DeptTeamName, 24);
+        public string DeptTeamDisplayName => UserHistoryItemViewModel.FormatMiddleTruncate(DeptTeamName);
 
         private string? _deptManagerName;
         public string? DeptManagerName { get => _deptManagerName; private set { _deptManagerName = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasDeptManager)); } }
@@ -346,7 +346,7 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             ToggleExpandCommand = new RelayCommand(_ => IsExpanded = !IsExpanded);
             CopyPrimaryCommand = new RelayCommand(_ => CopyPrimaryToClipboard());
             CopySummaryCommand = new RelayCommand(_ => CopySummary());
-            RefreshCommand = new RelayCommand(async _ => await RefreshAsync());
+            RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
             ToggleTeamDetailsCommand = new RelayCommand(_ => ShowTeamDetails = !ShowTeamDetails);
             OpenFileRepoCommand = new RelayCommand(_ => OpenFileRepo());
             RemoveCommand = new RelayCommand(_ => RemoveRequested?.Invoke(this));

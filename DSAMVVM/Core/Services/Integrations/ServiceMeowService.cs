@@ -216,7 +216,7 @@ namespace DSAMVVM.Core.Services.Integrations
                             // When JSON changes, reconcile image cache (re-download updated images, purge removed images)
                             if (jsonChanged && previousModel != null)
                             {
-                                _ = SyncChangedImagesAsync(previousModel, model, ct);
+                                SyncChangedImages(previousModel, model, ct);
                             }
                         }
                     }
@@ -241,7 +241,7 @@ namespace DSAMVVM.Core.Services.Integrations
             }
         }
 
-        private async Task SyncChangedImagesAsync(ServiceMeowData oldData, ServiceMeowData newData, CancellationToken ct)
+        private void SyncChangedImages(ServiceMeowData oldData, ServiceMeowData newData, CancellationToken ct)
         {
             try
             {
@@ -279,7 +279,7 @@ namespace DSAMVVM.Core.Services.Integrations
             }
             catch (Exception ex)
             {
-                Log.Warn(Tag, $"SyncChangedImagesAsync encountered non-critical error: {ex.Message}");
+                Log.Warn(Tag, $"SyncChangedImages encountered non-critical error: {ex.Message}");
             }
         }
 

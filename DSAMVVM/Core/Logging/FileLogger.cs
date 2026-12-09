@@ -229,7 +229,7 @@ namespace DSAMVVM.Core.Logging
             var datePart = name[4..];
             if (DateTime.TryParseExact(
                     datePart, "yyyyMMdd", CultureInfo.InvariantCulture,
-                    System.Globalization.DateTimeStyles.AssumeUniversal,
+                    DateTimeStyles.AssumeUniversal,
                     out var d))
             {
                 return d.Date;

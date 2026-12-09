@@ -182,7 +182,7 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
             _authService.AuthenticationStateChanged += OnAuthenticationStateChanged;
 
 
-            SubmitCommand = new RelayCommand(async _ => await ExecuteSubmitAsync());
+            SubmitCommand = new AsyncRelayCommand(_ => ExecuteSubmitAsync());
         }
 
         private void OnAuthenticationStateChanged(bool isAuthenticated)

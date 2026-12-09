@@ -11,7 +11,6 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
     public class ComputerHistoryItemViewModel : ObservableObject
     {
         private readonly IADService _adService;
-        private readonly IDeepLinkRoutingService _linkRouter;
 
         public event Action<ComputerHistoryItemViewModel>? RemoveRequested;
 
@@ -127,20 +126,18 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
         public ComputerHistoryItemViewModel(
             string query,
             ADComputerInfo? computer,
-            IADService adService,
-            IDeepLinkRoutingService linkRouter)
+            IADService adService)
         {
             Query = query;
             Timestamp = DateTime.Now;
             _adService = adService ?? throw new ArgumentNullException(nameof(adService));
-            _linkRouter = linkRouter ?? throw new ArgumentNullException(nameof(linkRouter));
 
             Computer = computer;
 
             ToggleExpandCommand = new RelayCommand(_ => IsExpanded = !IsExpanded);
             CopyNameCommand = new RelayCommand(_ => CopyComputerName());
             CopySummaryCommand = new RelayCommand(_ => CopySummary());
-            RefreshCommand = new RelayCommand(async _ => await RefreshAsync());
+            RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
             RemoveCommand = new RelayCommand(_ => RemoveRequested?.Invoke(this));
         }
 
