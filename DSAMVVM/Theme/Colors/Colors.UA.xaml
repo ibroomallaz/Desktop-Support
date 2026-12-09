@@ -98,6 +98,7 @@
     <Color x:Key="Color.Button.Secondary.Hover">#243042</Color>
     <Color x:Key="Color.Danger.Hover">#2A1418</Color>
     <Color x:Key="Color.Danger.Border">#5E252C</Color>
+    <Color x:Key="Color.ScrollBar.Thumb">#4A5466</Color>
 
     <!-- ==== Brush wrappers ==== -->
     <SolidColorBrush x:Key="Brush.Surface"         Color="{DynamicResource Color.Surface.0}"/>
@@ -189,6 +190,9 @@
     <SolidColorBrush x:Key="Brush.Button.Secondary.Hover"  Color="{DynamicResource Color.Button.Secondary.Hover}"/>
     <SolidColorBrush x:Key="Brush.Danger.Hover"            Color="{DynamicResource Color.Danger.Hover}"/>
     <SolidColorBrush x:Key="Brush.Danger.Border"           Color="{DynamicResource Color.Danger.Border}"/>
+    <!-- window/dialog close hover = UA accent red -->
+    <SolidColorBrush x:Key="Brush.Chrome.Close.Hover"      Color="{DynamicResource Color.Accent.Red}"/>
+    <SolidColorBrush x:Key="Brush.ScrollBar.Thumb"         Color="{DynamicResource Color.ScrollBar.Thumb}"/>
 
     <!-- ==== Backward-compatibility aliases ==== -->
     <!-- Accent Copper / Blue -->

@@ -275,8 +275,7 @@
                                                                     Content="✕" 
                                                                     Command="{Binding DataContext.RemoveDivisionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
                                                                     CommandParameter="{Binding}"
-                                                                    Style="{DynamicResource Button.Rounded.Small}"
-                                                                    Foreground="{DynamicResource Brush.Text.Muted}"
+                                                                    Style="{DynamicResource Button.Rounded.Small.Danger}"
                                                                     Width="18" Height="18" Margin="4,0,0,0"/>
                                                         </Grid>
                                                     </DataTemplate>
@@ -656,8 +655,7 @@
                                                         Width="20" 
                                                         Height="20" 
                                                         VerticalAlignment="Top"
-                                                        Style="{DynamicResource Button.Rounded.Small}"
-                                                        Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                        Style="{DynamicResource Button.Rounded.Small.Danger}"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

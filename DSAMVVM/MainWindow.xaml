@@ -190,7 +190,7 @@
                             </Button.ContextMenu>
                         </Button>
 
-                        <Button Style="{StaticResource Button.Rounded.Small}"
+                        <Button Style="{StaticResource Button.Rounded.Small.Close}"
                                 Content="{x:Static res:Glyphs.ChromeClose}"
                                 FontFamily="Segoe MDL2 Assets"
                                 ToolTip="Close"

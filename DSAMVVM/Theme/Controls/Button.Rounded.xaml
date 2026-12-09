@@ -85,7 +85,11 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <!-- small template (window chrome / dialog close; unchanged for now) -->
+    <!--
+        Small chrome template (title-bar buttons, dialog close, inline remove).
+        Transparent at rest; hover/pressed colours come from ButtonAssist so the
+        Close / Danger variants below are pure setters. Press keeps the UA red sweep + glow.
+    -->
     <ControlTemplate x:Key="Tpl.Button.Rounded.Small" TargetType="Button">
         <Border x:Name="Root"
                 SnapsToDevicePixels="True"
@@ -105,19 +109,22 @@
         </Border>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Root" Property="Background" Value="{DynamicResource ButtonGradient.Neutral}"/>
-                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
+                <Setter TargetName="Root" Property="Background"
+                        Value="{Binding (res:ButtonAssist.HoverBackground), RelativeSource={RelativeSource TemplatedParent}}"/>
+                <Setter Property="Foreground"
+                        Value="{Binding (res:ButtonAssist.HoverForeground), RelativeSource={RelativeSource Self}}"/>
             </Trigger>
+            <!-- pressed: UA red sweep + glow -->
             <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Root" Property="Background" Value="{DynamicResource ButtonGradient.Primary}"/>
+                <Setter TargetName="Root" Property="Background"
+                        Value="{Binding (res:ButtonAssist.PressedBackground), RelativeSource={RelativeSource TemplatedParent}}"/>
                 <Setter TargetName="Root" Property="Effect" Value="{StaticResource Fx.ActiveGlow}"/>
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
             </Trigger>
+            <!-- disabled: dimmed, never invisible -->
             <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.Surface.Pressed}"/>
+                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
                 <Setter TargetName="Root" Property="Effect" Value="{x:Null}"/>
-                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}"/>
-                <Setter TargetName="ContentHost" Property="Opacity" Value="1"/>
                 <Setter Property="Cursor" Value="Arrow"/>
             </Trigger>
         </ControlTemplate.Triggers>
@@ -175,18 +182,14 @@
     -->
     <Style x:Key="Button.Rounded.Compact" TargetType="Button" BasedOn="{StaticResource Button.Rounded}">
         <Setter Property="Height" Value="28"/>
-        <Setter Property="MinHeight" Value="28"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="Padding" Value="12,0"/>
-        <Setter Property="FontSize" Value="12"/>
     </Style>
 
     <Style x:Key="Button.Rounded.Compact.Danger" TargetType="Button" BasedOn="{StaticResource Button.Danger}">
         <Setter Property="Height" Value="28"/>
-        <Setter Property="MinHeight" Value="28"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="Padding" Value="12,0"/>
-        <Setter Property="FontSize" Value="12"/>
     </Style>
 
     <!-- Square icon-only compact button (content = MDL2 glyph text) -->
@@ -287,7 +290,26 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Tag" Value="{StaticResource Button.Rounded.Small.CornerRadius}"/>
+        <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Ghost.Hover}"/>
+        <Setter Property="res:ButtonAssist.HoverForeground" Value="{DynamicResource Brush.Text.OnAccent}"/>
+        <Setter Property="res:ButtonAssist.PressedBackground" Value="{DynamicResource ButtonGradient.Primary}"/>
         <Setter Property="Template" Value="{StaticResource Tpl.Button.Rounded.Small}"/>
+    </Style>
+
+    <!-- Window / dialog close: solid UA red on hover -->
+    <Style x:Key="Button.Rounded.Small.Close" TargetType="Button" BasedOn="{StaticResource Button.Rounded.Small}">
+        <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Chrome.Close.Hover}"/>
+    </Style>
+
+    <!-- Tiny inline remove (×) buttons: muted at rest, red tint on hover -->
+    <CornerRadius x:Key="Button.Rounded.Small.Danger.CornerRadius">4</CornerRadius>
+    <Style x:Key="Button.Rounded.Small.Danger" TargetType="Button" BasedOn="{StaticResource Button.Rounded.Small}">
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
+        <Setter Property="Tag" Value="{StaticResource Button.Rounded.Small.Danger.CornerRadius}"/>
+        <Setter Property="res:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Danger.Ghost.Hover}"/>
+        <Setter Property="res:ButtonAssist.HoverForeground" Value="{DynamicResource Brush.Accent.Red.Light}"/>
     </Style>
 
 </ResourceDictionary>

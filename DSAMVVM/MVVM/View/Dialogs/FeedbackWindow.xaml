@@ -147,7 +147,7 @@
                             Margin="0"
                             ToolTip="Close"
                             Click="Cancel_Click"
-                            Style="{DynamicResource Button.Rounded.Small}"/>
+                            Style="{DynamicResource Button.Rounded.Small.Close}"/>
                 </Grid>
             </Border>
 

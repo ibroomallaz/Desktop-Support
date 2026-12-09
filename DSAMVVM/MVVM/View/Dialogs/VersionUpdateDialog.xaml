@@ -109,7 +109,7 @@
                             ToolTip="Close"
                             Command="{Binding CloseCommand}"
                             IsEnabled="{Binding IsNotDownloading}"
-                            Style="{DynamicResource Button.Rounded.Small}"/>
+                            Style="{DynamicResource Button.Rounded.Small.Close}"/>
                 </Grid>
             </Border>
 
