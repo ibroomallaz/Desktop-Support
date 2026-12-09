@@ -53,6 +53,7 @@ namespace DSAMVVM.Core.Services.Graph
 
         /// <summary>
         /// Transmits a formatted message payload to a specified Teams channel.
+        /// Failures are logged and rethrown so the caller can tell the user why the post was rejected.
         /// </summary>
         public static async Task<Microsoft.Graph.Models.ChatMessage?> PostMessageAsync(GraphServiceClient graphClient, ITeamsMessagePayload payload)
         {
@@ -71,10 +72,15 @@ namespace DSAMVVM.Core.Services.Graph
                 var createdMessage = await graphClient.Teams[payload.TeamId].Channels[payload.ChannelId].Messages.PostAsync(chatMessage);
                 return createdMessage;
             }
+            catch (Microsoft.Graph.Models.ODataErrors.ODataError ex)
+            {
+                Log.Error("GraphTeamsService", $"TEAMS POST ERROR: Graph rejected post to channel {payload.ChannelId}: [{ex.ResponseStatusCode}] {ex.Error?.Code} - {ex.Error?.Message}", ex);
+                throw;
+            }
             catch (Exception ex)
             {
                 Log.Error("GraphTeamsService", $"TEAMS POST ERROR: Failed to post message to channel {payload.ChannelId}.", ex);
-                return null;
+                throw;
             }
         }
     }

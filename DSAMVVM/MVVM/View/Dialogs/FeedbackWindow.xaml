@@ -151,10 +151,21 @@
                 </Grid>
             </Border>
 
+            <!-- In-flight submit indicator: sits in the 16px gap under the title bar so layout never shifts;
+                 hit-test off so it never steals clicks -->
+            <ProgressBar Grid.Row="1"
+                         Style="{StaticResource ProgressBar.Search}"
+                         IsIndeterminate="{Binding IsSubmitting, Mode=OneWay}"
+                         VerticalAlignment="Top"
+                         Margin="16,6,16,0"
+                         IsHitTestVisible="False"
+                         Visibility="{Binding IsSubmitting, Converter={StaticResource BoolToVis}}"/>
+
             <!-- Content Body -->
             <Grid Grid.Row="1" Margin="16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
@@ -334,8 +345,66 @@
                     </Grid>
                 </Border>
 
+                <!-- Submission error banner (status-bar error colors); the card is star-sized so it
+                     shrinks to make room and the window keeps its fixed size -->
+                <Border Grid.Row="1"
+                        Margin="0,12,0,0"
+                        Padding="12,8,6,8"
+                        CornerRadius="8"
+                        BorderThickness="1"
+                        Background="{DynamicResource Brush.Status.Error.Bg}"
+                        BorderBrush="{DynamicResource Brush.Status.Error.Border}"
+                        SnapsToDevicePixels="True"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="{x:Static res:Glyphs.Warning}"
+                                   FontFamily="Segoe MDL2 Assets"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource Brush.Status.Error.Icon}"
+                                   VerticalAlignment="Top"
+                                   Margin="0,2,10,0"/>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding ErrorMessage}"
+                                   TextWrapping="Wrap"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Brush.Text.Primary}"
+                                   VerticalAlignment="Center"/>
+
+                        <Button Grid.Column="2"
+                                Content="{x:Static res:Glyphs.Dismiss}"
+                                FontFamily="Segoe MDL2 Assets"
+                                FontSize="10"
+                                Width="24" Height="24"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Top"
+                                ToolTip="Dismiss"
+                                Command="{Binding DismissErrorCommand}"
+                                Style="{DynamicResource Button.Rounded.Small.Danger}"/>
+
+                        <Button Grid.Row="1" Grid.Column="1"
+                                Content="Switch account"
+                                HorizontalAlignment="Left"
+                                Margin="0,8,0,0"
+                                Command="{Binding SwitchAccountCommand}"
+                                Visibility="{Binding IsAccountError, Converter={StaticResource BoolToVis}}"
+                                Style="{DynamicResource Button.Rounded.Compact}"/>
+                    </Grid>
+                </Border>
+
                 <!-- Footer Action Buttons -->
-                <StackPanel Grid.Row="1"
+                <StackPanel Grid.Row="2"
                             Orientation="Horizontal"
                             HorizontalAlignment="Right"
                             Margin="0,14,0,0">

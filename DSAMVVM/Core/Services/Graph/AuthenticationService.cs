@@ -175,7 +175,7 @@ namespace DSAMVVM.Core.Services.Graph
         /// <summary>
         /// Initiates an interactive token acquisition flow via WAM broker or browser SSO.
         /// </summary>
-        public async Task<string> AcquireTokenInteractiveAsync(string[] scopes, IntPtr? parentWindowHandle = null)
+        public async Task<string> AcquireTokenInteractiveAsync(string[] scopes, IntPtr? parentWindowHandle = null, bool forceAccountPicker = false)
         {
             IntPtr windowHandle = parentWindowHandle ?? IntPtr.Zero;
             Window? activeWindow = null;
@@ -269,6 +269,11 @@ namespace DSAMVVM.Core.Services.Graph
                 if (windowHandle != IntPtr.Zero)
                 {
                     interactiveBuilder = interactiveBuilder.WithParentActivityOrWindow(windowHandle);
+                }
+
+                if (forceAccountPicker)
+                {
+                    interactiveBuilder = interactiveBuilder.WithPrompt(Prompt.SelectAccount);
                 }
 
                 var result = await interactiveBuilder.ExecuteAsync(CancellationToken.None);

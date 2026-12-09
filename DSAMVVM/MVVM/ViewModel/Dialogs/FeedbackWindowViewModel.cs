@@ -1,12 +1,16 @@
-﻿using DSAMVVM.Core.Models;
+﻿using DSAMVVM.Core.Logging;
+using DSAMVVM.Core.Models;
 using DSAMVVM.Core.Services.Graph;
 using DSAMVVM.Core.Utilities;
 using DSAMVVM.MVVM.Model;
 using Microsoft.Graph;
+using Microsoft.Graph.Models.ODataErrors;
+using Microsoft.Identity.Client;
 using Microsoft.Kiota.Abstractions.Authentication;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Net;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
@@ -14,12 +18,17 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
 {
     public sealed class FeedbackWindowViewModel : INotifyPropertyChanged
     {
+        private const string LogTag = "Feedback";
+
         private readonly IAuthenticationService _authService;
         private readonly TeamsRoutingService _routingService;
         private readonly IApplicationStateService _appStateService;
 
         private int _selectedFeedbackIndex;
         private bool _isAuthenticated;
+        private bool _isSubmitting;
+        private string? _errorMessage;
+        private bool _isAccountError;
 
         // Backing fields for dynamic UI input binding
         private string _bugRequestText = string.Empty;
@@ -37,6 +46,36 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
 
         public event EventHandler<bool>? RequestClose;
         public ICommand SubmitCommand { get; }
+        public ICommand SwitchAccountCommand { get; }
+        public ICommand DismissErrorCommand { get; }
+
+        // Inline error banner text; null hides the banner
+        public string? ErrorMessage
+        {
+            get => _errorMessage;
+            private set
+            {
+                if (_errorMessage == value) return;
+                _errorMessage = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasError));
+            }
+        }
+
+        public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
+
+        // True when the failure points at the signed-in account (no Teams license, not a team member,
+        // missing routing roles), which shows the "Switch account" action in the banner
+        public bool IsAccountError
+        {
+            get => _isAccountError;
+            private set
+            {
+                if (_isAccountError == value) return;
+                _isAccountError = value;
+                OnPropertyChanged();
+            }
+        }
 
         public bool IsAuthenticated
         {
@@ -51,7 +90,21 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
             }
         }
 
-        public string SubmitButtonText => IsAuthenticated ? "Submit" : "Sign-In";
+        // True while a sign-in or Graph post is in flight; drives the progress bar and blocks re-submits
+        public bool IsSubmitting
+        {
+            get => _isSubmitting;
+            private set
+            {
+                if (_isSubmitting == value) return;
+                _isSubmitting = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SubmitButtonText));
+                OnPropertyChanged(nameof(CanSubmit));
+            }
+        }
+
+        public string SubmitButtonText => IsSubmitting ? "Submitting…" : IsAuthenticated ? "Submit" : "Sign-In";
 
         // Controls active UI state and triggers visibility re-evaluation upon change
         public int SelectedFeedbackIndex
@@ -152,6 +205,7 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
         {
             get
             {
+                if (IsSubmitting) return false;
                 if (!IsAuthenticated) return true;
 
                 return SelectedFeedbackIndex switch
@@ -183,6 +237,88 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
 
 
             SubmitCommand = new AsyncRelayCommand(_ => ExecuteSubmitAsync());
+            SwitchAccountCommand = new AsyncRelayCommand(_ => ExecuteSwitchAccountAsync(), _ => !IsSubmitting);
+            DismissErrorCommand = new RelayCommand(_ => ClearError());
+        }
+
+        private void ShowError(string message, bool isAccountError = false)
+        {
+            IsAccountError = isAccountError;
+            ErrorMessage = message;
+        }
+
+        private void ClearError()
+        {
+            ErrorMessage = null;
+            IsAccountError = false;
+        }
+
+        // Signs out the current (wrong) account and immediately prompts for a different one
+        private async Task ExecuteSwitchAccountAsync()
+        {
+            if (IsSubmitting) return;
+
+            ClearError();
+            IsSubmitting = true;
+            try
+            {
+                await _authService.SignOutAsync();
+                string[] authScopes = ["User.Read", "ChannelMessage.Send"];
+                await _authService.AcquireTokenInteractiveAsync(authScopes, forceAccountPicker: true);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(LogTag, $"Switch account failed: {ex.Message}");
+                if (!IsUserCancellation(ex))
+                {
+                    ShowError(DescribeSignInFailure(ex));
+                }
+            }
+            finally
+            {
+                IsSubmitting = false;
+            }
+        }
+
+        private string CurrentAccountLabel =>
+            string.IsNullOrWhiteSpace(_authService.CurrentAccountUpn) ? "this account" : _authService.CurrentAccountUpn;
+
+        private static bool IsUserCancellation(Exception ex) =>
+            ex is OperationCanceledException
+            || ex is MsalClientException { ErrorCode: MsalError.AuthenticationCanceledError };
+
+        private static string DescribeSignInFailure(Exception ex) => ex switch
+        {
+            TimeoutException => "Sign-in timed out. Finish signing in within 3 minutes, or try again.",
+            MsalException msal => $"Sign-in failed ({msal.ErrorCode}). Try again, or sign in with a different account.",
+            _ => $"Sign-in failed: {ex.Message}"
+        };
+
+        // Maps a failed Teams post to a message the technician can act on
+        private (string Message, bool IsAccountError) DescribePostFailure(Exception ex)
+        {
+            switch (ex)
+            {
+                case ODataError { ResponseStatusCode: 401 or 403 or 404 } odata:
+                    Log.Warn(LogTag, $"Teams post rejected for {CurrentAccountLabel}: [{odata.ResponseStatusCode}] {odata.Error?.Code} - {odata.Error?.Message}");
+                    return ($"Teams rejected the post from {CurrentAccountLabel}. This account may not have a Teams license " +
+                            "or may not be a member of the support team. Switch to your licensed NetID account and try again.", true);
+
+                case ODataError { ResponseStatusCode: 429 }:
+                    return ("Teams is throttling requests right now. Wait a minute and try again.", false);
+
+                case ODataError odata:
+                    return ($"Teams couldn't accept the post ({odata.Error?.Code ?? odata.ResponseStatusCode.ToString()}). Try again in a moment.", false);
+
+                case MsalException or TimeoutException:
+                    return IsUserCancellation(ex) ? ("Sign-in was cancelled.", false) : (DescribeSignInFailure(ex), false);
+
+                case HttpRequestException:
+                    return ("Couldn't reach Microsoft Teams. Check your network connection and try again.", false);
+
+                default:
+                    return ($"Submission failed: {ex.Message}", false);
+            }
         }
 
         private void OnAuthenticationStateChanged(bool isAuthenticated)
@@ -227,6 +363,30 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
         {
             Debug.WriteLine("[FEEDBACK-DEBUG] ExecuteSubmitAsync command triggered.");
 
+            // Ignore re-entry (e.g. double-click) while a sign-in or post is already in flight
+            if (IsSubmitting) return;
+
+            // Must run before IsSubmitting is set, since CanSubmit returns false while submitting
+            if (!CanSubmit)
+            {
+                Debug.WriteLine("[FEEDBACK-DEBUG] Execution aborted. CanSubmit returned false.");
+                return;
+            }
+
+            ClearError();
+            IsSubmitting = true;
+            try
+            {
+                await SubmitCoreAsync();
+            }
+            finally
+            {
+                IsSubmitting = false;
+            }
+        }
+
+        private async Task SubmitCoreAsync()
+        {
             if (!IsAuthenticated)
             {
                 try
@@ -239,15 +399,11 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
                 catch (Exception ex)
                 {
                     Debug.WriteLine($"[FEEDBACK-DEBUG] Auth Exception: {ex}");
+                    if (!IsUserCancellation(ex))
+                    {
+                        ShowError(DescribeSignInFailure(ex));
+                    }
                 }
-                return;
-            }
-
-
-
-            if (!CanSubmit)
-            {
-                Debug.WriteLine("[FEEDBACK-DEBUG] Execution aborted. CanSubmit returned false.");
                 return;
             }
 
@@ -336,15 +492,26 @@ namespace DSAMVVM.MVVM.ViewModel.Dialogs
                         Debug.WriteLine("[FEEDBACK-DEBUG] Sending RequestClose event to window.");
                         RequestClose?.Invoke(this, true);
                     }
+                    else
+                    {
+                        ShowError("Teams didn't confirm the post. Check the channel before trying again so it isn't posted twice.");
+                    }
                 }
                 else
                 {
+                    // Routing comes from app-role claims on the sign-in token; an account outside the
+                    // support team (or not assigned the app role) won't carry them
                     Debug.WriteLine("[FEEDBACK-DEBUG] ABORT: Missing TeamID or ChannelID. Ensure routing claims exist in Entra token.");
+                    Log.Warn(LogTag, $"No Teams routing for '{routingKey}' on {CurrentAccountLabel} (TeamID present: {!string.IsNullOrEmpty(teamId)}).");
+                    ShowError($"{CurrentAccountLabel} isn't set up to post to the support team's Teams channels. " +
+                              "Switch to your support NetID account and try again.", isAccountError: true);
                 }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[FEEDBACK-DEBUG] FATAL Submission Exception: {ex}");
+                var (message, isAccountError) = DescribePostFailure(ex);
+                ShowError(message, isAccountError);
             }
         }
 

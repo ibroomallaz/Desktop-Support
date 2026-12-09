@@ -20,8 +20,9 @@
         // Silent token acquisition via WAM broker, falling back to dsa:// interactive flow
         Task<string> GetGraphAccessTokenAsync(string[] scopes);
 
-        // Explicitly triggers the interactive authentication flow
-        Task<string> AcquireTokenInteractiveAsync(string[] scopes, IntPtr? parentWindowHandle = null);
+        // Explicitly triggers the interactive authentication flow; forceAccountPicker always shows the
+        // account chooser instead of silently reusing the last/default account
+        Task<string> AcquireTokenInteractiveAsync(string[] scopes, IntPtr? parentWindowHandle = null, bool forceAccountPicker = false);
 
         // Ingests deep link query arguments to catch interactive authorization code bounces
         void ProcessAuthRedirect(string url);
