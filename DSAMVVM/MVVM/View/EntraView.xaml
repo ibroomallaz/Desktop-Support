@@ -464,6 +464,32 @@
                                             <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Purple.Fg}" TextWrapping="NoWrap"/>
                                         </Border>
 
+                                        <!-- Computer Type Pills (from e.g. CDIV-Wrkst-Intune-Kiosk) -->
+                                        <ItemsControl ItemsSource="{Binding ComputerTypes}" VerticalAlignment="Center" Focusable="False">
+                                            <ItemsControl.Style>
+                                                <Style TargetType="ItemsControl">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasComputerTypes}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ItemsControl.Style>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Teal.Bg}" BorderBrush="{DynamicResource Brush.Badge.Teal.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0" ToolTip="Computer type from Entra group">
+                                                        <TextBlock Text="{Binding}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Teal.Fg}" TextWrapping="NoWrap"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
                                         <!-- Join Type Badge -->
                                         <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Indigo.Bg}" BorderBrush="{DynamicResource Brush.Badge.Indigo.Border}" BorderThickness="1" Padding="5,1" Margin="0,0,4,0">
                                             <Border.Style>
@@ -713,6 +739,32 @@
                                                          </Button.Style>
                                                          <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Purple.Fg}" TextWrapping="NoWrap"/>
                                                      </Button>
+
+                                                     <!-- Computer Type Pills (from e.g. CDIV-Wrkst-Intune-Kiosk) -->
+                                                     <ItemsControl ItemsSource="{Binding ComputerTypes}" VerticalAlignment="Center" Focusable="False">
+                                                         <ItemsControl.Style>
+                                                             <Style TargetType="ItemsControl">
+                                                                 <Setter Property="Visibility" Value="Collapsed"/>
+                                                                 <Style.Triggers>
+                                                                     <DataTrigger Binding="{Binding HasComputerTypes}" Value="True">
+                                                                         <Setter Property="Visibility" Value="Visible"/>
+                                                                     </DataTrigger>
+                                                                 </Style.Triggers>
+                                                             </Style>
+                                                         </ItemsControl.Style>
+                                                         <ItemsControl.ItemsPanel>
+                                                             <ItemsPanelTemplate>
+                                                                 <StackPanel Orientation="Horizontal"/>
+                                                             </ItemsPanelTemplate>
+                                                         </ItemsControl.ItemsPanel>
+                                                         <ItemsControl.ItemTemplate>
+                                                             <DataTemplate>
+                                                                 <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Teal.Bg}" BorderBrush="{DynamicResource Brush.Badge.Teal.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" ToolTip="Computer type from Entra group">
+                                                                     <TextBlock Text="{Binding}" FontSize="{Binding DataContext.Typography.BadgeSize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Teal.Fg}" TextWrapping="NoWrap"/>
+                                                                 </Border>
+                                                             </DataTemplate>
+                                                         </ItemsControl.ItemTemplate>
+                                                     </ItemsControl>
 
                                                      <!-- OS Badge -->
                                                      <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Info.Bg}" BorderBrush="{DynamicResource Brush.Badge.Info.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
@@ -1128,6 +1180,21 @@
                                                     <DockPanel Margin="0,0,0,4">
                                                         <TextBlock Text="Join Type: " FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}" DockPanel.Dock="Left"/>
                                                         <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="{Binding DataContext.Typography.BodySize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Purple.Fg.Muted}" TextWrapping="Wrap"/>
+                                                    </DockPanel>
+
+                                                    <!-- Computer Type -->
+                                                    <DockPanel Margin="0,0,0,4">
+                                                        <DockPanel.Style>
+                                                            <Style TargetType="DockPanel">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasComputerTypes}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </DockPanel.Style>
+                                                        <TextBlock Text="Computer Type: " FontSize="{Binding DataContext.Typography.CaptionSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource Brush.Text.Muted}" DockPanel.Dock="Left"/>
+                                                        <TextBlock Text="{Binding ComputerTypesDisplay}" FontSize="{Binding DataContext.Typography.BodySize, RelativeSource={RelativeSource AncestorType=UserControl}}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Teal.Fg}" TextWrapping="Wrap"/>
                                                     </DockPanel>
 
                                                     <!-- On-Prem Sync -->

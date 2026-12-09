@@ -1966,6 +1966,32 @@
                                             <TextBlock Text="{Binding DivisionCode, StringFormat='DIV: {0}'}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Badge.Purple.Fg}"/>
                                         </Border>
 
+                                        <!-- Computer Type Pills -->
+                                        <ItemsControl ItemsSource="{Binding ComputerTypes}" VerticalAlignment="Center" Focusable="False">
+                                            <ItemsControl.Style>
+                                                <Style TargetType="ItemsControl">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasComputerTypes}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ItemsControl.Style>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Teal.Bg}" BorderBrush="{DynamicResource Brush.Badge.Teal.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2">
+                                                        <TextBlock Text="{Binding}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Teal.Fg}"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
                                         <!-- Join Type Badge -->
                                         <Border CornerRadius="4" Background="{DynamicResource Brush.Badge.Indigo.Bg}" BorderBrush="{DynamicResource Brush.Badge.Indigo.Border}" BorderThickness="1" Padding="6,2" Margin="0,0,6,2" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding JoinTypeDisplay}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Indigo.Fg}"/>

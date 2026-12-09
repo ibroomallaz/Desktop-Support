@@ -162,6 +162,14 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
 
         public bool HasDivision => !string.IsNullOrWhiteSpace(DivisionCode);
 
+        // Computer Type (derived from Entra groups e.g. CDIV-Wrkst-Intune-Kiosk)
+        private static readonly string[] KnownComputerTypes =
+            ["Standard", "Shared", "Classroom", "Kiosk", "Lab", "Loaner", "Monitor"];
+
+        public ObservableCollection<string> ComputerTypes { get; } = [];
+        public bool HasComputerTypes => ComputerTypes.Count > 0;
+        public string ComputerTypesDisplay => string.Join(", ", ComputerTypes);
+
         // Groups + Filter State
         public List<EntraDeviceGroupInfo> AllGroups { get; } = [];
         public ObservableCollection<EntraDeviceGroupInfo> FilteredGroups { get; } = [];
@@ -383,6 +391,14 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             DivisionSourceGroup = divSource;
             OnPropertyChanged(nameof(HasDivision));
 
+            ComputerTypes.Clear();
+            foreach (var type in ExtractComputerTypesFromGroups(AllGroups))
+            {
+                ComputerTypes.Add(type);
+            }
+            OnPropertyChanged(nameof(HasComputerTypes));
+            OnPropertyChanged(nameof(ComputerTypesDisplay));
+
             OnPropertyChanged(nameof(SelectedDevice));
             OnPropertyChanged(nameof(DeviceName));
             OnPropertyChanged(nameof(ObjectId));
@@ -549,6 +565,30 @@ namespace DSAMVVM.MVVM.ViewModel.Cards
             }
 
             return (string.Empty, string.Empty);
+        }
+
+        private static List<string> ExtractComputerTypesFromGroups(IEnumerable<EntraDeviceGroupInfo> groups)
+        {
+            const string marker = "-Wrkst-Intune-";
+            var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var group in groups)
+            {
+                string name = group.DisplayName?.Trim() ?? string.Empty;
+                int idx = name.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+                if (idx < 0) continue;
+
+                string suffix = name[(idx + marker.Length)..];
+                string segment = suffix.Split(['-', '_', ' '], 2, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
+
+                string? match = KnownComputerTypes.FirstOrDefault(t => string.Equals(t, segment, StringComparison.OrdinalIgnoreCase));
+                if (match != null)
+                {
+                    found.Add(match);
+                }
+            }
+
+            return KnownComputerTypes.Where(found.Contains).ToList();
         }
     }
 }

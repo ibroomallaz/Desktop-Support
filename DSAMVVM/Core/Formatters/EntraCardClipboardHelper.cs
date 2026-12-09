@@ -58,6 +58,11 @@ namespace DSAMVVM.Core.Formatters
             {
                 builder.AddBadge($"DIV: {vm.DivisionCode}");
             }
+
+            if (vm.HasComputerTypes)
+            {
+                builder.AddBadge($"Type: {vm.ComputerTypesDisplay}");
+            }
         }
 
         public static void AppendDeviceDetails(CardClipboardBuilder builder, EntraHistoryItemViewModel vm)
@@ -70,6 +75,10 @@ namespace DSAMVVM.Core.Formatters
             if (vm.HasDivision)
             {
                 builder.AddField("Division", vm.DivisionCode);
+            }
+            if (vm.HasComputerTypes)
+            {
+                builder.AddField("Computer Type", vm.ComputerTypesDisplay);
             }
             builder.AddField("Operating System", vm.OperatingSystemDisplay);
 
