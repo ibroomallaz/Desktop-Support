@@ -32,14 +32,39 @@
         Style setters: rest colours via Background/BorderBrush/Foreground, and
         interaction colours via the ButtonAssist attached properties.
     -->
+    <!--
+        Hover / pressed visuals are separate layers that are always bound with TemplateBinding and
+        only have their Opacity toggled by the triggers. Earlier versions swapped Root.Background via
+        {Binding ..., RelativeSource=TemplatedParent} inside trigger setters; those bindings could
+        briefly resolve to null when the trigger fired, which removed the hit-testable background,
+        dropped IsMouseOver and made the button flicker under a stationary cursor.
+    -->
     <ControlTemplate x:Key="Tpl.Button.Flat" TargetType="Button">
-        <Border x:Name="Root"
-                SnapsToDevicePixels="True"
-                UseLayoutRounding="True"
-                CornerRadius="{TemplateBinding res:ButtonAssist.CornerRadius}"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}">
+        <Grid x:Name="Chrome" SnapsToDevicePixels="True" UseLayoutRounding="True">
+            <!-- rest layer: always hit-testable (Transparent fallback is still hit-testable) -->
+            <Border x:Name="Root"
+                    CornerRadius="{TemplateBinding res:ButtonAssist.CornerRadius}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Border x:Name="HoverLayer"
+                    Opacity="0"
+                    IsHitTestVisible="False"
+                    CornerRadius="{TemplateBinding res:ButtonAssist.CornerRadius}"
+                    Background="{TemplateBinding res:ButtonAssist.HoverBackground}"
+                    BorderBrush="{TemplateBinding res:ButtonAssist.HoverBorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Border x:Name="PressedLayer"
+                    Opacity="0"
+                    IsHitTestVisible="False"
+                    CornerRadius="{TemplateBinding res:ButtonAssist.CornerRadius}"
+                    Background="{TemplateBinding res:ButtonAssist.PressedBackground}"
+                    BorderBrush="{TemplateBinding res:ButtonAssist.HoverBorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"/>
+            <!-- Holds the hover foreground. TemplateBinding resolves when the template is applied, so the
+                 IsMouseOver trigger can reference it by ElementName instead of a late RelativeSource binding
+                 (which resolved to nothing and painted the text black). -->
+            <Border x:Name="HoverFg" Visibility="Collapsed" Background="{TemplateBinding res:ButtonAssist.HoverForeground}"/>
             <StackPanel Margin="{TemplateBinding Padding}"
                         Orientation="Horizontal"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -51,12 +76,13 @@
                            Margin="0,1,6,0"
                            VerticalAlignment="Center"
                            Foreground="{TemplateBinding Foreground}"/>
-                <ContentPresenter VerticalAlignment="Center"
+                <ContentPresenter x:Name="ContentHost"
+                                  VerticalAlignment="Center"
                                   RecognizesAccessKey="True"
                                   TextOptions.TextFormattingMode="Display"
                                   TextElement.Foreground="{TemplateBinding Foreground}"/>
             </StackPanel>
-        </Border>
+        </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="res:ButtonAssist.Glyph" Value="{x:Null}">
                 <Setter TargetName="GlyphHost" Property="Visibility" Value="Collapsed"/>
@@ -66,20 +92,18 @@
             </Trigger>
 
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Root" Property="Background"
-                        Value="{Binding (res:ButtonAssist.HoverBackground), RelativeSource={RelativeSource TemplatedParent}}"/>
-                <Setter TargetName="Root" Property="BorderBrush"
-                        Value="{Binding (res:ButtonAssist.HoverBorderBrush), RelativeSource={RelativeSource TemplatedParent}}"/>
-                <Setter Property="Foreground"
-                        Value="{Binding (res:ButtonAssist.HoverForeground), RelativeSource={RelativeSource Self}}"/>
+                <Setter TargetName="HoverLayer" Property="Opacity" Value="1"/>
+                <Setter TargetName="GlyphHost" Property="Foreground"
+                        Value="{Binding Background, ElementName=HoverFg}"/>
+                <Setter TargetName="ContentHost" Property="TextElement.Foreground"
+                        Value="{Binding Background, ElementName=HoverFg}"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Root" Property="Background"
-                        Value="{Binding (res:ButtonAssist.PressedBackground), RelativeSource={RelativeSource TemplatedParent}}"/>
+                <Setter TargetName="PressedLayer" Property="Opacity" Value="1"/>
             </Trigger>
             <!-- disabled: dimmed, never invisible -->
             <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
+                <Setter TargetName="Chrome" Property="Opacity" Value="0.4"/>
                 <Setter Property="Cursor" Value="Arrow"/>
             </Trigger>
         </ControlTemplate.Triggers>
@@ -91,12 +115,25 @@
         Close / Danger variants below are pure setters. Press keeps the UA red sweep + glow.
     -->
     <ControlTemplate x:Key="Tpl.Button.Rounded.Small" TargetType="Button">
-        <Border x:Name="Root"
-                SnapsToDevicePixels="True"
-                UseLayoutRounding="True"
-                CornerRadius="{TemplateBinding Tag}"
-                Background="{TemplateBinding Background}"
-                BorderBrush="Transparent" BorderThickness="0">
+        <!-- Same layered approach as Tpl.Button.Flat: Root always keeps a hit-testable background. -->
+        <Grid x:Name="Chrome" SnapsToDevicePixels="True" UseLayoutRounding="True">
+            <Border x:Name="Root"
+                    CornerRadius="{TemplateBinding Tag}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="Transparent" BorderThickness="0"/>
+            <Border x:Name="HoverLayer"
+                    Opacity="0"
+                    IsHitTestVisible="False"
+                    CornerRadius="{TemplateBinding Tag}"
+                    Background="{TemplateBinding res:ButtonAssist.HoverBackground}"/>
+            <Border x:Name="PressedLayer"
+                    Opacity="0"
+                    IsHitTestVisible="False"
+                    CornerRadius="{TemplateBinding Tag}"
+                    Background="{TemplateBinding res:ButtonAssist.PressedBackground}"/>            <!-- Holds the hover foreground. TemplateBinding resolves when the template is applied, so the
+                 IsMouseOver trigger can reference it by ElementName instead of a late RelativeSource binding
+                 (which resolved to nothing and painted the text black). -->
+            <Border x:Name="HoverFg" Visibility="Collapsed" Background="{TemplateBinding res:ButtonAssist.HoverForeground}"/>
             <ContentPresenter x:Name="ContentHost"
                               Margin="{TemplateBinding Padding}"
                               HorizontalAlignment="Center"
@@ -106,25 +143,23 @@
                               TextOptions.TextRenderingMode="ClearType"
                               TextOptions.TextHintingMode="Fixed"
                               TextElement.Foreground="{TemplateBinding Foreground}"/>
-        </Border>
+        </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Root" Property="Background"
-                        Value="{Binding (res:ButtonAssist.HoverBackground), RelativeSource={RelativeSource TemplatedParent}}"/>
-                <Setter Property="Foreground"
-                        Value="{Binding (res:ButtonAssist.HoverForeground), RelativeSource={RelativeSource Self}}"/>
+                <Setter TargetName="HoverLayer" Property="Opacity" Value="1"/>
+                <Setter TargetName="ContentHost" Property="TextElement.Foreground"
+                        Value="{Binding Background, ElementName=HoverFg}"/>
             </Trigger>
             <!-- pressed: UA red sweep + glow -->
             <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Root" Property="Background"
-                        Value="{Binding (res:ButtonAssist.PressedBackground), RelativeSource={RelativeSource TemplatedParent}}"/>
-                <Setter TargetName="Root" Property="Effect" Value="{StaticResource Fx.ActiveGlow}"/>
-                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
+                <Setter TargetName="PressedLayer" Property="Opacity" Value="1"/>
+                <Setter TargetName="PressedLayer" Property="Effect" Value="{StaticResource Fx.ActiveGlow}"/>
+                <Setter TargetName="ContentHost" Property="TextElement.Foreground" Value="{DynamicResource Brush.Text.OnAccent}"/>
             </Trigger>
             <!-- disabled: dimmed, never invisible -->
             <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
-                <Setter TargetName="Root" Property="Effect" Value="{x:Null}"/>
+                <Setter TargetName="Chrome" Property="Opacity" Value="0.4"/>
+                <Setter TargetName="PressedLayer" Property="Effect" Value="{x:Null}"/>
                 <Setter Property="Cursor" Value="Arrow"/>
             </Trigger>
         </ControlTemplate.Triggers>
