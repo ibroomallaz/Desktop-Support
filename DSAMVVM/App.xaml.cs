@@ -29,6 +29,8 @@ namespace DSAMVVM
         private int _persistOnceFlag;
         private SplashWindow? _splash;
         private TaskbarIcon? _appTrayIcon;
+        private QuickSearchOverlayView? _quickSearchOverlay;
+        private bool _isExiting;
         private readonly CancellationTokenSource _appCts = new();
 
         // Single Instance Identifiers
@@ -172,26 +174,20 @@ namespace DSAMVVM
             // --- QUICKSEARCH INITIALIZATION ---
             var quickSearch = Services.GetRequiredService<IQuickSearchService>();
 
+            // QuickSearchService raises this on the UI thread (it captures the clipboard there), so no marshaling.
             quickSearch.QuickSearchTriggered += (_, capturedText) =>
             {
-                Dispatcher.Invoke(() =>
-                {
-                    foreach (Window window in Windows)
-                    {
-                        if (window is QuickSearchOverlayView)
-                        {
-                            window.Close();
-                        }
-                    }
+                // A capture still in flight when the main window closed must not rebuild the overlay:
+                // a new window would keep the exiting process alive.
+                if (_isExiting || Dispatcher.HasShutdownStarted) return;
 
-                    // Resolves the ViewModel from the DI container
-                    var qsViewModel = _serviceProvider.GetRequiredService<QuickSearchOverlayViewModel>();
+                var shown = Stopwatch.StartNew();
+                GetOrCreateQuickSearchOverlay().ShowFor(capturedText);
 
-                    // Passes both required parameters to the constructor
-                    var overlay = new QuickSearchOverlayView(capturedText, qsViewModel);
-                    overlay.Show();
-                    overlay.Activate();
-                });
+                // Logged once the frame has rendered, so it measures what the user actually waits for
+                Dispatcher.BeginInvoke(
+                    () => Log.Debug("QuickSearch", $"Overlay shown in {shown.ElapsedMilliseconds} ms"),
+                    System.Windows.Threading.DispatcherPriority.Background);
             };
 
             quickSearch.Configure(Settings.QuickSearch);
@@ -242,20 +238,29 @@ namespace DSAMVVM
                     }
                     catch (Exception ex) { Log.Warn("LinksWarmup", ex.Message); }
                 }, System.Windows.Threading.DispatcherPriority.Background);
+
+                // Build the Quick Search overlay once while idle so the first double-tap is as fast as the rest.
+                // If Quick Search is enabled later, the first trigger builds it on demand instead.
+                Dispatcher.BeginInvoke(() =>
+                {
+                    try
+                    {
+                        if (!Settings.QuickSearch.Enabled || _isExiting) return;
+                        GetOrCreateQuickSearchOverlay().Prewarm();
+                        Mark("QuickSearch overlay prewarmed");
+                    }
+                    catch (Exception ex) { Log.Warn("QuickSearchWarmup", ex.Message); }
+                }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             };
 
             mainWindow.Closed += (_, _) =>
             {
                 TryPersistSettingsOnce();
 
-                // Force-close any floating overlays so the app can terminate cleanly
-                foreach (Window window in Windows)
-                {
-                    if (window is QuickSearchOverlayView)
-                    {
-                        window.Close();
-                    }
-                }
+                // The cached overlay is only ever hidden; destroy it so the app can terminate cleanly
+                _isExiting = true;
+                _quickSearchOverlay?.ForceClose();
+                _quickSearchOverlay = null;
             };
             mainWindow.Show();
             Mark("Window shown");
@@ -295,6 +300,19 @@ namespace DSAMVVM
         }
 
         // --- COMPONENT INITIALIZATION ---
+
+        /// <summary>
+        /// The single Quick Search overlay. Built once and shown/hidden on each trigger instead of being
+        /// recreated, so opening it never pays for XAML parsing, HWND creation or first layout.
+        /// </summary>
+        private QuickSearchOverlayView GetOrCreateQuickSearchOverlay()
+        {
+            if (_quickSearchOverlay is { IsClosed: false }) return _quickSearchOverlay;
+
+            return _quickSearchOverlay = new QuickSearchOverlayView(
+                _serviceProvider.GetRequiredService<QuickSearchOverlayViewModel>());
+        }
+
         private void InitializeTrayIcon(MainViewModel mainVM)
         {
             // Respect the user's setting on startup

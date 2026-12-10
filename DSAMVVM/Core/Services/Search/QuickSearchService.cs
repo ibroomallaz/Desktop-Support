@@ -3,6 +3,8 @@ using DSAMVVM.MVVM.Model.Config;
 using SharpHook;
 using SharpHook.Data;
 using SharpHook.Simulation;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows;
 
 namespace DSAMVVM.Core.Services.Search
@@ -10,14 +12,23 @@ namespace DSAMVVM.Core.Services.Search
     /// <summary>
     /// Manages global system keyboard hooks to trigger quick search shortcuts (e.g., double-tap modifier keys).
     /// </summary>
-    public class QuickSearchService : IQuickSearchService
+    public partial class QuickSearchService : IQuickSearchService
     {
+        // After simulating Ctrl+C, poll until the source app writes the clipboard, up to this cap.
+        // Nothing selected means the clipboard never changes, so that case waits the full cap.
+        private const int ClipboardPollIntervalMs = 15;
+        private const int ClipboardTimeoutMs = 300;
+
+        [LibraryImport("user32.dll")]
+        private static partial uint GetClipboardSequenceNumber();
+
         private readonly TaskPoolGlobalHook _hook;
         private readonly EventSimulator _simulator;
 
         private QuickSearchSettings _settings = new();
         private long _lastPressTime;
         private bool _isTriggerKeyDown;
+        private bool _isCapturing;
 
         /// <summary>
         /// Occurs when the global quick search shortcut sequence is activated by the user.
@@ -88,12 +99,24 @@ namespace DSAMVVM.Core.Services.Search
 
         private void ExecuteCapture()
         {
-            Application.Current.Dispatcher.BeginInvoke(new Action(async void () =>
+            // Runs on a SharpHook pool thread: anything thrown here is unobserved and would crash the process.
+            // During shutdown Application.Current can be null or its dispatcher already stopped.
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher is null || dispatcher.HasShutdownStarted) return;
+
+            dispatcher.BeginInvoke(new Action(async void () =>
             {
+                // UI thread only, so a plain bool is safe. A second double-tap during the clipboard wait would
+                // otherwise send another Ctrl+C, possibly into the overlay the first capture just opened.
+                if (_isCapturing) return;
+                _isCapturing = true;
+
                 string capturedText = string.Empty;
 
                 try
                 {
+                    uint sequenceBefore = GetClipboardSequenceNumber();
+
                     // 1. Explicitly release the user's custom trigger key so it doesn't interfere
                     _simulator.SimulateKeyRelease(_settings.ModifierKeyCode);
 
@@ -103,19 +126,28 @@ namespace DSAMVVM.Core.Services.Search
                     _simulator.SimulateKeyRelease(KeyCode.VcC);
                     _simulator.SimulateKeyRelease(KeyCode.VcLeftControl);
 
-                    await Task.Delay(150); // Wait for Windows to write to clipboard
-
-                    if (Clipboard.ContainsText())
+                    // 3. Wait for the source app to write the clipboard (returns as soon as it changes)
+                    var wait = Stopwatch.StartNew();
+                    bool changed = false;
+                    while (wait.ElapsedMilliseconds < ClipboardTimeoutMs)
                     {
-                        capturedText = Clipboard.GetText();
+                        await Task.Delay(ClipboardPollIntervalMs);
+                        if (GetClipboardSequenceNumber() == sequenceBefore) continue;
+                        changed = true;
+                        break;
                     }
+                    Log.Debug("QuickSearch", $"Clipboard {(changed ? "updated" : "unchanged")} after {wait.ElapsedMilliseconds} ms");
+
+                    capturedText = await ReadClipboardTextAsync();
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine($"Clipboard access failed: {ex.Message}");
+                    // Overlay still opens, just with an empty search box
+                    Log.Warn("QuickSearch", $"Clipboard access failed: {ex.Message}");
                 }
                 finally
                 {
+                    _isCapturing = false;
                     try
                     {
                         QuickSearchTriggered?.Invoke(this, capturedText);
@@ -127,6 +159,25 @@ namespace DSAMVVM.Core.Services.Search
                     }
                 }
             }));
+        }
+
+        /// <summary>
+        /// Reads clipboard text, retrying once: right after the sequence number changes, the source app
+        /// may still hold the clipboard open, which makes the read throw.
+        /// </summary>
+        private static async Task<string> ReadClipboardTextAsync()
+        {
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    return Clipboard.ContainsText() ? Clipboard.GetText() : string.Empty;
+                }
+                catch (COMException) when (attempt == 0)
+                {
+                    await Task.Delay(ClipboardPollIntervalMs);
+                }
+            }
         }
     }
 }

@@ -7,7 +7,7 @@
         SizeToContent="Height"
         WindowStyle="None" ResizeMode="NoResize" Background="Transparent"
         UseLayoutRounding="True"
-        Topmost="True" ShowInTaskbar="False" WindowStartupLocation="CenterScreen">
+        Topmost="True" ShowInTaskbar="False" WindowStartupLocation="Manual">
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0"
@@ -18,16 +18,10 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
+        <!-- Theme dictionaries (colors, gradients, control styles) resolve from Application.Resources
+             (Theme/Index.xaml). Don't merge local copies here: they are re-parsed on every window build
+             and would shadow an app-level theme swap. -->
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Theme/Colors/Colors.UA.xaml"/>
-                <ResourceDictionary Source="/Theme/Decor/Gradient.UA.xaml"/>
-                <ResourceDictionary Source="/Theme/Controls/Button.Rounded.xaml"/>
-                <ResourceDictionary Source="/Theme/Controls/Card.xaml"/>
-                <ResourceDictionary Source="/Theme/Controls/ScrollBar.xaml"/>
-                <ResourceDictionary Source="/Theme/Controls/ContextMenu.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
             <!-- Compact Ghost Button -->

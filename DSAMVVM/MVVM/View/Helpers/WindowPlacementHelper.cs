@@ -76,6 +76,45 @@ namespace DSAMVVM.MVVM.View.Helpers
         [return: MarshalAs(UnmanagedType.Bool)]
         private static partial bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
+        [LibraryImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static partial bool GetCursorPos(out POINT lpPoint);
+
+        [LibraryImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static partial bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+        [LibraryImport("user32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static partial bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOZORDER = 0x0004;
+        private const uint SWP_NOACTIVATE = 0x0010;
+
+        /// <summary>
+        /// Centers <paramref name="window"/> in the work area of the monitor under the mouse cursor.
+        /// Works in device pixels throughout, so mixed-DPI setups need no conversion. Used for windows
+        /// that are reused (shown/hidden) rather than recreated, where <c>CenterScreen</c> only applies once.
+        /// </summary>
+        public static void CenterOnCursorMonitor(Window window)
+        {
+            var hwnd = new WindowInteropHelper(window).EnsureHandle();
+            if (!GetCursorPos(out var cursor) || !GetWindowRect(hwnd, out var bounds)) return;
+
+            var point = new RECT { Left = cursor.X, Top = cursor.Y, Right = cursor.X + 1, Bottom = cursor.Y + 1 };
+            var monitor = MonitorFromRect(ref point, MONITOR_DEFAULTTONEAREST);
+            var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+            if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref mi)) return;
+
+            var work = mi.rcWork;
+            int w = bounds.Width, h = bounds.Height;
+            int x = Math.Clamp(work.Left + (work.Width - w) / 2, work.Left, Math.Max(work.Left, work.Right - w));
+            int y = Math.Clamp(work.Top + (work.Height - h) / 2, work.Top, Math.Max(work.Top, work.Bottom - h));
+
+            _ = SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+
         /// <summary>
         /// Applies the saved placement. Call from <c>SourceInitialized</c>: the HWND exists but the window
         /// has not been shown yet. Falls back to the XAML defaults (centered) when there's nothing usable.
